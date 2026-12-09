@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Da Pitch">
+<title id="app-meta-title">Da Pitch</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" id="app-icon-link" href="app-icon.png">
+<link rel="icon" type="image/png" href="app-icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: #111113; color: #ffffff; display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 120px; user-select: none; }
+  
+  /* Header */
+  .header-card { position: sticky; top: 0; z-index: 30; background: #1c1c1e; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2c2c2e; }
+  .team-col { display: flex; flex-direction: column; align-items: center; width: 64px; gap: 4px; cursor: pointer; }
+  .spirit-badge { width: 52px; height: 52px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px solid #facc15; overflow: hidden; }
+  .opp-badge { width: 52px; height: 52px; border-radius: 50%; background: #16a34a; border: 2px solid #4ade80; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #ffffff; cursor: pointer; }
+  .opp-badge:active { transform: scale(0.94); border-color: #facc15; color: #ffffff; }
+  .team-label { font-size: 13px; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; }
+  
+  .score-pill { flex: 1; margin: 0 8px; background: #242427; border: 1px solid #38383d; border-radius: 999px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 4px; }
+  .score-circle { width: 52px; height: 52px; border-radius: 50%; background: #09090b; border: 2px solid #3f3f46; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #ffffff; cursor: pointer; }
+  .score-circle:active { transform: scale(0.94); border-color: #facc15; }
+  .time-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .time-display { font-size: 23px; font-weight: 900; color: #ffffff; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .status-pill { margin-top: 3px; font-size: 11px; font-weight: 800; color: #d4d4d8; background: #323236; padding: 2px 8px; border-radius: 999px; }
+  .status-pill.running { background: #16a34a; color: #ffffff; }
+  .status-pill.ended { background: #dc2626; color: #ffffff; }
+
+  /* Line-up blocks bar */
+  .blocks-bar { background: #18181b; padding: 10px 8px; display: flex; justify-content: space-around; align-items: center; border-bottom: 1px solid #27272a; overflow-x: auto; }
+  .block-btn { min-width: 38px; height: 38px; padding: 0 8px; border-radius: 50%; background: #27272a; border: 2px solid #52525b; color: #ffffff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
+  .block-btn.active { background: #16a34a; border-color: #4ade80; box-shadow: 0 0 10px rgba(22,163,74,0.5); }
+  .block-btn.preview { background: #facc15; border-color: #ffffff; color: #000000; transform: scale(1.08); }
+
+  /* Square Pitch */
+  .pitch-wrapper { width: 100%; aspect-ratio: 1 / 1; background: #16a34a; position: relative; overflow: hidden; border-top: 2px solid rgba(255,255,255,0.45); border-bottom: 2px solid rgba(255,255,255,0.45); transition: background-color 0.4s ease; }
+  .pitch-wrapper.futsal { background: #008B9B; }
+  .pitch-lines { position: absolute; inset: 8px; border: 2px solid rgba(255,255,255,0.45); pointer-events: none; }
+  .half-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.45); }
+  .center-circle { position: absolute; top: 50%; left: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.45); border-radius: 50%; }
+  .box-top { position: absolute; top: 0; left: 24%; width: 52%; height: 16%; border: 2px solid rgba(255,255,255,0.45); border-top: none; }
+  .box-bottom { position: absolute; bottom: 0; left: 24%; width: 52%; height: 16%; border: 2px solid rgba(255,255,255,0.45); border-bottom: none; }
+  .pitch-share-btn { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(24, 24, 27, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.45); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+  .pitch-share-btn:active { transform: scale(0.92); border-color: #facc15; color: #facc15; }
+
+  /* Player Node */
+  .player-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; }
+  .ball { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; position: relative; border: 2px solid rgba(0,0,0,0.35); }
+  .ball.field { background: #facc15; color: #000000; }
+  .ball.gk { background: #2563eb; color: #ffffff; border-color: #ffffff; }
+  .ball.bench { background: #27272a; color: #ffffff; border: 2px solid #ffffff; }
+  .ball.selected { box-shadow: 0 0 0 4px #ffffff, 0 0 14px #facc15; transform: scale(1.1); }
+  .min-badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 999px; background: #ffffff; color: #000000; border: 1.5px solid #000000; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  
+  .player-node .player-name { margin-top: 3px; font-size: 14px; font-weight: 900; color: #ffffff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+  .bench-slot .player-name { margin-top: 3px; font-size: 12px; font-weight: 900; color: #ffffff; white-space: nowrap; }
+
+  /* Bench */
+  .bench-bar { background: #052e16; padding: 12px 4px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; border-bottom: 1px solid #14532d; }
+  .bench-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+
+  /* Action bar between bench and tabs */
+  .lineup-actions-bar { background: #18181b; padding: 10px 12px; display: flex; gap: 8px; border-bottom: 1px solid #27272a; }
+  .action-chip { flex: 1; background: #27272a; border: 1px solid #3f3f46; color: #ffffff; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 900; text-align: center; cursor: pointer; }
+  .action-chip:active { background: #3f3f46; border-color: #facc15; color: #facc15; }
+
+  /* Players & Playing Time Tabs */
+  .tab-view { display: none; padding: 12px; flex: 1; }
+  .tab-view.active { display: block; }
+  .section-title { font-size: 16px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 8px; }
+  .list-row { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .row-left { display: flex; align-items: center; gap: 10px; }
+  .dot-green { width: 12px; height: 12px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
+  .row-name { font-size: 17px; font-weight: 900; color: #ffffff; }
+  .row-min { font-size: 17px; font-weight: 900; color: #facc15; }
+  .circle-action { width: 34px; height: 34px; border-radius: 50%; border: none; font-size: 20px; font-weight: 900; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-red { background: #ef4444; }
+  .btn-green { background: #16a34a; }
+
+  .team-manage { margin-top: 20px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; }
+  .add-form { display: flex; gap: 8px; margin-bottom: 12px; }
+  .add-input { flex: 1; background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 10px 12px; color: #ffffff; font-size: 16px; font-weight: 800; }
+  .add-btn { background: #16a34a; color: #ffffff; border: none; border-radius: 10px; padding: 0 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .del-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .del-chip { background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+  /* Bottom Navigation */
+  .bottom-nav { position: fixed; bottom: 45px; left: 0; right: 0; height: 65px; background: #18181b; border-top: 1px solid #2c2c2e; border-bottom: 1px solid #2c2c2e; display: grid; grid-template-columns: repeat(3, 1fr); z-index: 20; box-shadow: 0 -4px 10px rgba(0,0,0,0.5); }
+  .nav-btn { background: none; border: none; color: #a1a1aa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+  .nav-btn.active { color: #16a34a; }
+  .nav-btn svg { width: 22px; height: 22px; stroke-width: 2.4; }
+  .nav-btn span { font-size: 13px; font-weight: 900; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: #1c1c1e; border: 1px solid #3f3f46; border-radius: 18px; width: 100%; max-width: 380px; padding: 18px; max-height: 85vh; overflow-y: auto; position: relative; }
+  .modal-title { font-size: 19px; font-weight: 900; margin-bottom: 14px; text-align: center; }
+  .modal-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 900; margin-bottom: 10px; cursor: pointer; color: #ffffff; background: #27272a; }
+  .modal-btn.green { background: #16a34a; }
+  .modal-btn.amber { background: #d97706; }
+  .modal-btn.red { background: #dc2626; }
+  .picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pick-btn { padding: 12px 8px; border-radius: 10px; border: 2px solid #3f3f46; background: #27272a; color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .pick-btn.chosen { border-color: #facc15; background: #422006; color: #facc15; }
+  .goal-log { margin-top: 10px; border-top: 1px solid #2c2c2e; padding-top: 8px; font-size: 13px; font-weight: 800; color: #d4d4d8; }
+  
+  /* Formation Category Tabs in Modal */
+  .form-cat-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 14px; }
+  .form-cat-btn { padding: 10px 2px; border-radius: 8px; border: 2px solid #3f3f46; background: #27272a; color: #a1a1aa; font-size: 12px; font-weight: 900; cursor: pointer; text-align: center; }
+  .form-cat-btn.active { border-color: #16a34a; background: #052e16; color: #ffffff; }
+
+ 
+  /* Match Summary */
+  .summary-header-score { background: #242427; border: 1px solid #38383d; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
+  .summary-teams { font-size: 14px; font-weight: 800; color: #a1a1aa; margin-bottom: 4px; }
+  .summary-big-score { font-size: 32px; font-weight: 900; color: #ffffff; letter-spacing: 1px; }
+  .timeline-card { background: #18181b; border: 1px solid #2c2c2e; border-radius: 14px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .tl-row { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; }
+  .tl-row.left { justify-content: flex-start; color: #d4d4d8; }
+  .tl-row.right { justify-content: flex-end; color: #ffffff; }
+  .tl-min { font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .tl-assist { color: #a1a1aa; font-weight: 700; }
+  .tl-pill { padding: 2px 9px; border-radius: 999px; border: 1px solid #52525b; background: #27272a; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .tl-pill.team { color: #4ade80; }
+  .tl-pill.opp { color: #f87171; }
+  .summary-sub-title { font-size: 13px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px; }
+  .summary-minutes-list { background: #18181b; border: 1px solid #2c2c2e; border-radius: 14px; padding: 8px 12px; margin-bottom: 14px; }
+  .sm-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #27272a; font-size: 14px; font-weight: 800; }
+  .sm-row:last-child { border-bottom: none; }
+  .sm-min { color: #facc15; font-weight: 900; }
+
+  /* Playing time tab & visual bar */
+  .speeltijd-card { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .st-top-row { display: flex; justify-content: space-between; align-items: center; }
+  .st-name { font-size: 17px; font-weight: 900; color: #ffffff; }
+  .st-min { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .st-bar-bg { width: 100%; height: 6px; background: #27272a; border-radius: 999px; overflow: hidden; position: relative; }
+  .st-bar-fill { height: 100%; background: #16a34a; border-radius: 999px; transition: width 0.3s ease; }
+  
+  /* Percentage colors for minute numbers */
+  .min-red { color: #ef4444; }     /* < 25% */
+  .min-yellow { color: #facc15; }  /* < 50% */
+  .min-green { color: #4ade80; }   /* < 75% */
+  .min-blue { color: #38bdf8; }    /* > 75% */
+
+</style>
+</head>
+<body>
+
+
+  <!-- Header -->
+  <div class="header-card" id="headerCard"></div>
+
+  <!-- Tab 1: Line-up -->
+  <div id="tab-formatie">
+    <div class="blocks-bar" id="blocksBar"></div>
+    <div class="pitch-wrapper" id="pitchWrapper">
+      <div class="pitch-lines">
+        <div class="half-line"></div>
+        <div class="center-circle"></div>
+        <div class="box-top"></div>
+        <div class="box-bottom"></div>
+      </div>
+      <div id="pitchPlayers"></div>
+      <button class="pitch-share-btn" onclick="shareLineup()" title="Share Line-Up"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+    </div>
+    <div class="bench-bar" id="benchBar"></div>
+    <!-- 3 Action buttons between bench and bottom bar -->
+    <div class="lineup-actions-bar">
+      <button class="action-chip" onclick="openFormationModal()">Formation</button>
+      <button class="action-chip" onclick="openAddLineupModal()">+ Line-Up</button>
+      <button class="action-chip" onclick="openEditLineupModal()">- Line-Up</button>
+    </div>
+  </div>
+
+  <!-- Tab 2: Players -->
+  <div class="tab-view" id="tab-spelers"></div>
+
+  <!-- Tab 3: Playing Time -->
+  <div class="tab-view" id="tab-speeltijd"></div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('formatie')" id="nav-formatie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+      <span id="navLineupLabel">Line-Up</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('spelers')" id="nav-spelers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Players</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('speeltijd')" id="nav-speeltijd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+      <span>Playing Time</span>
+    </button>
+  </div>
+
+  <!-- Time Modal -->
+  <div class="modal-backdrop" id="timeModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Match & Time</div>
+      <button class="modal-btn green" id="startPauseBtn" onclick="toggleTimer()">▶ Start Match</button>
+      <button class="modal-btn amber" onclick="endMatch()">⏹ End Match</button>
+      <button class="modal-btn" style="background:#2563eb;" onclick="openSummaryModal()">📊 Match Overview</button>
+      <button class="modal-btn" onclick="toggleHomeAway()">⇄ Switch Home / Away</button>
+      <button class="modal-btn red" onclick="resetMatch()">↻ Reset Match</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Match Overview & Share Modal -->
+  <div class="modal-backdrop" id="summaryModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Match Overview</div>
+      <div id="summaryContent"></div>
+      <button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;" onclick="shareMatchSummary()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Share</span></button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Info Modal (Developer & Speed Test) -->
+  <div class="modal-backdrop" id="infoModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">About Da <span style="color:#4ade80;">Pitch</span></div>
+      <div style="text-align:center; padding: 6px 0 14px;">
+        <p style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:8px;">Developed by Daniel van Soest</p>
+        <p style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:8px;">E-mail for feedback or feature requests:</p>
+        <a href="mailto:danielvs69@outlook.com" style="font-size:16px; font-weight:800; color:#facc15; text-decoration:underline; display:block; margin-bottom:12px;">danielvs69@outlook.com</a><br>
+        <p style="font-size:14px; font-weight:800; color:#a1a1aa; margin-bottom:14px;" id="infoVersionText">Version 2.9</p>
+      </div>
+      <div style="border-top:1px solid #2c2c2e; padding-top:12px; margin-bottom:12px;">
+        <div style="font-size:13px; font-weight:900; color:#facc15; margin-bottom:6px; text-align:center; text-transform:uppercase; letter-spacing:0.5px;">Simulation Speed</div>
+        <button class="modal-btn" id="speedToggleBtn" style="background:#27272a; border:2px solid #3f3f46;" onclick="toggleSimSpeed()">⚡ 30x Speed: OFF</button>
+      </div>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Team & Logo Settings Modal -->
+  <div class="modal-backdrop" id="teamModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Team & Club Logo</div>
+      <label style="font-size:12px;color:#a1a1aa;margin-bottom:4px;display:block;">Team name:</label>
+      <input type="text" id="teamNameInput" class="add-input" style="width:100%;margin-bottom:14px;" placeholder="E.g. My Team">
+      
+      <label style="font-size:12px;color:#a1a1aa;margin-bottom:6px;display:block;">Club logo:</label>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div id="modalLogoPreview" style="width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #facc15;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+        <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+        <button class="add-btn" style="padding:10px 14px;flex:1;" onclick="document.getElementById('logoFileInput').click()">📷 Choose photo</button>
+      </div>
+
+      <button class="modal-btn green" onclick="saveTeamSettings()">Save</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Select Formation Modal -->
+  <div class="modal-backdrop" id="formationModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Select Format & Formation</div>
+      <div class="form-cat-tabs">
+        <button class="form-cat-btn" id="catBtn-6v6" onclick="setFormationCategory('6v6')">6v6</button>
+        <button class="form-cat-btn" id="catBtn-8v8" onclick="setFormationCategory('8v8')">8v8</button>
+        <button class="form-cat-btn" id="catBtn-11v11" onclick="setFormationCategory('11v11')">11v11</button>
+        <button class="form-cat-btn" id="catBtn-futsal" onclick="setFormationCategory('futsal')">Futsal</button>
+      </div>
+      <div id="formationListContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Add Line-Up Modal -->
+  <div class="modal-backdrop" id="addLineupModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">+ Add Line-Up</div>
+      <label style="font-size:12px;color:#a1a1aa;margin-bottom:6px;display:block;">Select minute for this line-up:</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <input type="range" id="lineupMinRange" min="0" max="90" value="15" style="flex:1;" oninput="document.getElementById('lineupMinVal').textContent = this.value + ' min'">
+        <span id="lineupMinVal" style="font-size:18px;font-weight:900;color:#facc15;width:60px;text-align:right;">15 min</span>
+      </div>
+      <p style="font-size:12px;color:#a1a1aa;margin-bottom:16px;">The current pitch line-up will be saved as a new substitution block at this minute.</p>
+      <button class="modal-btn green" onclick="confirmAddLineup()">Add to Line-Ups</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Edit / Delete Line-Up Modal -->
+  <div class="modal-backdrop" id="editLineupModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Remove Line-Up</div>
+      <p style="font-size:12px;color:#a1a1aa;margin-bottom:10px;">Select the line-up block you want to remove:</p>
+      <div id="lineupSelectList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto;"></div>
+      <button class="modal-btn red" onclick="executeDeleteLineupSelected()">Delete Selected Line-Up</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Team Goal Modal -->
+  <div class="modal-backdrop" id="spiritGoalModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title" id="goalModalTitle">Goal</div>
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#facc15;">Goal scorer (on pitch):</div>
+      <div class="picker-grid" id="scorerGrid"></div>
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#4ade80;">Assist (on pitch):</div>
+      <div class="picker-grid" id="assistGrid"></div>
+      <button class="modal-btn green" onclick="confirmSpiritGoal()">+1 Save Goal</button>
+      <button class="modal-btn red" onclick="removeSpiritGoal()">-1 Remove Goal</button>
+      <div class="goal-log" id="goalLog"></div>
+      <button class="modal-btn" style="margin-top:10px;" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Opponent Goal Modal -->
+  <div class="modal-backdrop" id="oppGoalModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Opponent Score</div>
+      <button class="modal-btn green" onclick="changeOppScore(1)">+1 Opponent Goal</button>
+      <button class="modal-btn red" onclick="changeOppScore(-1)">-1 Remove Goal</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+
+<script>
+const DEFAULT_PLAYERS = [];
+
+const POSITIONS_11_433 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 69 }, { x: 38, y: 74 }, { x: 62, y: 74 }, { x: 86, y: 69 },
+  { x: 50, y: 55 }, { x: 30, y: 40 }, { x: 70, y: 40 },
+  { x: 14, y: 20 }, { x: 50, y: 15 }, { x: 86, y: 20 }
+];
+
+const POSITIONS_11_442 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 69 }, { x: 38, y: 74 }, { x: 62, y: 74 }, { x: 86, y: 69 },
+  { x: 14, y: 45 }, { x: 38, y: 45 }, { x: 62, y: 45 }, { x: 86, y: 45 },
+  { x: 38, y: 20 }, { x: 62, y: 20 }
+];
+
+const POSITIONS_11_4231 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 69 }, { x: 38, y: 74 }, { x: 62, y: 74 }, { x: 86, y: 69 },
+  { x: 38, y: 55 }, { x: 62, y: 55 },
+  { x: 14, y: 35 }, { x: 50, y: 35 }, { x: 86, y: 35 },
+  { x: 50, y: 16 }
+];
+
+const POSITIONS_11_352 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 25, y: 74 }, { x: 50, y: 75 }, { x: 75, y: 74 },
+  { x: 14, y: 50 }, { x: 32, y: 54 }, { x: 50, y: 48 }, { x: 68, y: 54 }, { x: 86, y: 50 },
+  { x: 36, y: 20 }, { x: 64, y: 20 }
+];
+
+const POSITIONS_11_532 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 66 }, { x: 32, y: 74 }, { x: 50, y: 75 }, { x: 68, y: 74 }, { x: 86, y: 66 },
+  { x: 28, y: 46 }, { x: 50, y: 46 }, { x: 72, y: 46 },
+  { x: 36, y: 20 }, { x: 64, y: 20 }
+];
+
+const POSITIONS_11_451 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 69 }, { x: 38, y: 74 }, { x: 62, y: 74 }, { x: 86, y: 69 },
+  { x: 14, y: 44 }, { x: 32, y: 44 }, { x: 50, y: 44 }, { x: 68, y: 44 }, { x: 86, y: 44 },
+  { x: 50, y: 16 }
+];
+
+const POSITIONS_11_4141 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 14, y: 69 }, { x: 38, y: 74 }, { x: 62, y: 74 }, { x: 86, y: 69 },
+  { x: 50, y: 56 },
+  { x: 14, y: 41 }, { x: 34, y: 41 }, { x: 66, y: 41 }, { x: 86, y: 41 },
+  { x: 50, y: 16 }
+];
+ 
+const POSITIONS_8_331 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 20, y: 70 }, { x: 50, y: 74 }, { x: 80, y: 70 },
+  { x: 20, y: 45 }, { x: 50, y: 45 }, { x: 80, y: 45 },
+  { x: 50, y: 20 }
+];
+
+const POSITIONS_8_322 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 20, y: 70 }, { x: 50, y: 74 }, { x: 80, y: 70 },
+  { x: 35, y: 45 }, { x: 65, y: 45 },
+  { x: 35, y: 22 }, { x: 65, y: 22 }
+];
+
+const POSITIONS_8_232 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 30, y: 72 }, { x: 70, y: 72 },
+  { x: 20, y: 45 }, { x: 50, y: 45 }, { x: 80, y: 45 },
+  { x: 35, y: 22 }, { x: 65, y: 22 }
+];
+
+const POSITIONS_6_221 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 30, y: 70 }, { x: 70, y: 70 },
+  { x: 30, y: 44 }, { x: 70, y: 44 },
+  { x: 50, y: 20 }
+];
+
+const POSITIONS_6_131 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 50, y: 70 },
+  { x: 18, y: 45 }, { x: 50, y: 48 }, { x: 82, y: 45 },
+  { x: 50, y: 20 }
+];
+
+const POSITIONS_6_212 = [
+  { x: 50, y: 90, isGk: true },
+  { x: 30, y: 70 }, { x: 70, y: 70 },
+  { x: 50, y: 48 },
+  { x: 30, y: 22 }, { x: 70, y: 22 }
+];
+
+const POSITIONS_FUTSAL_40 = [
+  { x: 50, y: 88, isGk: true },
+  { x: 25, y: 55 }, { x: 42, y: 58 }, { x: 58, y: 58 }, { x: 75, y: 55 }
+];
+
+const POSITIONS_FUTSAL_31 = [
+  { x: 50, y: 88, isGk: true },
+  { x: 50, y: 65 }, { x: 25, y: 45 }, { x: 75, y: 45 }, { x: 50, y: 25 }
+];
+
+const POSITIONS_FUTSAL_22 = [
+  { x: 50, y: 88, isGk: true },
+  { x: 30, y: 62 }, { x: 70, y: 62 }, { x: 30, y: 32 }, { x: 70, y: 32 }
+];
+
+const POSITIONS_FUTSAL_121 = [
+  { x: 50, y: 88, isGk: true },
+  { x: 50, y: 68 }, { x: 24, y: 45 }, { x: 76, y: 45 }, { x: 50, y: 24 }
+];
+
+let POSITIONS = POSITIONS_11_433;
+
+let LINEUPS = {
+  0: []
+};
+
+let state = {
+  players: [],
+  absent: [],
+  minutes: {},
+  activeField: [],
+  activeBlock: 0,
+  previewBlock: null,
+  selectedPlayer: null,
+  spiritScore: 0,
+  oppScore: 0,
+  isHome: true,
+  status: "Ready",
+  elapsedSec: 0,
+  lastTick: null,
+  goals: [],
+  teamName: "My Team",
+  customLogo: "app-icon.png",
+  formationType: "11v11_433",
+  formationCategory: "11v11",
+  simSpeed: 1
+};
+
+function initMinutes() {
+  state.players.forEach(p => { if (typeof state.minutes[p] !== "number") state.minutes[p] = 0; });
+}
+
+function syncActiveField() {
+  const neededCount = POSITIONS.length;
+  const available = state.players.filter(p => !state.absent.includes(p));
+  state.activeField = state.activeField.filter(p => available.includes(p));
+  while (state.activeField.length < neededCount && state.activeField.length < available.length) {
+    const next = available.find(p => !state.activeField.includes(p));
+    if (next) state.activeField.push(next); else break;
+  }
+  if (state.activeField.length > neededCount) {
+    state.activeField.length = neededCount;
+  }
+  if (state.activeBlock === 0 && (!LINEUPS[0] || LINEUPS[0].length === 0)) {
+    LINEUPS[0] = [...state.activeField];
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem("spirit_coach_state_v6", JSON.stringify({ state, LINEUPS })); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("spirit_coach_state_v6") || localStorage.getItem("spirit_jo16_2_state_v2") || localStorage.getItem("spirit_jo16_2_state_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.state) {
+        state = { ...state, ...parsed.state };
+        if (parsed.LINEUPS) LINEUPS = parsed.LINEUPS;
+      } else {
+        state = { ...state, ...parsed };
+      }
+      if (state.status === "Klaar") state.status = "Ready";
+      if (state.status === "Lopend") state.status = "Live";
+      if (state.status === "Pauze") state.status = "Paused";
+      if (state.status === "Einde") state.status = "Full Time";
+      if (!state.teamName || state.teamName === "Mijn Team") state.teamName = "My Team";
+      if (!state.customLogo || state.customLogo === "IMG_0119.jpeg") state.customLogo = "app-icon.png";
+    }
+  } catch(e) {}
+  
+  applyStoredFormation();
+  initMinutes();
+  syncActiveField();
+}
+
+function applyStoredFormation() {
+  const t = state.formationType || "11v11_433";
+  const pitchWrapper = document.getElementById("pitchWrapper");
+  
+  if (t === '11v11_433') { POSITIONS = POSITIONS_11_433; state.formationCategory = '11v11'; }
+  else if (t === '11v11_442') { POSITIONS = POSITIONS_11_442; state.formationCategory = '11v11'; }
+  else if (t === '11v11_4231') { POSITIONS = POSITIONS_11_4231; state.formationCategory = '11v11'; }
+  else if (t === '11v11_352') { POSITIONS = POSITIONS_11_352; state.formationCategory = '11v11'; }
+  else if (t === '11v11_532') { POSITIONS = POSITIONS_11_532; state.formationCategory = '11v11'; }
+  else if (t === '11v11_451') { POSITIONS = POSITIONS_11_451; state.formationCategory = '11v11'; }
+  else if (t === '11v11_4141') { POSITIONS = POSITIONS_11_4141; state.formationCategory = '11v11'; }
+   
+  else if (t === '8v8_331') { POSITIONS = POSITIONS_8_331; state.formationCategory = '8v8'; }
+  else if (t === '8v8_322') { POSITIONS = POSITIONS_8_322; state.formationCategory = '8v8'; }
+  else if (t === '8v8_232') { POSITIONS = POSITIONS_8_232; state.formationCategory = '8v8'; }
+  else if (t === '6v6_221') { POSITIONS = POSITIONS_6_221; state.formationCategory = '6v6'; }
+  else if (t === '6v6_131') { POSITIONS = POSITIONS_6_131; state.formationCategory = '6v6'; }
+  else if (t === '6v6_212') { POSITIONS = POSITIONS_6_212; state.formationCategory = '6v6'; }
+  else if (t === 'futsal_40') { POSITIONS = POSITIONS_FUTSAL_40; state.formationCategory = 'futsal'; }
+  else if (t === 'futsal_31') { POSITIONS = POSITIONS_FUTSAL_31; state.formationCategory = 'futsal'; }
+  else if (t === 'futsal_22') { POSITIONS = POSITIONS_FUTSAL_22; state.formationCategory = 'futsal'; }
+  else if (t === 'futsal_121') { POSITIONS = POSITIONS_FUTSAL_121; state.formationCategory = 'futsal'; }
+  else { POSITIONS = POSITIONS_11_433; state.formationCategory = '11v11'; }
+
+  if (pitchWrapper) {
+    if (state.formationCategory === 'futsal') {
+      pitchWrapper.classList.add('futsal');
+    } else {
+      pitchWrapper.classList.remove('futsal');
+    }
+  }
+}
+
+function formatTimeMMSS(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function getLogoHTML() {
+  const logoSrc = state.customLogo || "app-icon.png";
+  return `<img src="${logoSrc}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23facc15%27/%3E%3C/svg%3E';" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+}
+
+function renderHeader() {
+  const timeFormatted = formatTimeMMSS(state.elapsedSec);
+  const statusClass = state.status === "Live" ? "running" : (state.status === "Full Time" ? "ended" : "");
+  const teamLabel = state.teamName || "My Team";
+  
+  const spiritCol = `
+    <div class="team-col" onclick="openTeamModal()">
+      <div class="spirit-badge">${getLogoHTML()}</div>
+      <div class="team-label">${teamLabel}</div>
+    </div>`;
+  const oppCol = `
+    <div class="team-col" onclick="openInfoModal()">
+      <div class="opp-badge">i</div>
+      <div class="team-label">Info</div>
+    </div>`;
+
+  const leftCol = state.isHome ? spiritCol : oppCol;
+  const rightCol = state.isHome ? oppCol : spiritCol;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const leftClick = state.isHome ? "openSpiritGoalModal()" : "openOppGoalModal()";
+  const rightClick = state.isHome ? "openOppGoalModal()" : "openSpiritGoalModal()";
+
+  document.getElementById("headerCard").innerHTML = `
+    ${leftCol}
+    <div class="score-pill">
+      <div class="score-circle" onclick="${leftClick}">${leftScore}</div>
+      <div class="time-center" onclick="openTimeModal()">
+        <div class="time-display">${timeFormatted}</div>
+        <div class="status-pill ${statusClass}">${state.status}</div>
+      </div>
+      <div class="score-circle" onclick="${rightClick}">${rightScore}</div>
+    </div>
+    ${rightCol}
+  `;
+  document.getElementById("goalModalTitle").textContent = `Goal ${teamLabel}`;
+  document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
+}
+
+function renderBlocks() {
+  const bar = document.getElementById("blocksBar");
+  const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+  bar.innerHTML = keys.map(min => {
+    let cls = "block-btn";
+    if (state.previewBlock === min) cls += " preview";
+    else if (state.activeBlock === min && state.previewBlock === null) cls += " active";
+    return `<button class="${cls}" onclick="handleBlockClick(${min})">${min}</button>`;
+  }).join("");
+}
+
+function handleBlockClick(min) {
+  state.selectedPlayer = null;
+  const neededCount = POSITIONS.length;
+  if (state.previewBlock === min) {
+    const lineup = (LINEUPS[min] || []).filter(p => !state.absent.includes(p));
+    const available = state.players.filter(p => !state.absent.includes(p));
+    while (lineup.length < neededCount && lineup.length < available.length) {
+      const next = available.find(p => !lineup.includes(p));
+      if (next) lineup.push(next); else break;
+    }
+    state.activeField = lineup;
+    state.activeBlock = min;
+    state.previewBlock = null;
+  } else {
+    state.previewBlock = min;
+  }
+  saveState();
+  renderAll();
+}
+
+function getDisplayedField() {
+  const neededCount = POSITIONS.length;
+  if (state.previewBlock !== null) {
+    const lineup = (LINEUPS[state.previewBlock] || []).filter(p => !state.absent.includes(p));
+    const available = state.players.filter(p => !state.absent.includes(p));
+    while (lineup.length < neededCount && lineup.length < available.length) {
+      const next = available.find(p => !lineup.includes(p));
+      if (next) lineup.push(next); else break;
+    }
+    return lineup;
+  }
+  syncActiveField();
+  return [...state.activeField];
+}
+
+function renderPitchAndBench() {
+  const fieldPlayers = getDisplayedField();
+  const pitchEl = document.getElementById("pitchPlayers");
+
+  pitchEl.innerHTML = fieldPlayers.map((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const isGk = idx === 0;
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+    return `
+      <div class="player-node" style="left:${pos.x}%;top:${pos.y}%;" onclick="handlePlayerTap('${(name || "").replace(/'/g, "\'")}')">
+        <div class="ball ${isGk ? 'gk' : 'field'} ${isSel ? 'selected' : ''}">
+          ${initial}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+
+  const benchPlayers = state.players
+    .filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p))
+    .sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+
+  const benchEl = document.getElementById("benchBar");
+  benchEl.innerHTML = benchPlayers.map(name => {
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+    return `
+      <div class="bench-slot" onclick="handlePlayerTap('${(name || "").replace(/'/g, "\'")}')">
+        <div class="ball bench ${isSel ? 'selected' : ''}">
+          ${initial}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+}
+
+function handlePlayerTap(name) {
+  if (state.previewBlock !== null) {
+    state.previewBlock = null;
+  }
+  syncActiveField();
+  if (!state.selectedPlayer) {
+    state.selectedPlayer = name;
+  } else if (state.selectedPlayer === name) {
+    state.selectedPlayer = null;
+  } else {
+    const p1 = state.selectedPlayer;
+    const p2 = name;
+    const idx1 = state.activeField.indexOf(p1);
+    const idx2 = state.activeField.indexOf(p2);
+    if (idx1 !== -1 && idx2 !== -1) {
+      state.activeField[idx1] = p2;
+      state.activeField[idx2] = p1;
+    } else if (idx1 !== -1 && idx2 === -1) {
+      state.activeField[idx1] = p2;
+    } else if (idx1 === -1 && idx2 !== -1) {
+      state.activeField[idx2] = p1;
+    }
+    if (state.activeBlock === 0) {
+      LINEUPS[0] = [...state.activeField];
+    }
+    state.selectedPlayer = null;
+  }
+  saveState();
+  renderAll();
+}
+
+function renderSpelersTab() {
+  const present = state.players
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const absent = state.players
+    .filter(p => state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+  const presentHtml = present.map(name => `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="dot-green"></div>
+        <div class="row-name">${name}</div>
+      </div>
+      <button class="circle-action btn-red" onclick="setAbsent('${name.replace(/'/g, "\'")}', true)">−</button>
+    </div>`).join("");
+
+  const absentHtml = absent.map(name => `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="row-name" style="color:#a1a1aa;">${name}</div>
+      </div>
+      <button class="circle-action btn-green" onclick="setAbsent('${name.replace(/'/g, "\'")}', false)">+</button>
+    </div>`).join("");
+
+  const sortedAll = [...state.players].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const chipsHtml = sortedAll.map(name => `
+    <button class="del-chip" onclick="deletePlayer('${name.replace(/'/g, "\'")}')">✕ ${name}</button>
+  `).join("");
+
+  document.getElementById("tab-spelers").innerHTML = `
+    <div class="section-title">Available (${present.length})</div>
+    ${presentHtml}
+    <div class="section-title">Absent (${absent.length})</div>
+    ${absentHtml || '<div style="color:#71717a;font-weight:800;font-size:15px;margin-bottom:10px;">No players absent</div>'}
+    <div class="team-manage">
+      <div class="section-title" style="margin-top:0;">Manage Squad</div>
+      <div class="add-form">
+        <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
+        <button class="add-btn" onclick="addPlayer()">Add</button>
+      </div>
+      <div class="del-chip-wrap">${chipsHtml}</div>
+    </div>
+  `;
+}
+
+function setAbsent(name, makeAbsent) {
+  if (makeAbsent) {
+    if (!state.absent.includes(name)) state.absent.push(name);
+    const fIdx = state.activeField.indexOf(name);
+    if (fIdx !== -1) {
+      const replacement = state.players.find(p => !state.absent.includes(p) && !state.activeField.includes(p));
+      if (replacement) state.activeField[fIdx] = replacement;
+      else state.activeField.splice(fIdx, 1);
+    }
+  } else {
+    state.absent = state.absent.filter(p => p !== name);
+  }
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function addPlayer() {
+  const inp = document.getElementById("newPlayerInput");
+  const val = (inp.value || "").trim();
+  if (!val || state.players.includes(val)) return;
+  state.players.push(val);
+  state.minutes[val] = 0;
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function deletePlayer(name) {
+  state.players = state.players.filter(p => p !== name);
+  state.absent = state.absent.filter(p => p !== name);
+  state.activeField = state.activeField.filter(p => p !== name);
+  delete state.minutes[name];
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function renderSpeeltijdTab() {
+  const present = state.players.filter(p => !state.absent.includes(p));
+  const sorted = present.sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  
+  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
+  
+  const shareSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const btnHtml = `<button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;" onclick="shareSpeeltijdSummary()">${shareSvg}<span>Share Playing Time</span></button>`;
+  
+  const listHtml = sorted.map(name => {
+    const mins = state.minutes[name] || 0;
+    const pct = (mins / matchMin) * 100;
+    
+    let colorClass = 'min-red';
+    if (pct >= 75) colorClass = 'min-blue';
+    else if (pct >= 50) colorClass = 'min-green';
+    else if (pct >= 25) colorClass = 'min-yellow';
+
+    const barWidth = Math.min(100, Math.max(4, (mins / matchMin) * 100));
+
+    return `
+      <div class="speeltijd-card">
+        <div class="st-top-row">
+          <div class="st-name">${name}</div>
+          <div class="st-min ${colorClass}">${mins}'</div>
+        </div>
+        <div class="st-bar-bg">
+          <div class="st-bar-fill" style="width: ${barWidth}%;"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("tab-speeltijd").innerHTML = btnHtml + listHtml;
+}
+
+function switchTab(tab) {
+  document.getElementById("tab-formatie").style.display = tab === "formatie" ? "block" : "none";
+  document.getElementById("tab-spelers").classList.toggle("active", tab === "spelers");
+  document.getElementById("tab-speeltijd").classList.toggle("active", tab === "speeltijd");
+  ["formatie", "spelers", "speeltijd"].forEach(t => {
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  renderAll();
+}
+
+setInterval(() => {
+  if (state.status === "Live" && state.lastTick) {
+    const now = Date.now();
+    const realDiffSec = Math.floor((now - state.lastTick) / 1000);
+    const speed = state.simSpeed || 1;
+    if (realDiffSec >= 1) {
+      state.lastTick += realDiffSec * 1000;
+      const oldMin = Math.floor(state.elapsedSec / 60);
+      state.elapsedSec += (realDiffSec * speed);
+      const newMin = Math.floor(state.elapsedSec / 60);
+      const addedMins = newMin - oldMin;
+      if (addedMins > 0) {
+        state.activeField.forEach(p => {
+          if (p) state.minutes[p] = (state.minutes[p] || 0) + addedMins;
+        });
+        renderPitchAndBench();
+        renderSpeeltijdTab();
+      }
+      saveState();
+      renderHeader();
+    }
+  }
+}, 1000);
+
+function openTimeModal() {
+  document.getElementById("startPauseBtn").textContent = state.status === "Live" ? "⏸ Pause" : "▶ Start Match";
+  document.getElementById("timeModal").classList.add("open");
+}
+
+function toggleSimSpeed() {
+  state.simSpeed = (state.simSpeed === 30) ? 1 : 30;
+  saveState();
+  updateSpeedButtonUI();
+}
+
+function updateSpeedButtonUI() {
+  const btn = document.getElementById("speedToggleBtn");
+  if (!btn) return;
+  if (state.simSpeed === 30) {
+    btn.textContent = "⚡ 30x Speed: ON";
+    btn.style.background = "#16a34a";
+    btn.style.borderColor = "#4ade80";
+    btn.style.color = "#ffffff";
+  } else {
+    btn.textContent = "⚡ 30x Speed: OFF";
+    btn.style.background = "#27272a";
+    btn.style.borderColor = "#3f3f46";
+    btn.style.color = "#ffffff";
+  }
+}
+
+function openInfoModal() {
+  updateSpeedButtonUI();
+  document.getElementById("infoModal").classList.add("open");
+}
+
+function openTeamModal() {
+  document.getElementById("teamNameInput").value = state.teamName || "My Team";
+  document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
+  document.getElementById("teamModal").classList.add("open");
+}
+
+function saveTeamSettings() {
+  const nameInp = document.getElementById("teamNameInput").value.trim();
+  if (nameInp) state.teamName = nameInp;
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function openFormationModal() {
+  if (!state.formationCategory) state.formationCategory = '11v11';
+  renderFormationModalList();
+  document.getElementById("formationModal").classList.add("open");
+}
+
+function setFormationCategory(cat) {
+  state.formationCategory = cat;
+  renderFormationModalList();
+}
+
+function renderFormationModalList() {
+  ['6v6', '8v8', '11v11', 'futsal'].forEach(c => {
+    const btn = document.getElementById(`catBtn-${c}`);
+    if (btn) btn.classList.toggle("active", c === state.formationCategory);
+  });
+
+  const listEl = document.getElementById("formationListContainer");
+  let items = [];
+
+  if (state.formationCategory === '6v6') {
+    items = [
+      { id: '6v6_221', name: '2-2-1' },
+      { id: '6v6_131', name: '1-3-1' },
+      { id: '6v6_212', name: '2-1-2' }
+    ];
+  } else if (state.formationCategory === '8v8') {
+    items = [
+      { id: '8v8_331', name: '3-3-1' },
+      { id: '8v8_322', name: '3-2-2' },
+      { id: '8v8_232', name: '2-3-2' }
+    ];
+  } else if (state.formationCategory === 'futsal') {
+    items = [
+      { id: 'futsal_40', name: '4-0 (Futsal 5v5)' },
+      { id: 'futsal_31', name: '3-1 (Futsal 5v5)' },
+      { id: 'futsal_22', name: '2-2 (Futsal 5v5)' },
+      { id: 'futsal_121', name: '1-2-1 (Futsal 5v5)' }
+    ];
+  } else {
+    items = [
+      { id: '11v11_433', name: '4-3-3' },
+      { id: '11v11_442', name: '4-4-2' },
+      { id: '11v11_4231', name: '4-2-3-1' },
+     { id: '11v11_352', name: '3-5-2' },
+      { id: '11v11_532', name: '5-3-2' },
+      { id: '11v11_451', name: '4-5-1' },
+      { id: '11v11_4141', name: '4-1-4-1' }
+    ];
+  }
+
+  listEl.innerHTML = items.map(item => `
+    <button class="modal-btn ${state.formationType === item.id ? 'green' : ''}" style="margin-bottom:0;" onclick="applyFormation('${item.id}')">${item.name}</button>
+  `).join("");
+}
+
+function applyFormation(type) {
+  state.formationType = type;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function openAddLineupModal() {
+  document.getElementById("addLineupModal").classList.add("open");
+}
+
+function confirmAddLineup() {
+  const min = parseInt(document.getElementById("lineupMinRange").value, 10);
+  LINEUPS[min] = [...state.activeField];
+  state.activeBlock = min;
+  state.previewBlock = null;
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+let selectedEditMin = null;
+function openEditLineupModal() {
+  const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+  if (keys.length > 0 && selectedEditMin === null) {
+    selectedEditMin = keys[0];
+  }
+  const listEl = document.getElementById("lineupSelectList");
+  listEl.innerHTML = keys.map(min => `
+    <button class="pick-btn ${selectedEditMin === min ? 'chosen' : ''}" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;" onclick="selectLineupToDelete(${min})">
+      <span>Minute ${min}</span>
+      <span style="font-size:12px;color:${selectedEditMin === min ? '#facc15' : '#a1a1aa'};">${(LINEUPS[min] || []).length} players</span>
+    </button>
+  `).join("");
+  document.getElementById("editLineupModal").classList.add("open");
+}
+
+function selectLineupToDelete(min) {
+  selectedEditMin = min;
+  openEditLineupModal();
+}
+
+function executeDeleteLineupSelected() {
+  if (selectedEditMin !== null && Object.keys(LINEUPS).length > 1) {
+    if (confirm(`Are you sure you want to delete the line-up at minute ${selectedEditMin}?`)) {
+      delete LINEUPS[selectedEditMin];
+      const remaining = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+      selectedEditMin = remaining[0];
+      state.activeBlock = remaining[0];
+      state.activeField = [...LINEUPS[state.activeBlock]];
+      syncActiveField();
+      saveState();
+      closeModals();
+      renderAll();
+    }
+  } else {
+    alert("You must keep at least 1 line-up block.");
+  }
+}
+
+function toggleTimer() {
+  if (state.status === "Live") {
+    state.status = "Paused";
+    state.lastTick = null;
+  } else {
+    state.status = "Live";
+    state.lastTick = Date.now();
+  }
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function endMatch() {
+  state.status = "Full Time";
+  state.lastTick = null;
+  saveState();
+  closeModals();
+  renderAll();
+  openSummaryModal();
+}
+
+function toggleHomeAway() {
+  state.isHome = !state.isHome;
+  saveState();
+  closeModals();
+  renderHeader();
+}
+
+function resetMatch() {
+  state.status = "Ready";
+  state.elapsedSec = 0;
+  state.lastTick = null;
+  state.spiritScore = 0;
+  state.oppScore = 0;
+  state.goals = [];
+  state.simSpeed = 1;
+  state.previewBlock = null;
+  state.selectedPlayer = null;
+  state.players.forEach(p => { state.minutes[p] = 0; });
+  const firstKey = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b)[0] || 0;
+  state.activeBlock = firstKey;
+  const neededCount = POSITIONS.length;
+  const lineup = (LINEUPS[firstKey] || []).filter(p => !state.absent.includes(p));
+  const available = state.players.filter(p => !state.absent.includes(p));
+  while (lineup.length < neededCount && lineup.length < available.length) {
+    const next = available.find(p => !lineup.includes(p));
+    if (next) lineup.push(next); else break;
+  }
+  state.activeField = lineup;
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+let tempScorer = null;
+let tempAssist = "None";
+
+function openSpiritGoalModal() {
+  tempScorer = null;
+  tempAssist = "None";
+  renderGoalPickers();
+  const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+  if (modalBox) modalBox.scrollTop = 0;
+  document.getElementById("spiritGoalModal").classList.add("open");
+}
+
+function renderGoalPickers() {
+  const onField = state.activeField;
+  document.getElementById("scorerGrid").innerHTML = onField.map(p => `
+    <button class="pick-btn ${tempScorer === p ? 'chosen' : ''}" onclick="selectScorer('${p.replace(/'/g, "\'")}')">${p}</button>
+  `).join("");
+
+  const assistOpts = ["None", ...onField.filter(p => p !== tempScorer)];
+  document.getElementById("assistGrid").innerHTML = assistOpts.map(p => `
+    <button class="pick-btn ${tempAssist === p ? 'chosen' : ''}" onclick="selectAssist('${p.replace(/'/g, "\'")}')">${p}</button>
+  `).join("");
+
+  const spiritGoals = state.goals.filter(g => !g.team || g.team === 'spirit');
+  document.getElementById("goalLog").innerHTML = spiritGoals.length
+    ? spiritGoals.map(g => `${g.min}' ⚽ ${g.scorer}${g.assist && g.assist !== 'None' && g.assist !== 'Geen' ? ' (assist: ' + g.assist + ')' : ''}`).join("<br>")
+    : "No goals recorded yet";
+}
+
+function selectScorer(p) { tempScorer = p; if (tempAssist === p) tempAssist = "None"; renderGoalPickers(); }
+function selectAssist(p) { tempAssist = p; renderGoalPickers(); }
+
+function confirmSpiritGoal() {
+  state.spiritScore += 1;
+  const min = Math.floor(state.elapsedSec / 60);
+  state.goals.push({ team: 'spirit', min, scorer: tempScorer || state.teamName, assist: tempAssist });
+  saveState();
+  closeModals();
+  renderHeader();
+}
+
+function removeSpiritGoal() {
+  if (state.spiritScore > 0) {
+    state.spiritScore -= 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (!state.goals[i].team || state.goals[i].team === 'spirit') {
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+    saveState();
+  }
+  closeModals();
+  renderHeader();
+}
+
+function openOppGoalModal() {
+  document.getElementById("oppGoalModal").classList.add("open");
+}
+
+function changeOppScore(delta) {
+  if (delta > 0) {
+    state.oppScore += 1;
+    const min = Math.floor(state.elapsedSec / 60);
+    state.goals.push({ team: 'opp', min, scorer: 'Opponent', assist: 'None' });
+  } else if (delta < 0 && state.oppScore > 0) {
+    state.oppScore -= 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (state.goals[i].team === 'opp') {
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+  }
+  saveState();
+  closeModals();
+  renderHeader();
+}
+
+function closeModals(e) {
+  if (!e || e.target.classList.contains("modal-backdrop")) {
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  }
+}
+
+
+
+function renderAll() {
+  renderHeader();
+  renderBlocks();
+  renderPitchAndBench();
+  renderSpelersTab();
+  renderSpeeltijdTab();
+  document.getElementById("navLineupLabel").textContent = "Line-Up";
+}
+
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 180;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 180, 180);
+      const scale = Math.min(180 / img.width, 180 / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.drawImage(img, (180 - w) / 2, (180 - h) / 2, w, h);
+      state.customLogo = canvas.toDataURL('image/png');
+      saveState();
+      
+      document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
+      renderAll();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+
+function buildTimelineData() {
+  let homeS = 0;
+  let awayS = 0;
+  return state.goals.map(g => {
+    const isSpirit = !g.team || g.team === 'spirit';
+    const isHomeGoal = (state.isHome && isSpirit) || (!state.isHome && !isSpirit);
+    if (isHomeGoal) homeS++; else awayS++;
+    const scorerLabel = (g.scorer === 'Tegenstander') ? 'Opponent' : g.scorer;
+    return {
+      ...g,
+      scorer: scorerLabel,
+      isSpirit,
+      isHomeGoal,
+      scoreStr: `${homeS}-${awayS}`
+    };
+  });
+}
+
+function openSummaryModal() {
+  const teamLabel = state.teamName || "My Team";
+  const leftName = state.isHome ? teamLabel : "Opponent";
+  const rightName = state.isHome ? "Opponent" : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+
+  const timeline = buildTimelineData();
+  let timelineHtml = '';
+  if (timeline.length === 0) {
+    timelineHtml = '<div style="text-align:center;color:#71717a;font-size:14px;font-weight:800;padding:12px 0;">No goals recorded yet</div>';
+  } else {
+    timelineHtml = timeline.map(item => {
+      const assistTxt = (item.isSpirit && item.assist && item.assist !== 'None' && item.assist !== 'Geen') ? `<span class="tl-assist">(${item.assist})</span>` : '';
+      const pillClass = item.isSpirit ? 'team' : 'opp';
+      if (item.isHomeGoal) {
+        return `
+          <div class="tl-row left" style="font-size:15px;padding:4px 0;">
+            <span class="tl-min" style="font-size:15px;">${item.min}'</span>
+            <span>⚽</span>
+            <span style="font-weight:900;">${item.scorer} ${assistTxt}</span>
+            <span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span>
+          </div>`;
+      } else {
+        return `
+          <div class="tl-row right" style="font-size:15px;padding:4px 0;">
+            <span style="font-weight:900;">${item.scorer} ${assistTxt}</span>
+            <span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span>
+            <span>⚽</span>
+            <span class="tl-min" style="font-size:15px;">${item.min}'</span>
+          </div>`;
+      }
+    }).join("");
+  }
+
+  document.getElementById("summaryContent").innerHTML = `
+    <div class="summary-header-score" style="padding:18px;">
+      <div class="summary-teams" style="font-size:15px;margin-bottom:6px;">${leftName} - ${rightName}</div>
+      <div class="summary-big-score" style="font-size:38px;">${leftScore} - ${rightScore}</div>
+    </div>
+    <div class="summary-sub-title" style="font-size:14px;margin-bottom:8px;">Score Progression</div>
+    <div class="timeline-card" style="padding:14px;gap:12px;">${timelineHtml}</div>
+  `;
+
+  document.getElementById("summaryModal").classList.add("open");
+}
+
+async function shareCanvasAsImage(canvas, filename, title, fallbackText) {
+  return new Promise((resolve) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob) {
+        alert(fallbackText);
+        resolve();
+        return;
+      }
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.share) {
+        try {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: title
+            });
+            resolve();
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            resolve();
+            return;
+          }
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    }, "image/png");
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+async function shareLineup() {
+  const teamLabel = state.teamName || "My Team";
+  const blockMin = state.previewBlock !== null ? state.previewBlock : state.activeBlock;
+  const fieldPlayers = getDisplayedField();
+  const benchPlayers = state.players
+    .filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p))
+    .sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+
+  const formNames = {
+    '11v11_433': '4-3-3', '11v11_442': '4-4-2', '11v11_4231': '4-2-3-1',
+   '11v11_352': '3-5-2', '11v11_532': '5-3-2', '11v11_451': '4-5-1', '11v11_4141': '4-1-4-1',
+    '8v8_331': '3-3-1', '8v8_322': '3-2-2', '8v8_232': '2-3-2',
+    '6v6_221': '2-2-1', '6v6_131': '1-3-1', '6v6_212': '2-1-2',
+    'futsal_40': '4-0 Futsal', 'futsal_31': '3-1 Futsal', 'futsal_22': '2-2 Futsal', 'futsal_121': '1-2-1 Futsal'
+  };
+  const formLabel = formNames[state.formationType] || '';
+
+  const benchRows = Math.max(1, Math.ceil(benchPlayers.length / 6));
+  const width = 900;
+  const headerH = 120;
+  const pitchSize = 860;
+  const pitchX = 20;
+  const pitchY = headerH + 10;
+  const benchY = pitchY + pitchSize + 20;
+  const benchH = 70 + benchRows * 115;
+  const height = benchY + benchH + 55;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#111113";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#1c1c1e";
+  drawRoundedRect(ctx, 20, 16, width - 40, 96, 20);
+  ctx.fill();
+  ctx.strokeStyle = "#2c2c2e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 34px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(teamLabel, 44, 62);
+
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`Line-Up • Minute ${blockMin}'${formLabel ? ' (' + formLabel + ')' : ''}`, 44, 94);
+
+  ctx.fillStyle = "#16a34a";
+  drawRoundedRect(ctx, width - 190, 36, 146, 56, 28);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${blockMin} MIN`, width - 117, 72);
+
+  const isFutsal = state.formationCategory === 'futsal';
+  ctx.fillStyle = isFutsal ? "#008B9B" : "#16a34a";
+  drawRoundedRect(ctx, pitchX, pitchY, pitchSize, pitchSize, 22);
+  ctx.fill();
+
+  ctx.save();
+  drawRoundedRect(ctx, pitchX, pitchY, pitchSize, pitchSize, 22);
+  ctx.clip();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+  const stripeH = pitchSize / 10;
+  for (let i = 0; i < 10; i += 2) {
+    ctx.fillRect(pitchX, pitchY + i * stripeH, pitchSize, stripeH);
+  }
+  ctx.restore();
+
+  const inset = 22;
+  const lx = pitchX + inset;
+  const ly = pitchY + inset;
+  const lw = pitchSize - inset * 2;
+  const lh = pitchSize - inset * 2;
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(lx, ly, lw, lh);
+
+  ctx.beginPath();
+  ctx.moveTo(lx, ly + lh / 2);
+  ctx.lineTo(lx + lw, ly + lh / 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.11, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const boxW = lw * 0.52;
+  const boxH = lh * 0.16;
+  ctx.strokeRect(lx + (lw - boxW) / 2, ly, boxW, boxH);
+  ctx.strokeRect(lx + (lw - boxW) / 2, ly + lh - boxH, boxW, boxH);
+
+  fieldPlayers.forEach((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const isGk = idx === 0;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+
+    const cx = pitchX + (pos.x / 100) * pitchSize;
+    const cy = pitchY + (pos.y / 100) * pitchSize;
+    const radius = 34;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = isGk ? "#2563eb" : "#facc15";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = isGk ? "#ffffff" : "rgba(0,0,0,0.45)";
+    ctx.stroke();
+
+    ctx.fillStyle = isGk ? "#ffffff" : "#000000";
+    ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initial, cx, cy + 1);
+
+    const bx = cx + 26;
+    const by = cy - 24;
+    ctx.beginPath();
+    ctx.arc(bx, by, 17, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#000000";
+    ctx.stroke();
+
+    ctx.fillStyle = "#000000";
+    ctx.font = "900 17px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(String(min), bx, by + 1);
+
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillText(name, cx, cy + radius + 30);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(name, cx, cy + radius + 28);
+  });
+
+  ctx.fillStyle = "#052e16";
+  drawRoundedRect(ctx, 20, benchY, width - 40, benchH, 22);
+  ctx.fill();
+  ctx.strokeStyle = "#14532d";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = "#4ade80";
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`BENCH (${benchPlayers.length})`, 44, benchY + 40);
+
+  if (benchPlayers.length === 0) {
+    ctx.fillStyle = "#a1a1aa";
+    ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("No players on the bench", 44, benchY + 90);
+  } else {
+    const cols = 6;
+    const colW = (width - 60) / cols;
+    benchPlayers.forEach((name, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const bxCenter = 30 + col * colW + colW / 2;
+      const byCenter = benchY + 95 + row * 112;
+      const r = 30;
+      const min = state.minutes[name] || 0;
+      const initial = name ? name.charAt(0).toUpperCase() : "";
+
+      ctx.beginPath();
+      ctx.arc(bxCenter, byCenter, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#27272a";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 26px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(initial, bxCenter, byCenter + 1);
+
+      const mbx = bxCenter + 22;
+      const mby = byCenter - 20;
+      ctx.beginPath();
+      ctx.arc(mbx, mby, 15, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#000000";
+      ctx.stroke();
+
+      ctx.fillStyle = "#000000";
+      ctx.font = "900 15px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(min), mbx, mby + 1);
+
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(name, bxCenter, byCenter + r + 24);
+    });
+  }
+
+  ctx.fillStyle = "#71717a";
+  ctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Da Pitch • Line-Up Overview", width / 2, height - 18);
+
+  await shareCanvasAsImage(
+    canvas,
+    `LineUp_${teamLabel.replace(/\s+/g, '_')}_${blockMin}min.png`,
+    `Line-Up ${teamLabel} (${blockMin}')`,
+    `Line-Up ${teamLabel} (${blockMin}')`
+  );
+}
+
+async function shareMatchSummary() {
+  const teamLabel = state.teamName || "My Team";
+  const leftName = state.isHome ? teamLabel : "Opponent";
+  const rightName = state.isHome ? "Opponent" : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const timeline = buildTimelineData();
+
+  const width = 900;
+  const headerH = 250;
+  const rowH = 64;
+  const timelineCardH = Math.max(110, timeline.length * rowH + 56);
+  const height = headerH + timelineCardH + 90;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#111113";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#1c1c1e";
+  drawRoundedRect(ctx, 24, 24, width - 48, 200, 26);
+  ctx.fill();
+  ctx.strokeStyle = "#38383d";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = state.status === "Full Time" ? "#dc2626" : "#16a34a";
+  drawRoundedRect(ctx, width / 2 - 95, 42, 190, 36, 18);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText((state.status || "MATCH OVERVIEW").toUpperCase(), width / 2, 66);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 32px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(leftName, width / 2 - 120, 148);
+
+  ctx.textAlign = "left";
+  ctx.fillText(rightName, width / 2 + 120, 148);
+
+  ctx.fillStyle = "#242427";
+  drawRoundedRect(ctx, width / 2 - 100, 96, 200, 84, 20);
+  ctx.fill();
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 50px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${leftScore} - ${rightScore}`, width / 2, 155);
+
+  const tlTop = 256;
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("SCORE PROGRESSION & GOALSCORERS", 32, tlTop);
+
+  const cardTop = tlTop + 18;
+  ctx.fillStyle = "#18181b";
+  drawRoundedRect(ctx, 24, cardTop, width - 48, timelineCardH, 22);
+  ctx.fill();
+  ctx.strokeStyle = "#2c2c2e";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  if (timeline.length === 0) {
+    ctx.fillStyle = "#71717a";
+    ctx.font = "800 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("No goals recorded yet", width / 2, cardTop + timelineCardH / 2 + 8);
+  } else {
+    timeline.forEach((item, i) => {
+      const y = cardTop + 56 + i * rowH;
+      const assistStr = (item.isSpirit && item.assist && item.assist !== 'None' && item.assist !== 'Geen') ? ` (${item.assist})` : '';
+
+      if (i > 0) {
+        ctx.strokeStyle = "#27272a";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(48, y - 38);
+        ctx.lineTo(width - 48, y - 38);
+        ctx.stroke();
+      }
+
+      if (item.isHomeGoal) {
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#facc15";
+        ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`${item.min}'`, 52, y);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`⚽  ${item.scorer}`, 115, y);
+        const nameW = ctx.measureText(`⚽  ${item.scorer}`).width;
+
+        if (assistStr) {
+          ctx.fillStyle = "#a1a1aa";
+          ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(assistStr, 115 + nameW, y);
+        }
+
+        const pillX = width - 140;
+        ctx.fillStyle = "#27272a";
+        drawRoundedRect(ctx, pillX, y - 26, 90, 36, 18);
+        ctx.fill();
+        ctx.strokeStyle = item.isSpirit ? "#4ade80" : "#f87171";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = item.isSpirit ? "#4ade80" : "#f87171";
+        ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.scoreStr, pillX + 45, y - 1);
+      } else {
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#facc15";
+        ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`${item.min}'`, width - 52, y);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`${item.scorer}${assistStr}  ⚽`, width - 115, y);
+        const textW = ctx.measureText(`${item.scorer}${assistStr}  ⚽`).width;
+
+        const pillX = width - 115 - textW - 110;
+        ctx.fillStyle = "#27272a";
+        drawRoundedRect(ctx, Math.max(48, pillX), y - 26, 90, 36, 18);
+        ctx.fill();
+        ctx.strokeStyle = item.isSpirit ? "#4ade80" : "#f87171";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = item.isSpirit ? "#4ade80" : "#f87171";
+        ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.scoreStr, Math.max(48, pillX) + 45, y - 1);
+      }
+    });
+  }
+
+  ctx.fillStyle = "#71717a";
+  ctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Da Pitch • Match Summary", width / 2, height - 20);
+
+  await shareCanvasAsImage(
+    canvas,
+    `MatchOverview_${leftName}_vs_${rightName}.png`.replace(/\s+/g, '_'),
+    `Match Overview ${leftName} - ${rightName}`,
+    `${leftName} ${leftScore} - ${rightScore} ${rightName}`
+  );
+}
+
+async function shareSpeeltijdSummary() {
+  const teamLabel = state.teamName || "My Team";
+  const presentPlayers = state.players
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+
+  const totalMin = Math.floor(state.elapsedSec / 60);
+  const matchMin = Math.max(1, totalMin);
+  const width = 900;
+  const headerH = 140;
+  const rowH = 76;
+  const count = Math.max(1, presentPlayers.length);
+  const height = headerH + count * rowH + 65;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#111113";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#1c1c1e";
+  drawRoundedRect(ctx, 24, 20, width - 48, 98, 22);
+  ctx.fill();
+  ctx.strokeStyle = "#2c2c2e";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 32px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`Playing Time • ${teamLabel}`, 48, 65);
+
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`Available Squad (${presentPlayers.length} players) • Match Time: ${totalMin}'`, 48, 96);
+
+  if (presentPlayers.length === 0) {
+    ctx.fillStyle = "#71717a";
+    ctx.font = "800 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("No available players", width / 2, headerH + 40);
+  } else {
+    presentPlayers.forEach((name, idx) => {
+      const y = headerH + idx * rowH;
+      const mins = state.minutes[name] || 0;
+      const pct = (mins / matchMin) * 100;
+
+      let minColor = "#ef4444";
+      if (pct >= 75) minColor = "#38bdf8";
+      else if (pct >= 50) minColor = "#4ade80";
+      else if (pct >= 25) minColor = "#facc15";
+
+      ctx.fillStyle = "#1c1c1e";
+      drawRoundedRect(ctx, 24, y, width - 48, 64, 16);
+      ctx.fill();
+      ctx.strokeStyle = "#2c2c2e";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(name, 46, y + 33);
+
+      ctx.fillStyle = minColor;
+      ctx.font = "900 26px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`${mins}'`, width - 46, y + 33);
+
+      const barX = 46;
+      const barY = y + 45;
+      const barW = width - 92;
+      const barH = 8;
+      ctx.fillStyle = "#27272a";
+      drawRoundedRect(ctx, barX, barY, barW, barH, 4);
+      ctx.fill();
+
+      const fillRatio = Math.min(1, Math.max(0.03, mins / matchMin));
+      ctx.fillStyle = "#16a34a";
+      drawRoundedRect(ctx, barX, barY, barW * fillRatio, barH, 4);
+      ctx.fill();
+    });
+  }
+
+  ctx.fillStyle = "#71717a";
+  ctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Da Pitch • Playing Time Overview", width / 2, height - 18);
+
+  let fallbackText = `⏱️ Playing Time Overview ${teamLabel}
+
+`;
+  presentPlayers.forEach(p => {
+    fallbackText += `• ${p}: ${state.minutes[p] || 0}'
+`;
+  });
+
+  await shareCanvasAsImage(
+    canvas,
+    `PlayingTime_${teamLabel.replace(/\s+/g, '_')}.png`,
+    `Playing Time Overview ${teamLabel}`,
+    fallbackText
+  );
+}
+
+async function checkSilentUpdate() {
+  try {
+    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version) {
+        // 1. Zet direct de juiste versie uit de JSON in het info-menu
+        const versionEl = document.getElementById('infoVersionText');
+        if (versionEl) {
+          versionEl.textContent = 'Version ' + data.version;
+        }
+
+        // 2. Check of de app stilletjes moet herladen voor een update
+        const localVersion = localStorage.getItem('dapitch_current_version');
+        if (!localVersion) {
+          localStorage.setItem('dapitch_current_version', data.version);
+        } else if (localVersion !== data.version) {
+          localStorage.setItem('dapitch_current_version', data.version);
+          window.location.reload(true);
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+window.addEventListener('load', checkSilentUpdate);
+
+
+loadState();
+
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('Service Worker Registered!', reg))
+      .catch(err => console.log('Service Worker Error:', err));
+  });
+}
+ 
+</script>
+
+
+</body>
+</html>
