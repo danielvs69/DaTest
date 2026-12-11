@@ -49,7 +49,7 @@ const SPORTS_CONFIG = {
     name: "Futsal",
     bgColor: "#008B9B",
     hasCategories: false,
-    defaultFormation: "futsal_40",
+    defaultFormation: "futsal_31",
     renderSvg: () => `
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
         <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.65">
@@ -87,18 +87,19 @@ const SPORTS_CONFIG = {
       ctx.stroke();
     },
     formations: {
-      "futsal_40": { name: "4-0 (5v5)", positions: [{ x: 50, y: 88, isGk: true }, { x: 25, y: 55 }, { x: 42, y: 58 }, { x: 58, y: 58 }, { x: 75, y: 55 }] },
-      "futsal_31": { name: "3-1 (5v5)", positions: [{ x: 50, y: 88, isGk: true }, { x: 50, y: 65 }, { x: 25, y: 45 }, { x: 75, y: 45 }, { x: 50, y: 25 }] },
-      "futsal_22": { name: "2-2 (5v5)", positions: [{ x: 50, y: 88, isGk: true }, { x: 30, y: 62 }, { x: 70, y: 62 }, { x: 30, y: 32 }, { x: 70, y: 32 }] },
-      "futsal_121": { name: "1-2-1 Diamond (5v5)", positions: [{ x: 50, y: 88, isGk: true }, { x: 50, y: 68 }, { x: 24, y: 45 }, { x: 76, y: 45 }, { x: 50, y: 24 }] }
+      "futsal_31": { name: "3-1", positions: [{ x: 50, y: 88, isGk: true }, { x: 50, y: 68 }, { x: 22, y: 46 }, { x: 78, y: 46 }, { x: 50, y: 22 }] },
+      "futsal_22": { name: "2-2", positions: [{ x: 50, y: 88, isGk: true }, { x: 30, y: 64 }, { x: 70, y: 64 }, { x: 30, y: 30 }, { x: 70, y: 30 }] },
+      "futsal_40": { name: "4-0", positions: [{ x: 50, y: 88, isGk: true }, { x: 18, y: 54 }, { x: 38, y: 58 }, { x: 62, y: 58 }, { x: 82, y: 54 }] },
+      "futsal_211": { name: "2-1-1", positions: [{ x: 50, y: 88, isGk: true }, { x: 30, y: 70 }, { x: 70, y: 70 }, { x: 50, y: 46 }, { x: 50, y: 22 }] }
     }
   },
 
   hockey: {
     name: "Hockey",
     bgColor: "#0284c7",
-    hasCategories: false,
-    defaultFormation: "hockey_11_433",
+    hasCategories: true,
+    categories: ["6v6", "8v8", "11v11"],
+    defaultFormation: "11v11_433",
     renderSvg: () => `
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
         <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.6">
@@ -121,17 +122,26 @@ const SPORTS_CONFIG = {
       ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh, r, Math.PI, Math.PI * 2, false); ctx.stroke();
     },
     formations: {
-      "hockey_11_433": { name: "11v11 (4-3-3)", positions: [{ x: 50, y: 91, isGk: true }, { x: 15, y: 72 }, { x: 38, y: 76 }, { x: 62, y: 76 }, { x: 85, y: 72 }, { x: 24, y: 50 }, { x: 50, y: 52 }, { x: 76, y: 50 }, { x: 18, y: 24 }, { x: 50, y: 18 }, { x: 82, y: 24 }] },
-      "hockey_8_331": { name: "8v8 (3-3-1)", positions: [{ x: 50, y: 91, isGk: true }, { x: 22, y: 72 }, { x: 50, y: 76 }, { x: 78, y: 72 }, { x: 22, y: 48 }, { x: 50, y: 48 }, { x: 78, y: 48 }, { x: 50, y: 22 }] },
-      "hockey_6_221": { name: "6v6 (2-2-1)", positions: [{ x: 50, y: 91, isGk: true }, { x: 30, y: 72 }, { x: 70, y: 72 }, { x: 30, y: 46 }, { x: 70, y: 46 }, { x: 50, y: 22 }] }
+      "6v6_221": { category: "6v6", name: "2-2-1", positions: [{ x: 50, y: 91, isGk: true }, { x: 30, y: 72 }, { x: 70, y: 72 }, { x: 30, y: 46 }, { x: 70, y: 46 }, { x: 50, y: 22 }] },
+      "6v6_212": { category: "6v6", name: "2-1-2", positions: [{ x: 50, y: 91, isGk: true }, { x: 30, y: 72 }, { x: 70, y: 72 }, { x: 50, y: 48 }, { x: 32, y: 24 }, { x: 68, y: 24 }] },
+      "6v6_311": { category: "6v6", name: "3-1-1", positions: [{ x: 50, y: 91, isGk: true }, { x: 22, y: 72 }, { x: 50, y: 74 }, { x: 78, y: 72 }, { x: 50, y: 46 }, { x: 50, y: 22 }] },
+      "8v8_331": { category: "8v8", name: "3-3-1", positions: [{ x: 50, y: 91, isGk: true }, { x: 22, y: 72 }, { x: 50, y: 76 }, { x: 78, y: 72 }, { x: 22, y: 48 }, { x: 50, y: 48 }, { x: 78, y: 48 }, { x: 50, y: 22 }] },
+      "8v8_322": { category: "8v8", name: "3-2-2", positions: [{ x: 50, y: 91, isGk: true }, { x: 22, y: 72 }, { x: 50, y: 76 }, { x: 78, y: 72 }, { x: 34, y: 48 }, { x: 66, y: 48 }, { x: 34, y: 24 }, { x: 66, y: 24 }] },
+      "8v8_232": { category: "8v8", name: "2-3-2", positions: [{ x: 50, y: 91, isGk: true }, { x: 32, y: 74 }, { x: 68, y: 74 }, { x: 20, y: 48 }, { x: 50, y: 48 }, { x: 80, y: 48 }, { x: 34, y: 24 }, { x: 66, y: 24 }] },
+      "11v11_433": { category: "11v11", name: "4-3-3", positions: [{ x: 50, y: 91, isGk: true }, { x: 15, y: 72 }, { x: 38, y: 76 }, { x: 62, y: 76 }, { x: 85, y: 72 }, { x: 24, y: 50 }, { x: 50, y: 52 }, { x: 76, y: 50 }, { x: 18, y: 24 }, { x: 50, y: 18 }, { x: 82, y: 24 }] },
+      "11v11_343": { category: "11v11", name: "3-4-3", positions: [{ x: 50, y: 91, isGk: true }, { x: 24, y: 76 }, { x: 50, y: 78 }, { x: 76, y: 76 }, { x: 16, y: 50 }, { x: 38, y: 52 }, { x: 62, y: 52 }, { x: 84, y: 50 }, { x: 20, y: 24 }, { x: 50, y: 20 }, { x: 80, y: 24 }] },
+      "11v11_3331": { category: "11v11", name: "3-3-3-1", positions: [{ x: 50, y: 91, isGk: true }, { x: 24, y: 76 }, { x: 50, y: 78 }, { x: 76, y: 76 }, { x: 22, y: 58 }, { x: 50, y: 60 }, { x: 78, y: 58 }, { x: 20, y: 38 }, { x: 50, y: 40 }, { x: 80, y: 38 }, { x: 50, y: 18 }] },
+      "11v11_442": { category: "11v11", name: "4-4-2", positions: [{ x: 50, y: 91, isGk: true }, { x: 15, y: 72 }, { x: 38, y: 76 }, { x: 62, y: 76 }, { x: 85, y: 72 }, { x: 16, y: 48 }, { x: 38, y: 52 }, { x: 62, y: 52 }, { x: 84, y: 48 }, { x: 36, y: 22 }, { x: 64, y: 22 }] },
+      "11v11_532": { category: "11v11", name: "5-3-2", positions: [{ x: 50, y: 91, isGk: true }, { x: 14, y: 68 }, { x: 30, y: 76 }, { x: 50, y: 78 }, { x: 70, y: 76 }, { x: 86, y: 68 }, { x: 30, y: 48 }, { x: 50, y: 52 }, { x: 70, y: 48 }, { x: 36, y: 22 }, { x: 64, y: 22 }] }
     }
   },
 
   basketball: {
     name: "Basketball",
     bgColor: "#c26d2d",
-    hasCategories: false,
-    defaultFormation: "basket_5v5",
+    hasCategories: true,
+    categories: ["4v4", "5v5"],
+    defaultFormation: "5v5_5out",
     renderSvg: () => `
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
         <g fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.65">
@@ -159,23 +169,100 @@ const SPORTS_CONFIG = {
       ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh - kh * 0.4, lw * 0.34, 1.1 * Math.PI, 1.9 * Math.PI, false); ctx.stroke();
     },
     formations: {
-      "basket_5v5": {
-        name: "5v5 (PG-SG-SF-PF-C)",
+      "4v4_4out": {
+        category: "4v4",
+        name: "4-Out",
+        positions: [
+          { x: 34, y: 64, isGk: false },
+          { x: 66, y: 64, isGk: false },
+          { x: 18, y: 30, isGk: false },
+          { x: 82, y: 30, isGk: false }
+        ]
+      },
+      "4v4_3out1in": {
+        category: "4v4",
+        name: "3-Out-1-In",
+        positions: [
+          { x: 50, y: 66, isGk: false },
+          { x: 20, y: 48, isGk: false },
+          { x: 80, y: 48, isGk: false },
+          { x: 50, y: 26, isGk: false }
+        ]
+      },
+      "4v4_22": {
+        category: "4v4",
+        name: "2-2",
+        positions: [
+          { x: 34, y: 60, isGk: false },
+          { x: 66, y: 60, isGk: false },
+          { x: 34, y: 28, isGk: false },
+          { x: 66, y: 28, isGk: false }
+        ]
+      },
+      "5v5_5out": {
+        category: "5v5",
+        name: "5-Out",
         positions: [
           { x: 50, y: 74, isGk: false },
           { x: 22, y: 58, isGk: false },
           { x: 78, y: 58, isGk: false },
-          { x: 28, y: 30, isGk: false },
-          { x: 72, y: 30, isGk: false }
+          { x: 16, y: 26, isGk: false },
+          { x: 84, y: 26, isGk: false }
         ]
       },
-      "basket_4v4": {
-        name: "4v4 Youth",
+      "5v5_4out1in": {
+        category: "5v5",
+        name: "4-Out-1-In",
         positions: [
-          { x: 32, y: 68, isGk: false },
-          { x: 68, y: 68, isGk: false },
-          { x: 30, y: 34, isGk: false },
-          { x: 70, y: 34, isGk: false }
+          { x: 50, y: 72, isGk: false },
+          { x: 20, y: 54, isGk: false },
+          { x: 80, y: 54, isGk: false },
+          { x: 16, y: 26, isGk: false },
+          { x: 56, y: 28, isGk: false }
+        ]
+      },
+      "5v5_14high": {
+        category: "5v5",
+        name: "1-4 High",
+        positions: [
+          { x: 50, y: 70, isGk: false },
+          { x: 16, y: 46, isGk: false },
+          { x: 38, y: 46, isGk: false },
+          { x: 62, y: 46, isGk: false },
+          { x: 84, y: 46, isGk: false }
+        ]
+      },
+      "5v5_horns": {
+        category: "5v5",
+        name: "Horns",
+        positions: [
+          { x: 50, y: 70, isGk: false },
+          { x: 34, y: 46, isGk: false },
+          { x: 66, y: 46, isGk: false },
+          { x: 14, y: 22, isGk: false },
+          { x: 86, y: 22, isGk: false }
+        ]
+      },
+      "5v5_23zone": {
+        category: "5v5",
+        name: "2-3-Zone",
+        positions: [
+          { x: 36, y: 56, isGk: false },
+          { x: 64, y: 56, isGk: false },
+          { x: 20, y: 28, isGk: false },
+          { x: 50, y: 24, isGk: false },
+          { x: 80, y: 28, isGk: false }
+        ]
+      },
+      "5v5_32zone": {
+        category: "5v5",
+        name: "3-2-Zone",
+        positions: [
+          { x: 22, y: 52, isGk: false },
+          { x: 50, y: 58, isGk: false },
+          { x: 78, y: 52, isGk: false },
+          { x: 32, y: 26, isGk: false },
+          { x: 68, y: 26, isGk: false }
         ]
       }
     }
@@ -185,7 +272,7 @@ const SPORTS_CONFIG = {
     name: "Handball",
     bgColor: "#2563eb",
     hasCategories: false,
-    defaultFormation: "handball_7v7",
+    defaultFormation: "handball_60",
     renderSvg: () => `
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
         <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.65">
@@ -208,101 +295,45 @@ const SPORTS_CONFIG = {
       ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh, r, Math.PI, Math.PI * 2, false); ctx.stroke();
     },
     formations: {
-      "handball_7v7": {
-        name: "7v7 (6-0)",
+      "handball_60": {
+        name: "6-0",
         positions: [
           { x: 50, y: 90, isGk: true },
           { x: 14, y: 66 }, { x: 32, y: 72 }, { x: 50, y: 74 }, { x: 68, y: 72 }, { x: 86, y: 66 },
           { x: 50, y: 34 }
         ]
-      }
-    }
-  },
-
-  korfball: {
-    name: "Korfball",
-    bgColor: "#d97706",
-    hasCategories: false,
-    defaultFormation: "korfball_8v8",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.65">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <!-- Korfs & 2.5m penalty spots in both zones -->
-          <circle cx="50" cy="17" r="1.4" fill="rgba(255,255,255,0.75)" />
-          <circle cx="50" cy="24" r="0.7" fill="rgba(255,255,255,0.55)" />
-          <circle cx="50" cy="83" r="1.4" fill="rgba(255,255,255,0.75)" />
-          <circle cx="50" cy="76" r="0.7" fill="rgba(255,255,255,0.55)" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh * 0.17, 7, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh * 0.83, 7, 0, Math.PI * 2); ctx.stroke();
-    },
-    formations: {
-      "korfball_8v8": {
-        name: "8v8 (Attack & Defense)",
-        positions: [
-          { x: 28, y: 78, isGk: false }, { x: 72, y: 78, isGk: false },
-          { x: 34, y: 60, isGk: false }, { x: 66, y: 60, isGk: false },
-          { x: 28, y: 36, isGk: false }, { x: 72, y: 36, isGk: false },
-          { x: 34, y: 18, isGk: false }, { x: 66, y: 18, isGk: false }
-        ]
       },
-      "korfball_4v4": {
-        name: "4v4 (1 Zone)",
-        positions: [
-          { x: 30, y: 70, isGk: false }, { x: 70, y: 70, isGk: false },
-          { x: 30, y: 30, isGk: false }, { x: 70, y: 30, isGk: false }
-        ]
-      }
-    }
-  },
-
-  icehockey: {
-    name: "Ice Hockey",
-    bgColor: "#e0f2fe",
-    hasCategories: false,
-    defaultFormation: "ice_6v6",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="#dc2626" stroke-width="0.7" opacity="0.65">
-          <rect x="0" y="0" width="100" height="100" rx="14" ry="14" stroke="#0284c7" stroke-width="1" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <line x1="0" y1="34" x2="100" y2="34" stroke="#2563eb" stroke-width="0.9" />
-          <line x1="0" y1="66" x2="100" y2="66" stroke="#2563eb" stroke-width="0.9" />
-          <circle cx="50" cy="50" r="10" stroke="#2563eb" />
-          <!-- Goal lines & face-off circles -->
-          <line x1="2" y1="9" x2="98" y2="9" />
-          <path d="M 43 9 A 7 6 0 0 0 57 9" fill="rgba(56,189,248,0.35)" />
-          <circle cx="26" cy="21" r="8" />
-          <circle cx="74" cy="21" r="8" />
-          <line x1="2" y1="91" x2="98" y2="91" />
-          <path d="M 43 91 A 7 6 0 0 1 57 91" fill="rgba(56,189,248,0.35)" />
-          <circle cx="26" cy="79" r="8" />
-          <circle cx="74" cy="79" r="8" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeStyle = "#0284c7";
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.strokeStyle = "#dc2626";
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      ctx.strokeStyle = "#2563eb";
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh * 0.34); ctx.lineTo(lx + lw, ly + lh * 0.34); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh * 0.66); ctx.lineTo(lx + lw, ly + lh * 0.66); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.10, 0, Math.PI * 2); ctx.stroke();
-    },
-    formations: {
-      "ice_6v6": {
-        name: "6v6 (G + 2D + 3F)",
+      "handball_51": {
+        name: "5-1",
         positions: [
           { x: 50, y: 90, isGk: true },
-          { x: 30, y: 72 }, { x: 70, y: 72 },
-          { x: 20, y: 36 }, { x: 50, y: 32 }, { x: 80, y: 36 }
+          { x: 14, y: 68 }, { x: 32, y: 74 }, { x: 68, y: 74 }, { x: 86, y: 68 },
+          { x: 50, y: 54 }, { x: 50, y: 32 }
+        ]
+      },
+      "handball_321": {
+        name: "3-2-1",
+        positions: [
+          { x: 50, y: 90, isGk: true },
+          { x: 20, y: 74 }, { x: 50, y: 76 }, { x: 80, y: 74 },
+          { x: 32, y: 56 }, { x: 68, y: 56 },
+          { x: 50, y: 32 }
+        ]
+      },
+      "handball_42": {
+        name: "4-2",
+        positions: [
+          { x: 50, y: 90, isGk: true },
+          { x: 16, y: 72 }, { x: 36, y: 74 }, { x: 64, y: 74 }, { x: 84, y: 72 },
+          { x: 36, y: 46 }, { x: 64, y: 46 }
+        ]
+      },
+      "handball_33": {
+        name: "3-3",
+        positions: [
+          { x: 50, y: 90, isGk: true },
+          { x: 24, y: 68 }, { x: 50, y: 70 }, { x: 76, y: 68 },
+          { x: 18, y: 36 }, { x: 50, y: 30 }, { x: 82, y: 36 }
         ]
       }
     }
