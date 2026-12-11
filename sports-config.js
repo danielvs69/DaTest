@@ -57,11 +57,11 @@ const SPORTS_CONFIG = {
           <line x1="0" y1="50" x2="100" y2="50" />
           <circle cx="50" cy="50" r="10" />
           <circle cx="50" cy="50" r="0.8" fill="rgba(255,255,255,0.5)" />
-          <!-- Bovenste afgeronde 6m doelzone + 6m & 10m stippen -->
+          <!-- Top rounded 6m penalty area + 6m & 10m spots -->
           <path d="M 26 0 A 16 16 0 0 0 42 16 L 58 16 A 16 16 0 0 0 74 0" />
           <circle cx="50" cy="16" r="0.75" fill="rgba(255,255,255,0.55)" />
           <circle cx="50" cy="25" r="0.75" fill="rgba(255,255,255,0.55)" />
-          <!-- Onderste afgeronde 6m doelzone + 6m & 10m stippen -->
+          <!-- Bottom rounded 6m penalty area + 6m & 10m spots -->
           <path d="M 26 100 A 16 16 0 0 1 42 84 L 58 84 A 16 16 0 0 1 74 100" />
           <circle cx="50" cy="84" r="0.75" fill="rgba(255,255,255,0.55)" />
           <circle cx="50" cy="75" r="0.75" fill="rgba(255,255,255,0.55)" />
@@ -73,13 +73,13 @@ const SPORTS_CONFIG = {
       ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.10, 0, Math.PI * 2); ctx.stroke();
       const r = lw * 0.16;
       const postOffset = lw * 0.08;
-      // Bovenste doelzone
+      // Top penalty area
       ctx.beginPath();
       ctx.arc(lx + lw / 2 - postOffset, ly, r, Math.PI, Math.PI * 0.5, true);
       ctx.lineTo(lx + lw / 2 + postOffset, ly + r);
       ctx.arc(lx + lw / 2 + postOffset, ly, r, Math.PI * 0.5, 0, true);
       ctx.stroke();
-      // Onderste doelzone
+      // Bottom penalty area
       ctx.beginPath();
       ctx.arc(lx + lw / 2 - postOffset, ly + lh, r, Math.PI, Math.PI * 1.5, false);
       ctx.lineTo(lx + lw / 2 + postOffset, ly + lh - r);
@@ -106,7 +106,7 @@ const SPORTS_CONFIG = {
           <line x1="0" y1="50" x2="100" y2="50" />
           <line x1="0" y1="25" x2="100" y2="25" stroke-dasharray="2,2" />
           <line x1="0" y1="75" x2="100" y2="75" stroke-dasharray="2,2" />
-          <!-- Slagcirkels -->
+          <!-- Shooting circles -->
           <path d="M 26 0 A 20 18 0 0 0 45 18 L 55 18 A 20 18 0 0 0 74 0" />
           <circle cx="50" cy="8" r="0.7" fill="rgba(255,255,255,0.5)" />
           <path d="M 26 100 A 20 18 0 0 1 45 82 L 55 82 A 20 18 0 0 1 74 100" />
@@ -138,11 +138,11 @@ const SPORTS_CONFIG = {
           <rect x="0" y="0" width="100" height="100" />
           <line x1="0" y1="50" x2="100" y2="50" />
           <circle cx="50" cy="50" r="11" />
-          <!-- Bucket & 3-puntslijn boven -->
+          <!-- Key & 3-point line top -->
           <rect x="36" y="0" width="28" height="19" />
           <circle cx="50" cy="19" r="7" />
           <path d="M 14 0 L 14 14 A 36 30 0 0 0 86 14 L 86 0" />
-          <!-- Bucket & 3-puntslijn onder -->
+          <!-- Key & 3-point line bottom -->
           <rect x="36" y="81" width="28" height="19" />
           <circle cx="50" cy="81" r="7" />
           <path d="M 14 100 L 14 86 A 36 30 0 0 1 86 86 L 86 100" />
@@ -192,10 +192,10 @@ const SPORTS_CONFIG = {
           <rect x="0" y="0" width="100" height="100" />
           <line x1="0" y1="50" x2="100" y2="50" />
           <circle cx="50" cy="50" r="8" />
-          <!-- 6m doelgebied + 9m stippellijn boven -->
+          <!-- 6m goal area + 9m dashed line top -->
           <path d="M 24 0 A 18 16 0 0 0 42 16 L 58 16 A 18 16 0 0 0 76 0" />
           <path d="M 14 0 A 26 24 0 0 0 42 24 L 58 24 A 26 24 0 0 0 86 0" stroke-dasharray="2,2" />
-          <!-- 6m doelgebied + 9m stippellijn onder -->
+          <!-- 6m goal area + 9m dashed line bottom -->
           <path d="M 24 100 A 18 16 0 0 1 42 84 L 58 84 A 18 16 0 0 1 76 100" />
           <path d="M 14 100 A 26 24 0 0 1 42 76 L 58 76 A 26 24 0 0 1 86 100" stroke-dasharray="2,2" />
         </g>
@@ -229,7 +229,7 @@ const SPORTS_CONFIG = {
         <g fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.65">
           <rect x="0" y="0" width="100" height="100" />
           <line x1="0" y1="50" x2="100" y2="50" />
-          <!-- Korfpalen & 2.5m stippen in beide vakken -->
+          <!-- Korfs & 2.5m penalty spots in both zones -->
           <circle cx="50" cy="17" r="1.4" fill="rgba(255,255,255,0.75)" />
           <circle cx="50" cy="24" r="0.7" fill="rgba(255,255,255,0.55)" />
           <circle cx="50" cy="83" r="1.4" fill="rgba(255,255,255,0.75)" />
@@ -244,7 +244,7 @@ const SPORTS_CONFIG = {
     },
     formations: {
       "korfball_8v8": {
-        name: "8v8 (Aanval & Verdediging)",
+        name: "8v8 (Attack & Defense)",
         positions: [
           { x: 28, y: 78, isGk: false }, { x: 72, y: 78, isGk: false },
           { x: 34, y: 60, isGk: false }, { x: 66, y: 60, isGk: false },
@@ -253,7 +253,7 @@ const SPORTS_CONFIG = {
         ]
       },
       "korfball_4v4": {
-        name: "4v4 (1 Vak)",
+        name: "4v4 (1 Zone)",
         positions: [
           { x: 30, y: 70, isGk: false }, { x: 70, y: 70, isGk: false },
           { x: 30, y: 30, isGk: false }, { x: 70, y: 30, isGk: false }
@@ -275,7 +275,7 @@ const SPORTS_CONFIG = {
           <line x1="0" y1="34" x2="100" y2="34" stroke="#2563eb" stroke-width="0.9" />
           <line x1="0" y1="66" x2="100" y2="66" stroke="#2563eb" stroke-width="0.9" />
           <circle cx="50" cy="50" r="10" stroke="#2563eb" />
-          <!-- Doellijnen & face-off cirkels -->
+          <!-- Goal lines & face-off circles -->
           <line x1="2" y1="9" x2="98" y2="9" />
           <path d="M 43 9 A 7 6 0 0 0 57 9" fill="rgba(56,189,248,0.35)" />
           <circle cx="26" cy="21" r="8" />
