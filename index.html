@@ -1208,7 +1208,7 @@ async function shareLineup() {
     const pos = POSITIONS[idx] || { x: 50, y: 50 };
     const cx = pitchX + (pos.x / 100) * pitchSize, cy = pitchY + (pos.y / 100) * pitchSize;
     ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    ctx.fillStyle = pos.isGk ? "#2563eb" : "#facc15"; ctx.fill();
+    ctx.fillStyle = pos.isGk ? "#ea580c" : "#facc15"; ctx.fill();
     ctx.fillStyle = pos.isGk ? "#ffffff" : "#000000";
     ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(name ? name.charAt(0).toUpperCase() : "", cx, cy + 1);
