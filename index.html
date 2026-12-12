@@ -544,3 +544,737 @@ function getDisplayedField() {
   }
   syncActiveField();
   return [...state.activeField];
+ }
+
+function renderPitchAndBench() {
+  const fieldPlayers = getDisplayedField();
+  const pitchEl = document.getElementById("pitchPlayers");
+
+  pitchEl.innerHTML = fieldPlayers.map((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const isGk = Boolean(pos.isGk);
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+      <div class="player-node" style="left:${pos.x}%;top:${pos.y}%;" onclick="handlePlayerTap('${safeName}')">
+        <div class="ball ${isGk ? 'gk' : 'field'} ${isSel ? 'selected' : ''}">
+          ${initial}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+
+  const benchPlayers = state.players
+    .filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p))
+    .sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+
+  const benchEl = document.getElementById("benchBar");
+  benchEl.innerHTML = benchPlayers.map(name => {
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+      <div class="bench-slot" onclick="handlePlayerTap('${safeName}')">
+        <div class="ball bench ${isSel ? 'selected' : ''}">
+          ${initial}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+}
+
+function handlePlayerTap(name) {
+  if (state.previewBlock !== null) {
+    state.previewBlock = null;
+  }
+  syncActiveField();
+  if (!state.selectedPlayer) {
+    state.selectedPlayer = name;
+  } else if (state.selectedPlayer === name) {
+    state.selectedPlayer = null;
+  } else {
+    const p1 = state.selectedPlayer;
+    const p2 = name;
+    const idx1 = state.activeField.indexOf(p1);
+    const idx2 = state.activeField.indexOf(p2);
+    if (idx1 !== -1 && idx2 !== -1) {
+      state.activeField[idx1] = p2;
+      state.activeField[idx2] = p1;
+    } else if (idx1 !== -1 && idx2 === -1) {
+      state.activeField[idx1] = p2;
+    } else if (idx1 === -1 && idx2 !== -1) {
+      state.activeField[idx2] = p1;
+    }
+    if (state.activeBlock === 0) {
+      LINEUPS[0] = [...state.activeField];
+    }
+    state.selectedPlayer = null;
+  }
+  saveState();
+  renderAll();
+}
+
+function renderSetupTab() {
+  if (typeof SPORTS_CONFIG === "undefined") return;
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const sportsHtml = Object.keys(SPORTS_CONFIG).map(key => `
+    <button class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${SPORTS_CONFIG[key].name}</button>
+  `).join("");
+
+  let formatHtml = "";
+  if (sportCfg.hasCategories && Array.isArray(sportCfg.categories)) {
+    formatHtml = `
+      <div class="setup-card">
+        <div class="setup-step-label">3. Format</div>
+        <div class="chip-grid-3">
+          ${sportCfg.categories.map(cat => `
+            <button class="choice-chip gold ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  const matchingFormations = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+
+  const formationsHtml = matchingFormations.map(([id, item]) => `
+    <button class="choice-chip ${state.formationType === id ? 'active' : ''}" onclick="setupSelectFormation('${id}')">${item.name}</button>
+  `).join("");
+
+  const present = state.players
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const absent = state.players
+    .filter(p => state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+  const presentHtml = present.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="dot-green"></div>
+        <div class="row-name">${name}</div>
+      </div>
+      <button class="circle-action btn-red" onclick="setAbsent('${safeName}', true)">−</button>
+    </div>`;
+  }).join("");
+
+  const absentHtml = absent.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="row-name" style="color:#a1a1aa;">${name}</div>
+      </div>
+      <button class="circle-action btn-green" onclick="setAbsent('${safeName}', false)">+</button>
+    </div>`;
+  }).join("");
+
+  const sortedAll = [...state.players].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const chipsHtml = sortedAll.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<button class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
+  }).join("");
+
+  document.getElementById("tab-setup").innerHTML = `
+    <div class="setup-card">
+      <div class="setup-step-label">1. Team & Venue</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openTeamModal()">
+          <div class="spirit-badge">${getLogoHTML()}</div>
+          <div>
+            <div style="font-size:17px;font-weight:900;">${state.teamName || "My Team"}</div>
+            <div style="font-size:12px;color:#a1a1aa;font-weight:700;">Tap to edit name or logo</div>
+          </div>
+        </div>
+        <button class="choice-chip gold active" style="padding:9px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">2. Sport</div>
+      <div class="chip-grid">${sportsHtml}</div>
+    </div>
+
+    ${formatHtml}
+
+    <div class="setup-card">
+      <div class="setup-step-label">${sportCfg.hasCategories ? '4. Formation' : '3. Formation'}</div>
+      <div class="chip-grid">${formationsHtml}</div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">${sportCfg.hasCategories ? '5. Squad & Availability' : '4. Squad & Availability'}</div>
+      <div class="section-title">Available (${present.length})</div>
+      ${presentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No available players</div>'}
+      <div class="section-title">Absent (${absent.length})</div>
+      ${absentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No players absent</div>'}
+      <div class="team-manage">
+        <div class="section-title" style="margin-top:0;">Manage Squad</div>
+        <div class="add-form">
+          <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
+          <button class="add-btn" onclick="addPlayer()">Add</button>
+        </div>
+        <div class="del-chip-wrap">${chipsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function setupSelectSport(sportKey) {
+  state.sport = sportKey;
+  const sportCfg = SPORTS_CONFIG[sportKey];
+  if (sportCfg.hasCategories && Array.isArray(sportCfg.categories)) {
+    state.formationCategory = sportCfg.categories[sportCfg.categories.length - 1];
+  } else {
+    state.formationCategory = null;
+  }
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+  state.formationType = matching.length > 0 ? matching[0][0] : sportCfg.defaultFormation;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function setupSelectFormat(category) {
+  state.formationCategory = category;
+  const sportCfg = SPORTS_CONFIG[state.sport];
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => item.category === category);
+  if (matching.length > 0) {
+    state.formationType = matching[0][0];
+  }
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function setupSelectFormation(formationId) {
+  state.formationType = formationId;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function openQuickFormationModal() {
+  if (typeof SPORTS_CONFIG === "undefined") return;
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+
+  document.getElementById("quickFormationTitle").textContent = `${sportCfg.name}${state.formationCategory ? ' · ' + state.formationCategory : ''}`;
+  document.getElementById("quickFormationList").innerHTML = matching.map(([id, item]) => `
+    <button class="modal-btn ${state.formationType === id ? 'green' : ''}" style="margin-bottom:0;" onclick="applyFormation('${id}')">${item.name}</button>
+  `).join("");
+  document.getElementById("quickFormationModal").classList.add("open");
+}
+
+function applyFormation(type) {
+  state.formationType = type;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function setAbsent(name, makeAbsent) {
+  if (makeAbsent) {
+    if (!state.absent.includes(name)) state.absent.push(name);
+    const fIdx = state.activeField.indexOf(name);
+    if (fIdx !== -1) {
+      const replacement = state.players.find(p => !state.absent.includes(p) && !state.activeField.includes(p));
+      if (replacement) state.activeField[fIdx] = replacement;
+      else state.activeField.splice(fIdx, 1);
+    }
+  } else {
+    state.absent = state.absent.filter(p => p !== name);
+  }
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function addPlayer() {
+  const inp = document.getElementById("newPlayerInput");
+  const val = (inp.value || "").trim();
+  if (!val || state.players.includes(val)) return;
+  state.players.push(val);
+  state.minutes[val] = 0;
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function deletePlayer(name) {
+  state.players = state.players.filter(p => p !== name);
+  state.absent = state.absent.filter(p => p !== name);
+  state.activeField = state.activeField.filter(p => p !== name);
+  delete state.minutes[name];
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function renderSpeeltijdTab() {
+  const present = state.players.filter(p => !state.absent.includes(p));
+  const sorted = present.sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
+
+  const shareSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const btnHtml = `<button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;" onclick="shareSpeeltijdSummary()">${shareSvg}<span>Share Playing Time</span></button>`;
+
+  const listHtml = sorted.map(name => {
+    const mins = state.minutes[name] || 0;
+    const pct = (mins / matchMin) * 100;
+
+    let colorClass = 'min-red';
+    if (pct >= 75) colorClass = 'min-blue';
+    else if (pct >= 50) colorClass = 'min-green';
+    else if (pct >= 25) colorClass = 'min-yellow';
+
+    const barWidth = Math.min(100, Math.max(4, (mins / matchMin) * 100));
+
+    return `
+      <div class="speeltijd-card">
+        <div class="st-top-row">
+          <div class="st-name">${name}</div>
+          <div class="st-min ${colorClass}">${mins}'</div>
+        </div>
+        <div class="st-bar-bg">
+          <div class="st-bar-fill" style="width: ${barWidth}%;"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("tab-speeltijd").innerHTML = btnHtml + listHtml;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById("tab-formatie").style.display = tab === "formatie" ? "block" : "none";
+  document.getElementById("tab-setup").classList.toggle("active", tab === "setup");
+  document.getElementById("tab-speeltijd").classList.toggle("active", tab === "speeltijd");
+  ["setup", "formatie", "speeltijd"].forEach(t => {
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  renderAll();
+}
+
+setInterval(() => {
+  if (state.status === "Live" && state.lastTick) {
+    const now = Date.now();
+    const realDiffSec = Math.floor((now - state.lastTick) / 1000);
+    const speed = state.simSpeed || 1;
+    if (realDiffSec >= 1) {
+      state.lastTick += realDiffSec * 1000;
+      const oldMin = Math.floor(state.elapsedSec / 60);
+      state.elapsedSec += (realDiffSec * speed);
+      const newMin = Math.floor(state.elapsedSec / 60);
+      const addedMins = newMin - oldMin;
+      if (addedMins > 0) {
+        state.activeField.forEach(p => {
+          if (p) state.minutes[p] = (state.minutes[p] || 0) + addedMins;
+        });
+        renderPitchAndBench();
+        renderSpeeltijdTab();
+      }
+      saveState();
+      renderHeader();
+    }
+  }
+}, 1000);
+
+function startTimer() { state.status = "Live"; state.lastTick = Date.now(); saveState(); renderAll(); }
+function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveState(); renderAll(); }
+function endMatch() { state.status = "Full Time"; state.lastTick = null; saveState(); renderAll(); openSummaryModal(); }
+function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
+
+function resetMatch() {
+  state.status = "Ready";
+  state.elapsedSec = 0;
+  state.lastTick = null;
+  state.spiritScore = 0;
+  state.oppScore = 0;
+  state.goals = [];
+  state.simSpeed = 1;
+  state.previewBlock = null;
+  state.selectedPlayer = null;
+  state.players.forEach(p => { state.minutes[p] = 0; });
+  const firstKey = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b)[0] || 0;
+  state.activeBlock = firstKey;
+  const neededCount = POSITIONS.length;
+  const lineup = (LINEUPS[firstKey] || []).filter(p => !state.absent.includes(p));
+  const available = state.players.filter(p => !state.absent.includes(p));
+  while (lineup.length < neededCount && lineup.length < available.length) {
+    const next = available.find(p => !lineup.includes(p));
+    if (next) lineup.push(next); else break;
+  }
+  state.activeField = lineup;
+  saveState();
+  renderAll();
+}
+
+function toggleSimSpeed() { state.simSpeed = (state.simSpeed === 30) ? 1 : 30; saveState(); updateSpeedButtonUI(); }
+function updateSpeedButtonUI() {
+  const btn = document.getElementById("speedToggleBtn");
+  if (!btn) return;
+  if (state.simSpeed === 30) {
+    btn.textContent = "⚡ 30x Speed: ON";
+    btn.style.background = "#16a34a";
+    btn.style.borderColor = "#4ade80";
+    btn.style.color = "#ffffff";
+  } else {
+    btn.textContent = "⚡ 30x Speed: OFF";
+    btn.style.background = "#27272a";
+    btn.style.borderColor = "#3f3f46";
+    btn.style.color = "#ffffff";
+  }
+}
+
+function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
+function openTeamModal() {
+  document.getElementById("teamNameInput").value = state.teamName || "My Team";
+  document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
+  document.getElementById("teamModal").classList.add("open");
+}
+function saveTeamSettings() {
+  const nameInp = document.getElementById("teamNameInput").value.trim();
+  if (nameInp) state.teamName = nameInp;
+  saveState(); closeModals(); renderAll();
+}
+
+function openAddLineupModal() { document.getElementById("addLineupModal").classList.add("open"); }
+function confirmAddLineup() {
+  const min = parseInt(document.getElementById("lineupMinRange").value, 10);
+  LINEUPS[min] = [...state.activeField];
+  state.activeBlock = min;
+  state.previewBlock = null;
+  saveState(); closeModals(); renderAll();
+}
+
+let selectedEditMin = null;
+function openEditLineupModal() {
+  const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+  if (keys.length > 0 && selectedEditMin === null) selectedEditMin = keys[0];
+  document.getElementById("lineupSelectList").innerHTML = keys.map(min => `
+    <button class="pick-btn ${selectedEditMin === min ? 'chosen' : ''}" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;" onclick="selectLineupToDelete(${min})">
+      <span>Minute ${min}</span>
+      <span style="font-size:12px;color:${selectedEditMin === min ? '#facc15' : '#a1a1aa'};">${(LINEUPS[min] || []).length} players</span>
+    </button>
+  `).join("");
+  document.getElementById("editLineupModal").classList.add("open");
+}
+function selectLineupToDelete(min) { selectedEditMin = min; openEditLineupModal(); }
+function executeDeleteLineupSelected() {
+  if (selectedEditMin !== null && Object.keys(LINEUPS).length > 1) {
+    if (confirm(`Are you sure you want to delete the line-up at minute ${selectedEditMin}?`)) {
+      delete LINEUPS[selectedEditMin];
+      const remaining = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+      selectedEditMin = remaining[0];
+      state.activeBlock = remaining[0];
+      state.activeField = [...LINEUPS[state.activeBlock]];
+      syncActiveField();
+      saveState(); closeModals(); renderAll();
+    }
+  } else {
+    alert("You must keep at least 1 line-up block.");
+  }
+}
+
+let tempScorer = null;
+let tempAssist = "None";
+
+function openSpiritGoalModal() {
+  tempScorer = null;
+  tempAssist = "None";
+  renderGoalPickers();
+  const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+  if (modalBox) modalBox.scrollTop = 0;
+  document.getElementById("spiritGoalModal").classList.add("open");
+}
+
+function renderGoalPickers() {
+  const onField = state.activeField;
+  document.getElementById("scorerGrid").innerHTML = onField.map(p => {
+    const safeP = String(p || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<button class="pick-btn ${tempScorer === p ? 'chosen' : ''}" onclick="selectScorer('${safeP}')">${p}</button>`;
+  }).join("");
+
+  const assistOpts = ["None", ...onField.filter(p => p !== tempScorer)];
+  document.getElementById("assistGrid").innerHTML = assistOpts.map(p => {
+    const safeP = String(p || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<button class="pick-btn ${tempAssist === p ? 'chosen' : ''}" onclick="selectAssist('${safeP}')">${p}</button>`;
+  }).join("");
+
+  const spiritGoals = state.goals.filter(g => !g.team || g.team === 'spirit');
+  document.getElementById("goalLog").innerHTML = spiritGoals.length
+    ? spiritGoals.map(g => `${g.min}' ⚽ ${g.scorer}${g.assist && g.assist !== 'None' && g.assist !== 'Geen' ? ' (assist: ' + g.assist + ')' : ''}`).join("<br>")
+    : "No goals recorded yet";
+}
+
+function selectScorer(p) { tempScorer = p; if (tempAssist === p) tempAssist = "None"; renderGoalPickers(); }
+function selectAssist(p) { tempAssist = p; renderGoalPickers(); }
+
+function confirmSpiritGoal() {
+  state.spiritScore += 1;
+  const min = Math.floor(state.elapsedSec / 60);
+  state.goals.push({ team: 'spirit', min, scorer: tempScorer || state.teamName, assist: tempAssist });
+  saveState(); closeModals(); renderHeader();
+}
+
+function removeSpiritGoal() {
+  if (state.spiritScore > 0) {
+    state.spiritScore -= 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (!state.goals[i].team || state.goals[i].team === 'spirit') {
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+    saveState();
+  }
+  closeModals(); renderHeader();
+}
+
+function openOppGoalModal() { document.getElementById("oppGoalModal").classList.add("open"); }
+function changeOppScore(delta) {
+  if (delta > 0) {
+    state.oppScore += 1;
+    const min = Math.floor(state.elapsedSec / 60);
+    state.goals.push({ team: 'opp', min, scorer: 'Opponent', assist: 'None' });
+  } else if (delta < 0 && state.oppScore > 0) {
+    state.oppScore -= 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (state.goals[i].team === 'opp') {
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+  }
+  saveState(); closeModals(); renderHeader();
+}
+
+function closeModals(e) {
+  if (!e || e.target.classList.contains("modal-backdrop")) {
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderSubControlBar();
+  renderBlocks();
+  renderPitchAndBench();
+  renderSetupTab();
+  renderSpeeltijdTab();
+}
+
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 180; canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 180, 180);
+      const scale = Math.min(180 / img.width, 180 / img.height);
+      const w = img.width * scale; const h = img.height * scale;
+      ctx.drawImage(img, (180 - w) / 2, (180 - h) / 2, w, h);
+      state.customLogo = canvas.toDataURL('image/png');
+      saveState();
+      document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
+      renderAll();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function buildTimelineData() {
+  let homeS = 0, awayS = 0;
+  return state.goals.map(g => {
+    const isSpirit = !g.team || g.team === 'spirit';
+    const isHomeGoal = (state.isHome && isSpirit) || (!state.isHome && !isSpirit);
+    if (isHomeGoal) homeS++; else awayS++;
+    const scorerLabel = (g.scorer === 'Tegenstander') ? 'Opponent' : g.scorer;
+    return { ...g, scorer: scorerLabel, isSpirit, isHomeGoal, scoreStr: `${homeS}-${awayS}` };
+  });
+}
+
+function openSummaryModal() {
+  const teamLabel = state.teamName || "My Team";
+  const leftName = state.isHome ? teamLabel : "Opponent";
+  const rightName = state.isHome ? "Opponent" : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const timeline = buildTimelineData();
+  let timelineHtml = timeline.length === 0
+    ? '<div style="text-align:center;color:#71717a;font-size:14px;font-weight:800;padding:12px 0;">No goals recorded yet</div>'
+    : timeline.map(item => {
+        const assistTxt = (item.isSpirit && item.assist && item.assist !== 'None' && item.assist !== 'Geen') ? `<span class="tl-assist">(${item.assist})</span>` : '';
+        const pillClass = item.isSpirit ? 'team' : 'opp';
+        return item.isHomeGoal
+          ? `<div class="tl-row left" style="font-size:15px;padding:4px 0;"><span class="tl-min" style="font-size:15px;">${item.min}'</span><span>⚽</span><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span></div>`
+          : `<div class="tl-row right" style="font-size:15px;padding:4px 0;"><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span><span>⚽</span><span class="tl-min" style="font-size:15px;">${item.min}'</span></div>`;
+      }).join("");
+
+  document.getElementById("summaryContent").innerHTML = `
+    <div class="summary-header-score" style="padding:18px;">
+      <div class="summary-teams" style="font-size:15px;margin-bottom:6px;">${leftName} - ${rightName}</div>
+      <div class="summary-big-score" style="font-size:38px;">${leftScore} - ${rightScore}</div>
+    </div>
+    <div class="summary-sub-title" style="font-size:14px;margin-bottom:8px;">Score Progression</div>
+    <div class="timeline-card" style="padding:14px;gap:12px;">${timelineHtml}</div>
+  `;
+  document.getElementById("summaryModal").classList.add("open");
+}
+
+async function shareCanvasAsImage(canvas, filename, title, fallbackText) {
+  return new Promise((resolve) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob) { alert(fallbackText); resolve(); return; }
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.share) {
+        try {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title });
+            resolve();
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') { resolve(); return; }
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    }, "image/png");
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+async function shareLineup() {
+  const teamLabel = state.teamName || "My Team";
+  const blockMin = state.previewBlock !== null ? state.previewBlock : state.activeBlock;
+  const fieldPlayers = getDisplayedField();
+  const benchPlayers = state.players.filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p)).sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const formObj = sportCfg.formations[state.formationType];
+  const formLabel = formObj ? `${sportCfg.name} • ${formObj.name}` : sportCfg.name;
+  const benchRows = Math.max(1, Math.ceil(benchPlayers.length / 6));
+  const width = 900, headerH = 120, pitchSize = 860, pitchX = 20, pitchY = headerH + 10;
+  const benchY = pitchY + pitchSize + 20, benchH = 70 + benchRows * 115, height = benchY + benchH + 55;
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 20, 16, width - 40, 96, 20); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 34px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left"; ctx.fillText(teamLabel, 44, 62);
+  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText(`Line-Up • Minute ${blockMin}'${formLabel ? ' (' + formLabel + ')' : ''}`, 44, 94);
+  ctx.fillStyle = sportCfg.bgColor || "#16a34a"; drawRoundedRect(ctx, pitchX, pitchY, pitchSize, pitchSize, 22); ctx.fill();
+  sportCfg.drawCanvas(ctx, pitchX + 22, pitchY + 22, pitchSize - 44, pitchSize - 44);
+  fieldPlayers.forEach((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const cx = pitchX + (pos.x / 100) * pitchSize, cy = pitchY + (pos.y / 100) * pitchSize;
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = pos.isGk ? "#2563eb" : "#facc15"; ctx.fill();
+    ctx.fillStyle = pos.isGk ? "#ffffff" : "#000000";
+    ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(name ? name.charAt(0).toUpperCase() : "", cx, cy + 1);
+    ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#ffffff"; ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(name, cx, cy + 62);
+  });
+  await shareCanvasAsImage(canvas, `LineUp_${teamLabel.replace(/\s+/g, '_')}_${blockMin}min.png`, `Line-Up ${teamLabel}`, `Line-Up ${teamLabel}`);
+}
+
+async function shareMatchSummary() {
+  const teamLabel = state.teamName || "My Team";
+  const leftName = state.isHome ? teamLabel : "Opponent";
+  const rightName = state.isHome ? "Opponent" : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = 360;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, 900, 360);
+  ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 24, 24, 852, 312, 26); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 36px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`${leftName}  ${leftScore} - ${rightScore}  ${rightName}`, 450, 190);
+  await shareCanvasAsImage(canvas, `MatchOverview_${leftName}_vs_${rightName}.png`, `Match Overview`, `${leftName} ${leftScore} - ${rightScore} ${rightName}`);
+}
+
+async function shareSpeeltijdSummary() {
+  const teamLabel = state.teamName || "My Team";
+  const presentPlayers = state.players.filter(p => !state.absent.includes(p)).sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = Math.max(240, 140 + presentPlayers.length * 64);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`Playing Time • ${teamLabel}`, 40, 65);
+  presentPlayers.forEach((name, i) => {
+    ctx.fillText(`${name}: ${state.minutes[name] || 0}'`, 40, 125 + i * 56);
+  });
+  await shareCanvasAsImage(canvas, `PlayingTime_${teamLabel.replace(/\s+/g, '_')}.png`, `Playing Time`, `Playing Time ${teamLabel}`);
+}
+
+async function checkSilentUpdate() {
+  try {
+    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version) {
+        const versionEl = document.getElementById('infoVersionText');
+        if (versionEl) versionEl.textContent = 'Version ' + data.version;
+        const localVersion = localStorage.getItem('dapitch_current_version');
+        if (!localVersion) localStorage.setItem('dapitch_current_version', data.version);
+        else if (localVersion !== data.version) {
+          localStorage.setItem('dapitch_current_version', data.version);
+          window.location.reload(true);
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+window.addEventListener('load', checkSilentUpdate);
+loadState();
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
