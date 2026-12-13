@@ -358,7 +358,12 @@ let state = {
   selectedPlayer: null,
   spiritScore: 0,
   oppScore: 0,
-  isHome: true,
+
+ isHome: true,
+  clubName: "",
+  teamName: "My Team",
+  oppClub: "",
+  oppTeam: "",
   status: "Ready",
   elapsedSec: 0,
   lastTick: null,
@@ -894,6 +899,9 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed.state) {
         state = { ...state, ...parsed.state };
+       state.clubName = typeof state.clubName === "string" ? state.clubName : "";
+state.oppClub = typeof state.oppClub === "string" ? state.oppClub : "";
+state.oppTeam = typeof state.oppTeam === "string" ? state.oppTeam : "";
         if (parsed.LINEUPS) LINEUPS = parsed.LINEUPS;
       } else {
         state = { ...state, ...parsed };
@@ -1237,17 +1245,32 @@ function renderSetupTab() {
   }).join("");
 
   document.getElementById("tab-setup").innerHTML = `
-    <div class="setup-card">
-      <div class="setup-step-label">1. Team & Venue</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
-        <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openTeamModal()">
-          <div class="spirit-badge">${getLogoHTML()}</div>
-          <div>
-            <div style="font-size:17px;font-weight:900;">${state.teamName || "My Team"}</div>
-            <div style="font-size:12px;color:#a1a1aa;font-weight:700;">Tap to edit name or logo</div>
-          </div>
+   <div class="setup-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div class="setup-step-label" style="margin-bottom:0;">1. Club, Team &amp; Opponent</div>
+        <button type="button" class="choice-chip gold active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Club</div>
+          <input type="text" id="setupClubName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.clubName || "").replace(/"/g, '&quot;')}" placeholder="Club..." onchange="updateMatchMetaFields()">
         </div>
-        <button class="choice-chip gold active" style="padding:9px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Team</div>
+          <input type="text" id="setupTeamName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.teamName || "").replace(/"/g, '&quot;')}" placeholder="Team..." onchange="updateMatchMetaFields()">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Club (optional)</div>
+          <input type="text" id="setupOppClub" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppClub || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Team (optional)</div>
+          <input type="text" id="setupOppTeam" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppTeam || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+        </div>
       </div>
     </div>
 
@@ -1497,6 +1520,24 @@ function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveStat
 function endMatch() { state.status = "Full Time"; state.lastTick = null; saveState(); renderAll(); openSummaryModal(); }
 function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
 
+
+function updateMatchMetaFields() {
+  const clubEl = document.getElementById("setupClubName");
+  const teamEl = document.getElementById("setupTeamName");
+  const oppClubEl = document.getElementById("setupOppClub");
+  const oppTeamEl = document.getElementById("setupOppTeam");
+
+  if (clubEl) state.clubName = clubEl.value.trim();
+  if (teamEl) state.teamName = teamEl.value.trim() || "My Team";
+  if (oppClubEl) state.oppClub = oppClubEl.value.trim();
+  if (oppTeamEl) state.oppTeam = oppTeamEl.value.trim();
+
+  saveState();
+  renderHeader();
+}
+
+
+ 
 function resetMatch() {
   state.status = "Ready";
   state.elapsedSec = 0;
