@@ -266,25 +266,18 @@
   </div>
 
  
-  <!-- Team & Logo Settings Modal -->
+ <!-- Team Settings Modal -->
   <div class="modal-backdrop" id="teamModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title">Team & Club Logo</div>
+      <div class="modal-title">Team Name</div>
       <label style="font-size:12px;color:#a1a1aa;margin-bottom:4px;display:block;">Team name:</label>
       <input type="text" id="teamNameInput" class="add-input" style="width:100%;margin-bottom:14px;" placeholder="E.g. My Team">
-
-      <label style="font-size:12px;color:#a1a1aa;margin-bottom:6px;display:block;">Club logo:</label>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-        <div id="modalLogoPreview" style="width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #facc15;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
-        <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
-        <button class="add-btn" style="padding:10px 14px;flex:1;" onclick="document.getElementById('logoFileInput').click()">📷 Choose photo</button>
-      </div>
 
       <button class="modal-btn green" onclick="saveTeamSettings()">Save</button>
       <button class="modal-btn" onclick="closeModals()">Close</button>
     </div>
   </div>
-
+ 
   <!-- Add Line-Up Block Modal -->
   <div class="modal-backdrop" id="addLineupModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -1631,32 +1624,6 @@ function renderAll() {
   renderPitchAndBench();
   renderSetupTab();
   renderStatsTab();
-}
-
- 
-function handleLogoUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 180; canvas.height = 180;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 180, 180);
-      const scale = Math.min(180 / img.width, 180 / img.height);
-      const w = img.width * scale; const h = img.height * scale;
-      ctx.drawImage(img, (180 - w) / 2, (180 - h) / 2, w, h);
-      state.customLogo = canvas.toDataURL('image/png');
-      saveState();
-      document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
-      renderAll();
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
 }
 
 function openSupportModal() {
