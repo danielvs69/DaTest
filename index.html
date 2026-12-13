@@ -606,8 +606,8 @@ function renderSeasonView() {
   const avgFor = (totalGoalsFor / totalMatches).toFixed(1);
   const avgAgainst = (totalGoalsAgainst / totalMatches).toFixed(1);
 
-const totalFor = matches.reduce((sum, m) => sum + (Number(m.for ?? m.goalsFor ?? 0) || 0), 0);
-const totalAgainst = matches.reduce((sum, m) => sum + (Number(m.against ?? m.goalsAgainst ?? 0) || 0), 0);
+const totalFor = totalGoalsFor;
+const totalAgainst = totalGoalsAgainst;
  
   const sortedMinutes = Object.entries(minutesMap).sort((a, b) => b[1] - a[1]);
   const maxTotalMins = sortedMinutes.length > 0 ? Math.max(1, sortedMinutes[0][1]) : 1;
