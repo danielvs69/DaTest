@@ -956,21 +956,10 @@ function resetMatch() {
   renderAll();
 }
 
-function toggleSimSpeed() { state.simSpeed = (state.simSpeed === 30) ? 1 : 30; saveState(); updateSpeedButtonUI(); }
-function updateSpeedButtonUI() {
-  const btn = document.getElementById("speedToggleBtn");
-  if (!btn) return;
-  if (state.simSpeed === 30) {
-    btn.textContent = "⚡ 30x Speed: ON";
-    btn.style.background = "#16a34a";
-    btn.style.borderColor = "#4ade80";
-    btn.style.color = "#ffffff";
-  } else {
-    btn.textContent = "⚡ 30x Speed: OFF";
-    btn.style.background = "#27272a";
-    btn.style.borderColor = "#3f3f46";
-    btn.style.color = "#ffffff";
-  }
+function toggleSimSpeed() {
+  state.simSpeed = state.simSpeed === 30 ? 1 : 30;
+  saveState();
+  renderSetupTab();
 }
 
 function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
