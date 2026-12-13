@@ -433,11 +433,14 @@ function renderHeader() {
       <div class="spirit-badge">${getLogoHTML()}</div>
       <div class="team-label">${teamLabel}</div>
     </div>`;
-  const oppCol = `
-    <div class="team-col" onclick="openInfoModal()">
-      <div class="opp-badge">i</div>
+
+const oppCol = `
+    <div class="team-col" style="cursor:default;">
+      <div class="opp-badge" style="cursor:default;">i</div>
       <div class="team-label">Info</div>
     </div>`;
+ 
+  
 
   const leftCol = state.isHome ? spiritCol : oppCol;
   const rightCol = state.isHome ? oppCol : spiritCol;
@@ -731,7 +734,40 @@ function renderSetupTab() {
         <div class="del-chip-wrap">${chipsHtml}</div>
       </div>
     </div>
-  `;
+  
+ <div class="setup-card">
+      <div class="setup-step-label">Simulation Speed</div>
+      <button class="choice-chip ${state.simSpeed === 30 ? 'active' : ''}" style="width:100%;" onclick="toggleSimSpeed()">
+        ⚡ 30x Speed: ${state.simSpeed === 30 ? 'ON' : 'OFF'}
+      </button>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">About Da Pitch</div>
+      <div style="font-size:15px;font-weight:900;color:#ffffff;margin-bottom:4px;">Da <span style="color:#4ade80;">Pitch</span></div>
+      <div style="font-size:13px;font-weight:800;color:#a1a1aa;margin-bottom:12px;" id="setupVersionText">Version 2.9 · Free &amp; Ad-Free</div>
+
+      <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:900;color:#facc15;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">What's New</div>
+        <ul style="padding-left:16px;font-size:13px;font-weight:700;color:#e4e4e7;line-height:1.5;">
+          <li>Starts directly on Setup for quick match prep</li>
+          <li>Larger centered clock controls (Start / Pause / Stop / Reset)</li>
+          <li>Orange goalkeeper badges &amp; updated match header</li>
+        </ul>
+      </div>
+
+      <div style="font-size:13px;font-weight:800;color:#d4d4d8;margin-bottom:12px;line-height:1.45;">
+        Developed by Daniel van Soest<br>
+        Feedback or feature requests: <a href="mailto:danielvs69@outlook.com" style="color:#facc15;text-decoration:underline;">danielvs69@outlook.com</a>
+      </div>
+
+      <div class="chip-grid">
+        <a href="https://dapitch.app" target="_blank" rel="noopener" class="choice-chip" style="text-decoration:none;display:flex;align-items:center;justify-content:center;">🌐 Website</a>
+        <a href="privacy.html" target="_blank" rel="noopener" class="choice-chip" style="text-decoration:none;display:flex;align-items:center;justify-content:center;">🔒 Privacy</a>
+        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip gold active" style="grid-column:span 2;text-decoration:none;display:flex;align-items:center;justify-content:center;">⭐ Leave a Review</a>
+      </div>
+    </div>
+    `;
 }
 
 function setupSelectSport(sportKey) {
