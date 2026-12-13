@@ -425,11 +425,11 @@ function renderHeader() {
   const cardEl = document.getElementById("headerCard");
   if (!cardEl) return;
 
-  const isSetup =
-    (typeof activeTab !== "undefined" && activeTab === "setup") ||
-    document.getElementById("tab-setup")?.classList.contains("active");
+  const isFormatie =
+    (typeof activeTab !== "undefined" && activeTab === "formatie") ||
+    document.getElementById("tab-formatie")?.style.display === "block";
 
-  if (isSetup) {
+  if (!isFormatie) {
     cardEl.innerHTML = `
       <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0;">
         <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
