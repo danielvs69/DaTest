@@ -158,6 +158,36 @@
   .stats-table { width: 100%; border-collapse: collapse; background: #1c1c1e; border-radius: 12px; overflow: hidden; }
   .stats-table th, .stats-table td { padding: 10px 8px; border-bottom: 1px solid #2c2c2e; font-size: 14px; font-weight: 800; }
   .stats-table th { font-size: 12px; color: #a1a1aa; text-transform: uppercase; }
+
+/* Stats: W/D/L bollen & Pie diagram */
+  .wdl-grid { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .wdl-list { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .wdl-row { display: flex; align-items: center; gap: 10px; }
+  .wdl-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; flex-shrink: 0; }
+  .wdl-dot.win { background: #16a34a; color: #ffffff; border: 2px solid #4ade80; }
+  .wdl-dot.draw { background: #facc15; color: #000000; border: 2px solid #fef08a; }
+  .wdl-dot.loss { background: #dc2626; color: #ffffff; border: 2px solid #f87171; }
+  .wdl-label { font-size: 15px; font-weight: 900; color: #ffffff; }
+
+  .wdl-pie { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+  .wdl-pie-inner { width: 68px; height: 68px; border-radius: 50%; background: #1c1c1e; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .wdl-pie-pct { font-size: 18px; font-weight: 900; color: #ffffff; line-height: 1; }
+  .wdl-pie-sub { font-size: 10px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; margin-top: 2px; }
+
+  /* Stats: Top 5 & Gemiddelde goals */
+  .stat-rank-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #18181b; border: 1px solid #27272a; border-radius: 10px; margin-bottom: 6px; }
+  .stat-rank-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #ffffff; }
+  .stat-rank-num { width: 22px; height: 22px; border-radius: 50%; background: #27272a; color: #a1a1aa; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .stat-rank-val { font-size: 14px; font-weight: 900; color: #4ade80; font-variant-numeric: tabular-nums; }
+
+  .avg-goals-bar { display: flex; align-items: center; justify-content: space-around; gap: 12px; padding: 6px 0; }
+  .avg-goal-item { display: flex; align-items: center; gap: 10px; }
+  .avg-goal-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+  .avg-goal-badge.plus { background: #16a34a; color: #ffffff; border: 2px solid #4ade80; }
+  .avg-goal-badge.minus { background: #dc2626; color: #ffffff; border: 2px solid #f87171; }
+  .avg-goal-val { font-size: 20px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .avg-goal-lbl { font-size: 11px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; }
+
  
 </style>
 </head>
@@ -184,15 +214,18 @@
   <div class="tab-view" id="tab-setup"></div>
 
  <!-- Tab 3: Stats -->
-<div id="tab-speeltijd" class="tab-content tab-view">
-  <div id="statsSubNav" style="display:flex;gap:8px;margin-bottom:12px;">
-    <button type="button" id="subtab-this-match" class="stats-subtab active" onclick="switchStatsSubTab('match')">
-      This Match
-    </button>
-    <button type="button" id="subtab-season" class="stats-subtab" onclick="switchStatsSubTab('season')">
-      Season
-    </button>
+<!-- Tab 3: Stats -->
+<div id="tab-speeltijd" class="tab-view">
+  <div class="setup-card" style="padding:10px;">
+    <div class="chip-grid">
+      <button type="button" id="subtab-this-match" class="choice-chip active" onclick="switchStatsSubTab('match')">This Match</button>
+      <button type="button" id="subtab-season" class="choice-chip" onclick="switchStatsSubTab('season')">Season</button>
+    </div>
   </div>
+
+  <div id="statsMatchView"></div>
+  <div id="statsSeasonView" style="display:none;"></div>
+</div>
 
   <div id="statsMatchView">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
@@ -362,47 +395,452 @@ let state = {
   simSpeed: 1
 };
 
+ 
 const STORAGE_KEY_HISTORY = "daPitchHistoryV1";
 
-function createMatchRecord({
-  id = `match_${Date.now()}`,
-  date = new Date().toISOString(),
-  sport = state.sport || "football",
-  formation = state.formation || "",
-  isHome = Boolean(state.isHome),
-  ownClub = state.clubName || "",
-  ownTeam = state.teamName || "My Team",
-  oppClub = state.oppClub || "",
-  oppTeam = state.oppTeam || "",
-  ownScore = Number(state.spiritScore) || 0,
-  oppScore = Number(state.oppScore) || 0,
-  elapsedSec = Number(state.elapsedSec) || 0,
-  players = []
-}) {
-  return {
-    id,
-    date,
-    sport,
-    formation,
-    isHome,
-    ownClub: ownClub.trim(),
-    ownTeam: ownTeam.trim() || "My Team",
-    oppClub: oppClub.trim(),
-    oppTeam: oppTeam.trim(),
-    ownScore,
-    oppScore,
-    elapsedSec,
-    players: players.map(p => ({
-      id: p.id,
-      name: p.name,
-      present: p.present !== false, // standaard aanwezig tenzij uitgevinkt
-      playedSec: Number(p.playedSec) || 0,
-      goals: Number(p.goals) || 0,
-      points: Number(p.points) || 0 // handig voor basketbal (+1/+2/+3) naast goals
-    }))
-  };
+const STORAGE_KEY_HISTORY = "daPitchHistoryV1";
+let activeStatsSubTab = "match";
+
+function loadMatchHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
 }
 
+function saveMatchHistory(matches) {
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(matches));
+  } catch (e) {}
+}
+
+function handleSaveMatchClick() {
+  const presentPlayers = (state.players || []).filter(p => !state.absent.includes(p));
+  const spiritGoals = (state.goals || []).filter(g => !g.team || g.team === "spirit");
+
+  const record = {
+    id: `match_${Date.now()}`,
+    date: new Date().toISOString(),
+    sport: state.sport || "football",
+    isHome: Boolean(state.isHome),
+    ownClub: (state.clubName || "").trim(),
+    ownTeam: (state.teamName || "My Team").trim(),
+    oppClub: (state.oppClub || "").trim(),
+    oppTeam: (state.oppTeam || "").trim(),
+    ownScore: Number(state.spiritScore) || 0,
+    oppScore: Number(state.oppScore) || 0,
+    elapsedSec: Number(state.elapsedSec) || 0,
+    goals: spiritGoals.map(g => ({
+      min: g.min,
+      scorer: g.scorer || "",
+      assist: g.assist || "None"
+    })),
+    players: presentPlayers.map(name => ({
+      name,
+      minutes: Number(state.minutes[name]) || 0
+    }))
+  };
+
+  const history = loadMatchHistory();
+  history.unshift(record);
+  saveMatchHistory(history);
+
+  const btn = document.getElementById("saveMatchBtn");
+  if (btn) {
+    btn.textContent = "Saved ✓";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = "Save Match";
+      btn.disabled = false;
+    }, 1500);
+  }
+}
+
+function handleDeleteMatch(matchId) {
+  if (!confirm("Delete this saved match from season stats?")) return;
+  const updated = loadMatchHistory().filter(m => m.id !== matchId);
+  saveMatchHistory(updated);
+  renderStatsTab();
+}
+
+function switchStatsSubTab(subTab) {
+  activeStatsSubTab = subTab;
+  document.getElementById("statsMatchView").style.display = subTab === "match" ? "block" : "none";
+  document.getElementById("statsSeasonView").style.display = subTab === "season" ? "block" : "none";
+  document.getElementById("subtab-this-match").classList.toggle("active", subTab === "match");
+  document.getElementById("subtab-season").classList.toggle("active", subTab === "season");
+  renderStatsTab();
+}
+
+function renderStatsTab() {
+  if (activeStatsSubTab === "match") {
+    renderThisMatchView();
+  } else {
+    renderSeasonView();
+  }
+}
+
+function renderThisMatchView() {
+  const container = document.getElementById("statsMatchView");
+  if (!container) return;
+
+  const teamLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
+  const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+
+  // 1. Score Progression (zelfde stijl als openSummaryModal)
+  const timeline = buildTimelineData();
+  const timelineHtml = timeline.length === 0
+    ? '<div style="text-align:center;color:#71717a;font-size:14px;font-weight:800;padding:10px 0;">No goals recorded yet</div>'
+    : timeline.map(item => {
+        const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
+          ? `<span class="tl-assist">(${item.assist})</span>`
+          : "";
+        const pillClass = item.isSpirit ? "team" : "opp";
+        return item.isHomeGoal
+          ? `<div class="tl-row left"><span class="tl-min">${item.min}'</span><span>⚽</span><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}">${item.scoreStr}</span></div>`
+          : `<div class="tl-row right"><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}">${item.scoreStr}</span><span>⚽</span><span class="tl-min">${item.min}'</span></div>`;
+      }).join("");
+
+  // 2. Speeltijd per aanwezige speler (gesorteerd op meeste minuten bovenaan, met jouw kleurcodes)
+  const present = (state.players || []).filter(p => !state.absent.includes(p));
+  const sorted = [...present].sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
+
+  const playingTimeHtml = sorted.length === 0
+    ? '<div style="color:#71717a;font-size:14px;font-weight:800;">No available players</div>'
+    : sorted.map(name => {
+        const mins = state.minutes[name] || 0;
+        const pct = (mins / matchMin) * 100;
+        let colorClass = "min-red";
+        if (pct >= 75) colorClass = "min-blue";
+        else if (pct >= 50) colorClass = "min-green";
+        else if (pct >= 25) colorClass = "min-yellow";
+        const barWidth = Math.min(100, Math.max(4, pct));
+
+        return `
+          <div class="speeltijd-card" style="background:#18181b;">
+            <div class="st-top-row">
+              <div class="st-name">${name}</div>
+              <div class="st-min ${colorClass}">${mins}'</div>
+            </div>
+            <div class="st-bar-bg">
+              <div class="st-bar-fill" style="width:${barWidth}%;"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+  const shareSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+
+  container.innerHTML = `
+    <div class="setup-card">
+      <div class="setup-step-label">1. Match Overview</div>
+      <div class="summary-header-score" style="margin-bottom:12px;">
+        <div class="summary-teams">${leftName} - ${rightName}</div>
+        <div class="summary-big-score">${leftScore} - ${rightScore}</div>
+      </div>
+      <div class="setup-step-label" style="margin-top:4px;">Score Progression</div>
+      <div class="timeline-card" style="margin-bottom:0;">${timelineHtml}</div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">2. Playing Time (${present.length} players)</div>
+      ${playingTimeHtml}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">3. Actions</div>
+      <div class="chip-grid">
+        <button type="button" class="choice-chip active" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
+          ${shareSvg}<span>Share Overview</span>
+        </button>
+        <button type="button" id="saveMatchBtn" class="choice-chip gold active" onclick="handleSaveMatchClick()">
+          Save Match
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSeasonView() {
+  const container = document.getElementById("statsSeasonView");
+  if (!container) return;
+
+  const matches = loadMatchHistory();
+  if (matches.length === 0) {
+    container.innerHTML = `
+      <div class="setup-card" style="text-align:center;padding:24px 14px;">
+        <div style="font-size:16px;font-weight:900;color:#ffffff;margin-bottom:6px;">No Season Data Yet</div>
+        <div style="font-size:13px;font-weight:700;color:#a1a1aa;">Save a match under <b>This Match</b> to build your season statistics.</div>
+      </div>
+    `;
+    return;
+  }
+
+  let wins = 0, draws = 0, losses = 0;
+  let totalGoalsFor = 0, totalGoalsAgainst = 0;
+  const scorerMap = {};
+  const assistMap = {};
+  const minutesMap = {};
+
+  matches.forEach(m => {
+    const own = Number(m.ownScore) || 0;
+    const opp = Number(m.oppScore) || 0;
+    totalGoalsFor += own;
+    totalGoalsAgainst += opp;
+
+    if (own > opp) wins++;
+    else if (own === opp) draws++;
+    else losses++;
+
+    (m.goals || []).forEach(g => {
+      if (g.scorer && g.scorer !== m.ownTeam && g.scorer !== "My Team") {
+        scorerMap[g.scorer] = (scorerMap[g.scorer] || 0) + 1;
+      }
+      if (g.assist && g.assist !== "None" && g.assist !== "Geen") {
+        assistMap[g.assist] = (assistMap[g.assist] || 0) + 1;
+      }
+    });
+
+    (m.players || []).forEach(p => {
+      if (!p.name) return;
+      minutesMap[p.name] = (minutesMap[p.name] || 0) + (Number(p.minutes) || 0);
+    });
+  });
+
+  const totalMatches = matches.length;
+  const winPct = Math.round((wins / totalMatches) * 100);
+  const winDeg = (wins / totalMatches) * 360;
+  const drawDeg = winDeg + (draws / totalMatches) * 360;
+
+  const pieGradient = `conic-gradient(#16a34a 0deg ${winDeg}deg, #facc15 ${winDeg}deg ${drawDeg}deg, #dc2626 ${drawDeg}deg 360deg)`;
+
+  const topScorers = Object.entries(scorerMap)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  const topAssists = Object.entries(assistMap)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  const avgFor = (totalGoalsFor / totalMatches).toFixed(1);
+  const avgAgainst = (totalGoalsAgainst / totalMatches).toFixed(1);
+
+  const sortedMinutes = Object.entries(minutesMap).sort((a, b) => b[1] - a[1]);
+  const maxTotalMins = sortedMinutes.length > 0 ? Math.max(1, sortedMinutes[0][1]) : 1;
+
+  const renderTopList = (entries, emptyText) => {
+    if (entries.length === 0) {
+      return `<div style="color:#71717a;font-size:13px;font-weight:800;">${emptyText}</div>`;
+    }
+    return entries.map(([name, val], i) => `
+      <div class="stat-rank-row">
+        <div class="stat-rank-left">
+          <div class="stat-rank-num">${i + 1}</div>
+          <div>${name}</div>
+        </div>
+        <div class="stat-rank-val">${val}</div>
+      </div>
+    `).join("");
+  };
+
+  const totalMinutesHtml = sortedMinutes.length === 0
+    ? '<div style="color:#71717a;font-size:13px;font-weight:800;">No playing time recorded</div>'
+    : sortedMinutes.map(([name, mins]) => {
+        const barWidth = Math.min(100, Math.max(4, (mins / maxTotalMins) * 100));
+        return `
+          <div class="speeltijd-card" style="background:#18181b;">
+            <div class="st-top-row">
+              <div class="st-name">${name}</div>
+              <div class="st-min min-green">${mins}'</div>
+            </div>
+            <div class="st-bar-bg">
+              <div class="st-bar-fill" style="width:${barWidth}%;"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+  const historyRowsHtml = matches.map(m => {
+    const dateStr = new Date(m.date).toLocaleDateString();
+    const own = [m.ownClub, m.ownTeam].filter(Boolean).join(" ").trim() || "My Team";
+    const opp = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+    return `
+      <div class="list-row">
+        <div>
+          <div class="row-name" style="font-size:15px;">${own} ${m.ownScore} - ${m.oppScore} ${opp}</div>
+          <div style="font-size:12px;color:#a1a1aa;font-weight:700;">${dateStr} · ${formatTimeMMSS(m.elapsedSec || 0)}</div>
+        </div>
+        <button type="button" class="circle-action btn-red" style="width:30px;height:30px;font-size:14px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="setup-card">
+      <div class="setup-step-label">1. Results (${totalMatches} ${totalMatches === 1 ? "Match" : "Matches"})</div>
+      <div class="wdl-grid">
+        <div class="wdl-list">
+          <div class="wdl-row">
+            <div class="wdl-dot win">${wins}</div>
+            <div class="wdl-label">Won</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot draw">${draws}</div>
+            <div class="wdl-label">Draw</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot loss">${losses}</div>
+            <div class="wdl-label">Lost</div>
+          </div>
+        </div>
+        <div class="wdl-pie" style="background:${pieGradient};">
+          <div class="wdl-pie-inner">
+            <div class="wdl-pie-pct">${winPct}%</div>
+            <div class="wdl-pie-sub">Won</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">2. Avg Goals per Match</div>
+      <div class="avg-goals-bar">
+        <div class="avg-goal-item">
+          <div class="avg-goal-badge plus">+</div>
+          <div>
+            <div class="avg-goal-val">${avgFor}</div>
+            <div class="avg-goal-lbl">Scored</div>
+          </div>
+        </div>
+        <div style="width:1px;height:36px;background:#2c2c2e;"></div>
+        <div class="avg-goal-item">
+          <div class="avg-goal-badge minus">−</div>
+          <div>
+            <div class="avg-goal-val">${avgAgainst}</div>
+            <div class="avg-goal-lbl">Conceded</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">3. Top 5 Scorers</div>
+      ${renderTopList(topScorers, "No goals recorded yet")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">4. Top 5 Assists</div>
+      ${renderTopList(topAssists, "No assists recorded yet")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">5. Total Playing Time</div>
+      ${totalMinutesHtml}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">6. Saved Matches</div>
+      ${historyRowsHtml}
+    </div>
+  `;
+}
+
+async function shareFullMatchStats() {
+  const teamLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
+  const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+
+  const timeline = buildTimelineData();
+  const presentPlayers = (state.players || [])
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+
+  const goalsH = timeline.length > 0 ? 70 + timeline.length * 42 : 60;
+  const playersH = 80 + Math.max(1, presentPlayers.length) * 48;
+  const width = 900;
+  const height = 220 + goalsH + playersH;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#111113";
+  ctx.fillRect(0, 0, width, height);
+
+  // Scoreblok
+  ctx.fillStyle = "#1c1c1e";
+  drawRoundedRect(ctx, 24, 24, width - 48, 150, 22);
+  ctx.fill();
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${leftName} - ${rightName}`, width / 2, 74);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 54px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${leftScore} - ${rightScore}`, width / 2, 138);
+
+  // Score Progression
+  let y = 210;
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("SCORE PROGRESSION", 32, y);
+  y += 36;
+
+  if (timeline.length === 0) {
+    ctx.fillStyle = "#71717a";
+    ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("No goals recorded yet", 32, y);
+    y += 40;
+  } else {
+    timeline.forEach(item => {
+      const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen") ? ` (${item.assist})` : "";
+      ctx.fillStyle = item.isSpirit ? "#4ade80" : "#f87171";
+      ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`${item.min}'  ⚽ ${item.scorer}${assistTxt}  [${item.scoreStr}]`, 32, y);
+      y += 42;
+    });
+  }
+
+  // Playing Time
+  y += 24;
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("PLAYING TIME", 32, y);
+  y += 40;
+
+  presentPlayers.forEach(name => {
+    const mins = state.minutes[name] || 0;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(name, 32, y);
+    ctx.fillStyle = "#4ade80";
+    ctx.textAlign = "right";
+    ctx.fillText(`${mins}'`, width - 32, y);
+    y += 46;
+  });
+
+  await shareCanvasAsImage(
+    canvas,
+    `MatchStats_${leftName}_vs_${rightName}.png`,
+    `Match Overview • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
+    `${leftName} ${leftScore} - ${rightScore} ${rightName}`
+  );
+}
+
+
+ //old
 function loadMatchHistory() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
@@ -414,88 +852,7 @@ function loadMatchHistory() {
   }
 }
 
-function saveMatchHistory(matches) {
-  try {
-    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(matches));
-    return true;
-  } catch (err) {
-    console.warn("Kon wedstrijdgeschiedenis niet opslaan:", err);
-    return false;
-  }
-}
 
-function saveCurrentMatchToHistory(currentPlayers) {
-  const history = loadMatchHistory();
-  const record = createMatchRecord({
-    players: currentPlayers
-  });
-  history.unshift(record); // nieuwste wedstrijd bovenaan
-  saveMatchHistory(history);
-  return record;
-}
-
-function deleteMatchFromHistory(matchId) {
-  const history = loadMatchHistory().filter(m => m.id !== matchId);
-  saveMatchHistory(history);
-  return history;
-}
-
-function calculateSeasonStats(matches = loadMatchHistory()) {
-  const byPlayer = new Map();
-
-  for (const match of matches) {
-    for (const p of match.players || []) {
-      const key = p.id || p.name;
-      if (!byPlayer.has(key)) {
-        byPlayer.set(key, {
-          id: p.id,
-          name: p.name,
-          matchesPresent: 0,
-          matchesRecorded: 0,
-          totalPlayedSec: 0,
-          totalGoals: 0,
-          totalPoints: 0
-        });
-      }
-
-      const agg = byPlayer.get(key);
-      agg.matchesRecorded += 1;
-      if (p.present !== false) {
-        agg.matchesPresent += 1;
-      }
-      agg.totalPlayedSec += Number(p.playedSec) || 0;
-      agg.totalGoals += Number(p.goals) || 0;
-      agg.totalPoints += Number(p.points) || 0;
-    }
-  }
-
-  return Array.from(byPlayer.values()).map(item => ({
-    ...item,
-    avgPlayedSecWhenPresent:
-      item.matchesPresent > 0 ? Math.round(item.totalPlayedSec / item.matchesPresent) : 0
-  }));
-}
-
-function getRecentOpponents(matches = loadMatchHistory()) {
-  const seen = new Set();
-  const suggestions = [];
-
-  for (const m of matches) {
-    const label = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim();
-    if (!label) continue;
-    const norm = label.toLowerCase();
-    if (!seen.has(norm)) {
-      seen.add(norm);
-      suggestions.push({
-        oppClub: m.oppClub || "",
-        oppTeam: m.oppTeam || "",
-        label
-      });
-    }
-  }
-
-  return suggestions;
-}
 
 let activeStatsSubTab = "match";
 let currentMatchSavedId = null;
