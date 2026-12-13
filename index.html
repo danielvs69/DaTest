@@ -422,12 +422,12 @@ function getLogoHTML() {
 }
 
 function renderHeader() {
-  const headerEl = document.getElementById('appHeader') || document.querySelector('header');
-  if (!headerEl) return;
+  const cardEl = document.getElementById("headerCard") || document.getElementById("appHeader") || document.querySelector("header");
+  if (!cardEl) return;
 
-  if (state.activeTab === 'setup') {
-    headerEl.innerHTML = `
-      <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:6px 0;">
+  if (state.activeTab === "setup") {
+    cardEl.innerHTML = `
+      <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0;">
         <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
           Da <span style="color:#4ade80;">Pitch</span>
         </div>
@@ -446,12 +446,10 @@ function renderHeader() {
       <div class="team-label">${teamLabel}</div>
     </div>`;
 
-const oppCol = `
+  const oppCol = `
     <div class="team-col" style="cursor:default;">
       <div class="opp-badge" style="cursor:default;"></div>
     </div>`;
- 
-  
 
   const leftCol = state.isHome ? spiritCol : oppCol;
   const rightCol = state.isHome ? oppCol : spiritCol;
@@ -460,7 +458,7 @@ const oppCol = `
   const leftClick = state.isHome ? "openSpiritGoalModal()" : "openOppGoalModal()";
   const rightClick = state.isHome ? "openOppGoalModal()" : "openSpiritGoalModal()";
 
-  document.getElementById("headerCard").innerHTML = `
+  cardEl.innerHTML = `
     ${leftCol}
     <div class="score-pill">
       <div class="score-circle" onclick="${leftClick}">${leftScore}</div>
@@ -476,6 +474,7 @@ const oppCol = `
   document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
 }
 
+ 
 function renderSubControlBar() {
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
   const formCfg = sportCfg.formations[state.formationType];
