@@ -32,8 +32,9 @@
   .status-pill.ended { background: #dc2626; color: #ffffff; }
 
   /* Sub-header control bar: Formation | Round Clock Icons | Sport */
-.sub-control-bar { background: #18181b; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #27272a; min-height: 68px; }
-  .clock-controls-center { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .sub-control-bar { background: #18181b; padding: 8px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; min-height: 68px; }
+  .formation-pill-btn { justify-self: start; }
+  .clock-controls-center { justify-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .round-icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #52525b; background: #27272a; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
   .round-icon-btn:active { transform: scale(0.93); }
   .round-icon-btn svg { width: 20px; height: 20px; }
@@ -41,10 +42,7 @@
   .round-icon-btn.pause { background: #d97706; border-color: #fbbf24; color: #ffffff; }
   .round-icon-btn.end { background: #dc2626; border-color: #f87171; color: #ffffff; }
   .round-icon-btn.reset { background: #1d4ed8; border-color: #60a5fa; color: #ffffff; }
-
- 
- 
-  .sport-badge-label { font-size: 13px; font-weight: 900; color: #ffffff; text-align: right; white-space: nowrap; }
+  .sport-badge-label { justify-self: end; font-size: 13px; font-weight: 900; color: #ffffff; text-align: right; white-space: nowrap; }
 
   /* Line-up blocks bar + inline +/- buttons */
   .blocks-bar { background: #18181b; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; overflow-x: auto; }
