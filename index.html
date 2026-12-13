@@ -422,6 +422,20 @@ function getLogoHTML() {
 }
 
 function renderHeader() {
+  const headerEl = document.getElementById('appHeader') || document.querySelector('header');
+  if (!headerEl) return;
+
+  if (state.activeTab === 'setup') {
+    headerEl.innerHTML = `
+      <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:6px 0;">
+        <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
+          Da <span style="color:#4ade80;">Pitch</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   const timeFormatted = formatTimeMMSS(state.elapsedSec);
   const statusClass = state.status === "Live" ? "running" : (state.status === "Full Time" ? "ended" : "");
   const teamLabel = state.teamName || "My Team";
