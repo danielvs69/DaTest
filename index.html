@@ -286,22 +286,17 @@
 <div class="modal-backdrop" id="supportModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-title">Support</div>
-      <div style="text-align:center;padding:6px 0 14px;">
-        <img src="DanielDaPitch.png" alt="Daniel van Soest" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #4ade80;margin:0 auto 10px;display:block;">
-        <p style="font-size:15px;font-weight:800;color:#ffffff;line-height:1.45;margin-bottom:10px;">
+      <div style="text-align:center;padding:6px 0 16px;">
+        <p style="font-size:15px;font-weight:800;color:#ffffff;line-height:1.45;margin-bottom:12px;">
           Do you have a question, feedback, or just want to get in touch?
         </p>
-        <a href="mailto:danielvs69@outlook.com" style="font-size:15px;font-weight:800;color:#facc15;text-decoration:underline;display:inline-block;margin-bottom:12px;">
+        <a href="mailto:danielvs69@outlook.com" style="font-size:15px;font-weight:800;color:#facc15;text-decoration:underline;display:inline-block;">
           danielvs69@outlook.com
         </a>
-        <div>
-          <button type="button" class="choice-chip" onclick="copySupportEmail()" id="copyEmailBtn">📋 Copy Email</button>
-        </div>
       </div>
       <button type="button" class="modal-btn" onclick="closeSupportModal()">Close</button>
     </div>
   </div>
-
  
 <script src="sports-config.js"></script>
 <script>
@@ -1158,16 +1153,6 @@ function closeSupportModal() {
   if (modal) modal.classList.remove("open");
 }
 
-function copySupportEmail() {
-  const email = "danielvs69@outlook.com";
-  const btn = document.getElementById("copyEmailBtn");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(email).then(() => {
-      if (btn) btn.textContent = "✓ Copied";
-      setTimeout(() => { if (btn) btn.textContent = "📋 Copy Email"; }, 1800);
-    }).catch(() => {});
-  }
-}
  
 function buildTimelineData() {
   let homeS = 0, awayS = 0;
