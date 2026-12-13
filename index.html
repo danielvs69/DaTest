@@ -936,19 +936,18 @@ function renderHeader() {
   const leftLabel = state.isHome ? "Home" : "Away";
   const rightLabel = state.isHome ? "Away" : "Home";
 
-  const spiritCol = `
-    <div class="team-col" onclick="openTeamModal()">
-      <div class="spirit-badge">${getLogoHTML()}</div>
-      <div class="team-label">${state.isHome ? leftLabel : rightLabel}</div>
+ const leftCol = `
+    <div class="team-col" onclick="${state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${state.isHome ? '' : 'cursor:default;'}">
+      <div class="${state.isHome ? 'spirit-badge' : 'opp-badge'}">${state.isHome ? getLogoHTML() : ''}</div>
+      <div class="team-label">Home</div>
     </div>`;
 
-  const oppCol = `
-    <div class="team-col" style="cursor:default;">
-      <div class="opp-badge" style="cursor:default;"></div>
-      <div class="team-label">${state.isHome ? rightLabel : leftLabel}</div>
+  const rightCol = `
+    <div class="team-col" onclick="${!state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${!state.isHome ? '' : 'cursor:default;'}">
+      <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
+      <div class="team-label">Away</div>
     </div>`;
-  const leftCol = state.isHome ? spiritCol : oppCol;
-  const rightCol = state.isHome ? oppCol : spiritCol;
+ 
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
   const rightScore = state.isHome ? state.oppScore : state.spiritScore;
   const leftClick = state.isHome ? "openSpiritGoalModal()" : "openOppGoalModal()";
