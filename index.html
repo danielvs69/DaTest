@@ -173,34 +173,59 @@
   <!-- Tab 2: Setup -->
   <div class="tab-view" id="tab-setup"></div>
 
-  <!-- Tab 3: Playing Time -->
-  <div class="tab-view" id="tab-speeltijd"></div>
-
-  <!-- Bottom Nav: Setup | Match | Playing Time -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('setup')" id="nav-setup">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Setup</span>
+ <!-- Tab 3: Stats -->
+<div id="tab-speeltijd" class="tab-content tab-view">
+  <div id="statsSubNav" style="display:flex;gap:8px;margin-bottom:12px;">
+    <button type="button" id="subtab-this-match" class="stats-subtab active" onclick="switchStatsSubTab('match')">
+      This Match
     </button>
-    <button class="nav-btn" onclick="switchTab('formatie')" id="nav-formatie">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
-      <span>Match</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('speeltijd')" id="nav-speeltijd">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
-      <span>Playing Time</span>
+    <button type="button" id="subtab-season" class="stats-subtab" onclick="switchStatsSubTab('season')">
+      Season
     </button>
   </div>
 
-  <!-- Quick Formation Picker Modal (from top-left pill) -->
-  <div class="modal-backdrop" id="quickFormationModal" onclick="closeModals(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title" id="quickFormationTitle">Select Formation</div>
-      <div id="quickFormationList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
-      <button class="modal-btn" onclick="closeModals()">Close</button>
+  <div id="statsMatchView">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <div id="matchStatsSummary" style="font-size:13px;opacity:0.85;"></div>
+      <button type="button" id="saveMatchBtn" onclick="handleSaveMatchClick()">
+        Save Match
+      </button>
     </div>
+    <div id="thisMatchTableWrap"></div>
   </div>
 
+  <div id="statsSeasonView" style="display:none;">
+    <div id="seasonTotalsWrap" style="margin-bottom:16px;"></div>
+    <div id="matchHistoryListWrap"></div>
+  </div>
+</div>
+
+<!-- Bottom Nav: Setup | Match | Stats -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('setup')" id="nav-setup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Setup</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('formatie')" id="nav-formatie">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Match</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('speeltijd')" id="nav-speeltijd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+    <span>Stats</span>
+  </button>
+</div>
+
+<!-- Quick Formation Picker Modal (from top-left pill) -->
+<div class="modal-backdrop" id="quickFormationModal" onclick="closeModals(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="quickFormationTitle">Select Formation</div>
+    <div id="quickFormationList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+    <button class="modal-btn" onclick="closeModals()">Close</button>
+  </div>
+</div>
+
+ 
   <!-- Match Overview & Share Modal -->
   <div class="modal-backdrop" id="summaryModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -327,6 +352,313 @@ let state = {
   simSpeed: 1
 };
 
+const STORAGE_KEY_HISTORY = "daPitchHistoryV1";
+
+function createMatchRecord({
+  id = `match_${Date.now()}`,
+  date = new Date().toISOString(),
+  sport = state.sport || "football",
+  formation = state.formation || "",
+  isHome = Boolean(state.isHome),
+  ownClub = state.clubName || "",
+  ownTeam = state.teamName || "My Team",
+  oppClub = state.oppClub || "",
+  oppTeam = state.oppTeam || "",
+  ownScore = Number(state.spiritScore) || 0,
+  oppScore = Number(state.oppScore) || 0,
+  elapsedSec = Number(state.elapsedSec) || 0,
+  players = []
+}) {
+  return {
+    id,
+    date,
+    sport,
+    formation,
+    isHome,
+    ownClub: ownClub.trim(),
+    ownTeam: ownTeam.trim() || "My Team",
+    oppClub: oppClub.trim(),
+    oppTeam: oppTeam.trim(),
+    ownScore,
+    oppScore,
+    elapsedSec,
+    players: players.map(p => ({
+      id: p.id,
+      name: p.name,
+      present: p.present !== false, // standaard aanwezig tenzij uitgevinkt
+      playedSec: Number(p.playedSec) || 0,
+      goals: Number(p.goals) || 0,
+      points: Number(p.points) || 0 // handig voor basketbal (+1/+2/+3) naast goals
+    }))
+  };
+}
+
+function loadMatchHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn("Kon wedstrijdgeschiedenis niet laden:", err);
+    return [];
+  }
+}
+
+function saveMatchHistory(matches) {
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(matches));
+    return true;
+  } catch (err) {
+    console.warn("Kon wedstrijdgeschiedenis niet opslaan:", err);
+    return false;
+  }
+}
+
+function saveCurrentMatchToHistory(currentPlayers) {
+  const history = loadMatchHistory();
+  const record = createMatchRecord({
+    players: currentPlayers
+  });
+  history.unshift(record); // nieuwste wedstrijd bovenaan
+  saveMatchHistory(history);
+  return record;
+}
+
+function deleteMatchFromHistory(matchId) {
+  const history = loadMatchHistory().filter(m => m.id !== matchId);
+  saveMatchHistory(history);
+  return history;
+}
+
+function calculateSeasonStats(matches = loadMatchHistory()) {
+  const byPlayer = new Map();
+
+  for (const match of matches) {
+    for (const p of match.players || []) {
+      const key = p.id || p.name;
+      if (!byPlayer.has(key)) {
+        byPlayer.set(key, {
+          id: p.id,
+          name: p.name,
+          matchesPresent: 0,
+          matchesRecorded: 0,
+          totalPlayedSec: 0,
+          totalGoals: 0,
+          totalPoints: 0
+        });
+      }
+
+      const agg = byPlayer.get(key);
+      agg.matchesRecorded += 1;
+      if (p.present !== false) {
+        agg.matchesPresent += 1;
+      }
+      agg.totalPlayedSec += Number(p.playedSec) || 0;
+      agg.totalGoals += Number(p.goals) || 0;
+      agg.totalPoints += Number(p.points) || 0;
+    }
+  }
+
+  return Array.from(byPlayer.values()).map(item => ({
+    ...item,
+    avgPlayedSecWhenPresent:
+      item.matchesPresent > 0 ? Math.round(item.totalPlayedSec / item.matchesPresent) : 0
+  }));
+}
+
+function getRecentOpponents(matches = loadMatchHistory()) {
+  const seen = new Set();
+  const suggestions = [];
+
+  for (const m of matches) {
+    const label = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim();
+    if (!label) continue;
+    const norm = label.toLowerCase();
+    if (!seen.has(norm)) {
+      seen.add(norm);
+      suggestions.push({
+        oppClub: m.oppClub || "",
+        oppTeam: m.oppTeam || "",
+        label
+      });
+    }
+  }
+
+  return suggestions;
+}
+
+let activeStatsSubTab = "match";
+let currentMatchSavedId = null;
+
+function switchStatsSubTab(subTab) {
+  activeStatsSubTab = subTab;
+  document.getElementById("statsMatchView").style.display = subTab === "match" ? "block" : "none";
+  document.getElementById("statsSeasonView").style.display = subTab === "season" ? "block" : "none";
+  document.getElementById("subtab-this-match").classList.toggle("active", subTab === "match");
+  document.getElementById("subtab-season").classList.toggle("active", subTab === "season");
+  renderStatsTab();
+}
+
+function handleSaveMatchClick() {
+  const btn = document.getElementById("saveMatchBtn");
+  const players = Array.isArray(state.players) ? state.players : [];
+  const saved = saveCurrentMatchToHistory(players);
+  currentMatchSavedId = saved.id;
+
+  if (btn) {
+    btn.textContent = "Saved";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = "Save Match";
+      btn.disabled = false;
+    }, 1500);
+  }
+  renderStatsTab();
+}
+
+function renderStatsTab() {
+  if (activeStatsSubTab === "match") {
+    renderThisMatchView();
+  } else {
+    renderSeasonView();
+  }
+}
+
+function renderThisMatchView() {
+  const wrap = document.getElementById("thisMatchTableWrap");
+  const summaryEl = document.getElementById("matchStatsSummary");
+  if (!wrap) return;
+
+  const players = Array.isArray(state.players) ? state.players : [];
+  const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+  const ownLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
+
+  if (summaryEl) {
+    summaryEl.textContent = `${ownLabel} ${state.spiritScore} - ${state.oppScore} ${oppLabel} · ${formatTimeMMSS(state.elapsedSec)}`;
+  }
+
+  if (players.length === 0) {
+    wrap.innerHTML = `<p style="opacity:0.7;">No players in current match.</p>`;
+    return;
+  }
+
+  const rows = players.map(p => {
+    const presentChecked = p.present !== false ? "checked" : "";
+    const playedText = formatTimeMMSS(Number(p.playedSec) || 0);
+    const goalsOrPts = p.points ? `${p.goals || 0} (${p.points} pts)` : `${p.goals || 0}`;
+    return `
+      <tr>
+        <td>
+          <input type="checkbox" ${presentChecked} onchange="togglePlayerPresent('${p.id}', this.checked)" />
+        </td>
+        <td>${p.name}</td>
+        <td>${playedText}</td>
+        <td>${goalsOrPts}</td>
+      </tr>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `
+    <table class="stats-table" style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Pres.</th>
+          <th style="text-align:left;">Player</th>
+          <th style="text-align:left;">Time</th>
+          <th style="text-align:left;">Goals</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function togglePlayerPresent(playerId, isPresent) {
+  if (!Array.isArray(state.players)) return;
+  const player = state.players.find(p => String(p.id) === String(playerId));
+  if (player) {
+    player.present = Boolean(isPresent);
+    renderThisMatchView();
+  }
+}
+
+function renderSeasonView() {
+  const totalsWrap = document.getElementById("seasonTotalsWrap");
+  const historyWrap = document.getElementById("matchHistoryListWrap");
+  const matches = loadMatchHistory();
+
+  if (totalsWrap) {
+    const seasonStats = calculateSeasonStats(matches);
+    if (seasonStats.length === 0) {
+      totalsWrap.innerHTML = `<p style="opacity:0.7;">No saved matches yet. Save a match under This Match to build season stats.</p>`;
+    } else {
+      const rows = seasonStats.map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.matchesPresent}/${s.matchesRecorded}</td>
+          <td>${formatTimeMMSS(s.totalPlayedSec)}</td>
+          <td>${formatTimeMMSS(s.avgPlayedSecWhenPresent)}</td>
+          <td>${s.totalGoals}${s.totalPoints ? ` (${s.totalPoints})` : ""}</td>
+        </tr>
+      `).join("");
+
+      totalsWrap.innerHTML = `
+        <h3 style="margin:0 0 8px 0;">Season Totals (${matches.length} ${matches.length === 1 ? "match" : "matches"})</h3>
+        <table class="stats-table" style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Player</th>
+              <th style="text-align:left;">Att.</th>
+              <th style="text-align:left;">Total</th>
+              <th style="text-align:left;">Avg</th>
+              <th style="text-align:left;">Goals</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  if (historyWrap) {
+    if (matches.length === 0) {
+      historyWrap.innerHTML = "";
+      return;
+    }
+
+    const items = matches.map(m => {
+      const dateStr = new Date(m.date).toLocaleDateString();
+      const opp = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+      const own = [m.ownClub, m.ownTeam].filter(Boolean).join(" ").trim() || "My Team";
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div>
+            <div style="font-weight:700;">${own} ${m.ownScore} - ${m.oppScore} ${opp}</div>
+            <div style="font-size:12px;opacity:0.7;">${dateStr} · ${formatTimeMMSS(m.elapsedSec)}</div>
+          </div>
+          <button type="button" onclick="handleDeleteMatch('${m.id}')">Delete</button>
+        </div>
+      `;
+    }).join("");
+
+    historyWrap.innerHTML = `
+      <h3 style="margin:0 0 8px 0;">Match History</h3>
+      <div>${items}</div>
+    `;
+  }
+}
+
+function handleDeleteMatch(matchId) {
+  deleteMatchFromHistory(matchId);
+  renderStatsTab();
+}
+
+
+ 
+
+
+ 
+ 
 function initMinutes() {
   state.players.forEach(p => { if (typeof state.minutes[p] !== "number") state.minutes[p] = 0; });
 }
