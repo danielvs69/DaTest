@@ -1335,8 +1335,9 @@ setInterval(() => {
           if (p) state.minutes[p] = (state.minutes[p] || 0) + addedMins;
         });
         renderPitchAndBench();
-        renderSpeeltijdTab();
+        renderStatsTab();
       }
+     
       saveState();
       renderHeader();
     }
@@ -1514,9 +1515,10 @@ function renderAll() {
   renderBlocks();
   renderPitchAndBench();
   renderSetupTab();
-  renderSpeeltijdTab();
+  renderStatsTab();
 }
 
+ 
 function handleLogoUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
