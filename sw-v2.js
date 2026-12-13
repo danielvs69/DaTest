@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
   "index.html",
   "sports-config.js",
   "manifest.json",
+  "DanielDaPitch.png",
   "app-icon.png"
 ];
 
