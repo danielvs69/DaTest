@@ -422,10 +422,14 @@ function getLogoHTML() {
 }
 
 function renderHeader() {
-  const cardEl = document.getElementById("headerCard") || document.getElementById("appHeader") || document.querySelector("header");
+  const cardEl = document.getElementById("headerCard");
   if (!cardEl) return;
 
-  if (state.activeTab === "setup") {
+  const isSetup =
+    (typeof activeTab !== "undefined" && activeTab === "setup") ||
+    document.getElementById("tab-setup")?.classList.contains("active");
+
+  if (isSetup) {
     cardEl.innerHTML = `
       <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0;">
         <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
@@ -473,6 +477,7 @@ function renderHeader() {
   document.getElementById("goalModalTitle").textContent = `Goal ${teamLabel}`;
   document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
 }
+ 
 
  
 function renderSubControlBar() {
