@@ -729,7 +729,8 @@ function renderSetupTab() {
     <div class="setup-card">
       <div class="setup-step-label">About Da Pitch</div>
       <div style="font-size:15px;font-weight:900;color:#ffffff;margin-bottom:4px;">Da <span style="color:#4ade80;">Pitch</span></div>
-      <div style="font-size:13px;font-weight:800;color:#a1a1aa;margin-bottom:12px;" id="setupVersionText">Version 2.9 · Free &amp; Ad-Free</div>
+   
+      <div style="font-size:14px; font-weight:800; color:#a1a1aa; margin-bottom:14px;" id="setupVersionText">Version 2026.12.26</p>
 
       <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
         <div style="font-size:12px;font-weight:900;color:#facc15;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">What's New</div>
@@ -1277,7 +1278,7 @@ async function checkSilentUpdate() {
     if (res.ok) {
       const data = await res.json();
       if (data && data.version) {
-        const versionEl = document.getElementById('infoVersionText');
+        const versionEl = document.getElementById('setupVersionText');
         if (versionEl) versionEl.textContent = 'Version ' + data.version;
         const localVersion = localStorage.getItem('dapitch_current_version');
         if (!localVersion) localStorage.setItem('dapitch_current_version', data.version);
