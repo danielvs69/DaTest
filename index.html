@@ -149,6 +149,16 @@
   .min-yellow { color: #facc15; }
   .min-green { color: #4ade80; }
   .min-blue { color: #38bdf8; }
+
+/* Stats sub-tabs & buttons */
+  .stats-subtab { flex: 1; padding: 10px; border-radius: 10px; border: 2px solid #3f3f46; background: #27272a; color: #a1a1aa; font-size: 14px; font-weight: 900; cursor: pointer; }
+  .stats-subtab.active { border-color: #16a34a; background: #052e16; color: #4ade80; }
+  .save-match-btn { background: #16a34a; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+  .save-match-btn:disabled { background: #27272a; color: #4ade80; border: 1px solid #16a34a; }
+  .stats-table { width: 100%; border-collapse: collapse; background: #1c1c1e; border-radius: 12px; overflow: hidden; }
+  .stats-table th, .stats-table td { padding: 10px 8px; border-bottom: 1px solid #2c2c2e; font-size: 14px; font-weight: 800; }
+  .stats-table th { font-size: 12px; color: #a1a1aa; text-transform: uppercase; }
+ 
 </style>
 </head>
 <body>
@@ -499,14 +509,33 @@ function switchStatsSubTab(subTab) {
   renderStatsTab();
 }
 
+function buildCurrentMatchPlayersSnapshot() {
+  return (state.players || []).map(name => {
+    const isPresent = !state.absent.includes(name);
+    const playedSec = (Number(state.minutes[name]) || 0) * 60;
+    const goalsCount = (state.goals || []).filter(
+      g => (!g.team || g.team === "spirit") && g.scorer === name
+    ).length;
+
+    return {
+      id: name,
+      name: name,
+      present: isPresent,
+      playedSec: playedSec,
+      goals: goalsCount,
+      points: 0
+    };
+  });
+}
+
 function handleSaveMatchClick() {
   const btn = document.getElementById("saveMatchBtn");
-  const players = Array.isArray(state.players) ? state.players : [];
-  const saved = saveCurrentMatchToHistory(players);
+  const snapshotPlayers = buildCurrentMatchPlayersSnapshot();
+  const saved = saveCurrentMatchToHistory(snapshotPlayers);
   currentMatchSavedId = saved.id;
 
   if (btn) {
-    btn.textContent = "Saved";
+    btn.textContent = "Saved ✓";
     btn.disabled = true;
     setTimeout(() => {
       btn.textContent = "Save Match";
@@ -516,12 +545,8 @@ function handleSaveMatchClick() {
   renderStatsTab();
 }
 
-function renderStatsTab() {
-  if (activeStatsSubTab === "match") {
-    renderThisMatchView();
-  } else {
-    renderSeasonView();
-  }
+function togglePlayerPresent(playerName, isPresent) {
+  setAbsent(playerName, !isPresent);
 }
 
 function renderThisMatchView() {
@@ -529,7 +554,6 @@ function renderThisMatchView() {
   const summaryEl = document.getElementById("matchStatsSummary");
   if (!wrap) return;
 
-  const players = Array.isArray(state.players) ? state.players : [];
   const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
   const ownLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
 
@@ -537,29 +561,45 @@ function renderThisMatchView() {
     summaryEl.textContent = `${ownLabel} ${state.spiritScore} - ${state.oppScore} ${oppLabel} · ${formatTimeMMSS(state.elapsedSec)}`;
   }
 
+  const players = Array.isArray(state.players) ? state.players : [];
   if (players.length === 0) {
-    wrap.innerHTML = `<p style="opacity:0.7;">No players in current match.</p>`;
+    wrap.innerHTML = `<p style="opacity:0.7;">No players in squad yet. Add players in Setup.</p>`;
     return;
   }
 
-  const rows = players.map(p => {
-    const presentChecked = p.present !== false ? "checked" : "";
-    const playedText = formatTimeMMSS(Number(p.playedSec) || 0);
-    const goalsOrPts = p.points ? `${p.goals || 0} (${p.points} pts)` : `${p.goals || 0}`;
+  const sorted = [...players].sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
+
+  const shareSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const shareBtnHtml = `<button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;" onclick="shareSpeeltijdSummary()">${shareSvg}<span>Share Playing Time</span></button>`;
+
+  const rows = sorted.map(name => {
+    const isPresent = !state.absent.includes(name);
+    const mins = state.minutes[name] || 0;
+    const pct = (mins / matchMin) * 100;
+    let colorClass = "min-red";
+    if (!isPresent) colorClass = "";
+    else if (pct >= 75) colorClass = "min-blue";
+    else if (pct >= 50) colorClass = "min-green";
+    else if (pct >= 25) colorClass = "min-yellow";
+
+    const goals = (state.goals || []).filter(
+      g => (!g.team || g.team === "spirit") && g.scorer === name
+    ).length;
+    const safeName = String(name).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
     return `
-      <tr>
-        <td>
-          <input type="checkbox" ${presentChecked} onchange="togglePlayerPresent('${p.id}', this.checked)" />
-        </td>
-        <td>${p.name}</td>
-        <td>${playedText}</td>
-        <td>${goalsOrPts}</td>
+      <tr style="${isPresent ? '' : 'opacity:0.45;'}">
+        <td><input type="checkbox" ${isPresent ? "checked" : ""} onchange="togglePlayerPresent('${safeName}', this.checked)" /></td>
+        <td>${name}</td>
+        <td class="${colorClass}">${mins}'</td>
+        <td>${goals}</td>
       </tr>
     `;
   }).join("");
 
   wrap.innerHTML = `
-    <table class="stats-table" style="width:100%;border-collapse:collapse;">
+    <table class="stats-table">
       <thead>
         <tr>
           <th style="text-align:left;">Pres.</th>
@@ -570,17 +610,26 @@ function renderThisMatchView() {
       </thead>
       <tbody>${rows}</tbody>
     </table>
+    ${shareBtnHtml}
   `;
 }
 
-function togglePlayerPresent(playerId, isPresent) {
-  if (!Array.isArray(state.players)) return;
-  const player = state.players.find(p => String(p.id) === String(playerId));
-  if (player) {
-    player.present = Boolean(isPresent);
+
+
+ 
+
+
+function renderStatsTab() {
+  if (activeStatsSubTab === "match") {
     renderThisMatchView();
+  } else {
+    renderSeasonView();
   }
 }
+
+
+ 
+
 
 function renderSeasonView() {
   const totalsWrap = document.getElementById("seasonTotalsWrap");
