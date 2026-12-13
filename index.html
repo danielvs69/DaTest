@@ -440,6 +440,14 @@ function handleDeleteMatch(matchId) {
   renderStatsTab();
 }
 
+function handleDeleteAllMatches() {
+  if (!confirm("Delete all saved matches from season stats?")) return;
+  saveMatchHistory([]);
+  renderStatsTab();
+}
+
+
+ 
 function switchStatsSubTab(subTab) {
   activeStatsSubTab = subTab;
   document.getElementById("statsMatchView").style.display = subTab === "match" ? "block" : "none";
@@ -743,11 +751,15 @@ const totalAgainst = totalGoalsAgainst;
       ${totalMinutesHtml}
     </div>
 
-    <div class="setup-card">
-      <div class="setup-step-label">7. Saved Matches</div>
+<div class="setup-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div class="setup-step-label" style="margin-bottom:0;">7. Saved Matches</div>
+        <button type="button" class="circle-action btn-red" style="width:auto;height:30px;border-radius:8px;padding:0 10px;font-size:12px;font-weight:900;" onclick="handleDeleteAllMatches()">Delete All</button>
+      </div>
       ${historyRowsHtml}
     </div>
   `;
+
 }
 
 async function shareFullMatchStats() {
