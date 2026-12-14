@@ -367,7 +367,7 @@
   .avg-goal-val { font-size: 20px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
   .avg-goal-lbl { font-size: 11px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; }
 
- .collapse-toggle {
+.collapse-toggle {
     width: 100%;
     background: none;
     border: none;
@@ -375,30 +375,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
     cursor: pointer;
     padding: 0;
     text-align: left;
   }
   .collapse-summary {
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 16px;
+    font-weight: 900;
     color: #4ade80;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    margin-top: 2px;
   }
   .collapse-chevron {
-    font-size: 14px;
+    font-size: 20px;
     font-weight: 900;
-    color: #a1a1aa;
+    color: #ffffff;
     flex-shrink: 0;
+    line-height: 1;
   }
   .collapse-body {
     margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .stacked-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
  
 </style>
@@ -1490,7 +1495,7 @@ function renderSetupTab() {
     <div class="setup-card">
       <button type="button" class="collapse-toggle" onclick="toggleMatchSettings()">
         <div>
-          <div class="setup-step-label" style="margin-bottom:2px;">Sport &amp; Formation</div>
+          <div class="setup-step-label" style="margin-bottom:2px;">1. Sport &amp; Formation</div>
           <div class="collapse-summary">${summaryParts}</div>
         </div>
         <span class="collapse-chevron">${matchSettingsOpen ? "▴" : "▾"}</span>
@@ -1506,7 +1511,7 @@ function renderSetupTab() {
               <div class="setup-step-label">Format</div>
               <div class="chip-grid-3">
                 ${sportCfg.categories.map(cat => `
-                  <button type="button" class="choice-chip gold ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
+                  <button type="button" class="choice-chip ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
                 `).join("")}
               </div>
             </div>
@@ -1519,8 +1524,6 @@ function renderSetupTab() {
       ` : ""}
     </div>
   `;
-
-  const squadStepNum = sportCfg.hasCategories ? 3 : 2;
 
   const present = state.players
     .filter(p => !state.absent.includes(p))
@@ -1559,13 +1562,15 @@ function renderSetupTab() {
   }).join("");
 
   document.getElementById("tab-setup").innerHTML = `
-   <div class="setup-card">
+    ${sportAndFormationCardHtml}
+
+    <div class="setup-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-        <div class="setup-step-label" style="margin-bottom:0;">1. Club, Team &amp; Opponent</div>
-        <button type="button" class="choice-chip gold active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+        <div class="setup-step-label" style="margin-bottom:0;">2. Club &amp; Team</div>
+        <button type="button" class="choice-chip active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div class="stacked-fields">
         <div>
           <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Club</div>
           <input type="text" id="setupClubName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.clubName || "").replace(/"/g, '&quot;')}" placeholder="Club..." onchange="updateMatchMetaFields()">
@@ -1574,9 +1579,6 @@ function renderSetupTab() {
           <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Team</div>
           <input type="text" id="setupTeamName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.teamName || "").replace(/"/g, '&quot;')}" placeholder="Team..." onchange="updateMatchMetaFields()">
         </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Club (optional)</div>
           <input type="text" id="setupOppClub" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppClub || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
@@ -1588,10 +1590,8 @@ function renderSetupTab() {
       </div>
     </div>
 
-    ${sportAndFormationCardHtml}
-
     <div class="setup-card">
-      <div class="setup-step-label">${squadStepNum}. Squad &amp; Availability</div>
+      <div class="setup-step-label">3. Squad &amp; Availability</div>
       <div class="section-title">Available (${present.length})</div>
       ${presentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No available players</div>'}
       <div class="section-title">Absent (${absent.length})</div>
@@ -1619,7 +1619,7 @@ function renderSetupTab() {
         <button type="button" class="choice-chip" style="width:100%;" onclick="openSupportModal()">💬 Support</button>
         <a href="https://danielvs69.github.io/dvs/" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🌐 Da Pitch Website</a>
         <a href="https://danielvs69.github.io/dvs/privacy.html" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🔒 Privacy Statement</a>
-        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip gold active" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">⭐ Leave a Review</a>
+        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip active" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">⭐ Leave a Review</a>
       </div>
     </div>
 
@@ -1644,6 +1644,7 @@ function renderSetupTab() {
   `;
 }
 
+ 
 function setupSelectSport(sportKey) {
   state.sport = sportKey;
   const sportCfg = SPORTS_CONFIG[sportKey];
