@@ -609,6 +609,20 @@
     border-radius: 50%;
     flex-shrink: 0;
   }
+
+.goals-balance-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .goal-row.draw {
+    border-left: 3px solid #facc15;
+  }
+
  
 </style>
 </head>
@@ -1077,9 +1091,14 @@ function renderSeasonView() {
   const forSharePct = totalGoals > 0 ? Math.round((goalsFor / totalGoals) * 100) : 50;
   const againstSharePct = totalGoals > 0 ? 100 - forSharePct : 50;
 
+  const goalDiff = goalsFor - goalsAgainst;
+  const goalDiffColor = goalDiff > 0 ? "#4ade80" : goalDiff < 0 ? "#f87171" : "#ffffff";
+  const goalDiffLabel = goalDiff > 0 ? `+${goalDiff} diff` : `${goalDiff} diff`;
+
   const avgFor = totalMatches ? (goalsFor / totalMatches).toFixed(1) : "0.0";
   const avgAgainst = totalMatches ? (goalsAgainst / totalMatches).toFixed(1) : "0.0";
   const avgDiffNum = totalMatches ? ((goalsFor - goalsAgainst) / totalMatches) : 0;
+  const avgDiffColor = avgDiffNum > 0 ? "#4ade80" : avgDiffNum < 0 ? "#f87171" : "#ffffff";
   const avgDiffLabel = avgDiffNum > 0
     ? `+${avgDiffNum.toFixed(1)} per match`
     : `${avgDiffNum.toFixed(1)} per match`;
@@ -1136,13 +1155,15 @@ function renderSeasonView() {
 
   const savedListHtml = matches.length
     ? matches.map(m => {
+        const ownS = Number(m.ownScore) || 0;
+        const oppS = Number(m.oppScore) || 0;
         const oppName = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
-        const resClass = (m.ownScore > m.oppScore) ? "for" : (m.ownScore < m.oppScore ? "against" : "");
+        const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
         return `
           <div class="goal-row ${resClass}">
             <div style="min-width:0;">
-              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${oppName} · ${m.ownScore ?? 0} - ${m.oppScore ?? 0}</div>
+              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${oppName} · ${ownS} - ${oppS}</div>
               <div style="font-size:11px;color:#a1a1aa;">${dateStr}</div>
             </div>
             <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
@@ -1171,7 +1192,7 @@ function renderSeasonView() {
         <div class="wdl-pie" style="background:${donutGradient};">
           <div class="wdl-pie-inner">
             <div class="wdl-pie-pct">${winPct}%</div>
-            <div class="wdl-pie-sub">Won</div>
+            <div class="wdl-pie-sub" style="color:#ffffff;">Won</div>
           </div>
         </div>
       </div>
@@ -1199,7 +1220,7 @@ function renderSeasonView() {
       <div class="goals-balance-wrap">
         <div class="goals-balance-labels">
           <span style="color:#4ade80;">Scored ${totalGoals > 0 ? forSharePct + "%" : "—"}</span>
-          <span>${goalsFor - goalsAgainst >= 0 ? "+" : ""}${goalsFor - goalsAgainst} diff</span>
+          <span style="color:${goalDiffColor};">${goalDiffLabel}</span>
           <span style="color:#f87171;">Conceded ${totalGoals > 0 ? againstSharePct + "%" : "—"}</span>
         </div>
         <div class="goals-dual-bar">
@@ -1230,8 +1251,8 @@ function renderSeasonView() {
       </div>
       <div class="goals-balance-wrap">
         <div class="goals-balance-labels">
-          <span>Net average</span>
-          <span style="color:${avgDiffNum > 0 ? "#4ade80" : avgDiffNum < 0 ? "#f87171" : "#a1a1aa"};">${avgDiffLabel}</span>
+          <span style="color:#ffffff;">Net average</span>
+          <span style="color:${avgDiffColor};">${avgDiffLabel}</span>
         </div>
         <div class="goals-dual-bar">
           <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
