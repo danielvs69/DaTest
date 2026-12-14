@@ -196,11 +196,16 @@
   <!-- Header -->
   <div class="header-card" id="headerCard"></div>
 
-  <!-- Tab 1: Match -->
+
+<!-- Tab 1: Match -->
   <div id="tab-formatie">
     <div class="sub-control-bar" id="subControlBar"></div>
     <div class="blocks-bar" id="blocksBar"></div>
-    <div class="pitch-wrapper" id="pitchWrapper">
+    <div id="swapBanner" style="display:none;background:#422006;border-bottom:1px solid #facc15;padding:7px 12px;font-size:13px;font-weight:900;color:#facc15;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="swapBannerText"></span>
+      <button type="button" onclick="cancelPlayerSelection()" style="background:#27272a;color:#ffffff;border:1px solid #facc15;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:900;cursor:pointer;">Cancel</button>
+    </div>
+    <div class="pitch-wrapper" id="pitchWrapper"> 
       <div class="pitch-lines" id="pitchLines"></div>
       <div id="pitchPlayers"></div>
       <button class="pitch-share-btn" onclick="shareLineup()" title="Share Line-Up">
@@ -1133,6 +1138,17 @@ function getDisplayedField() {
  }
 
 function renderPitchAndBench() {
+  const swapBanner = document.getElementById("swapBanner");
+  const swapText = document.getElementById("swapBannerText");
+  if (swapBanner && swapText) {
+    if (state.selectedPlayer) {
+      swapText.textContent = `Swap "${state.selectedPlayer}" — tap a target player`;
+      swapBanner.style.display = "flex";
+    } else {
+      swapBanner.style.display = "none";
+    }
+  }
+
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
 
@@ -1174,6 +1190,12 @@ function renderPitchAndBench() {
   }).join("");
 }
 
+function cancelPlayerSelection() {
+  state.selectedPlayer = null;
+  saveState();
+  renderAll();
+}
+ 
 function handlePlayerTap(name) {
   if (state.previewBlock !== null) {
     state.previewBlock = null;
