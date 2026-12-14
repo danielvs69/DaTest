@@ -88,7 +88,12 @@
   .block-adj-btn:active { border-color: #facc15; color: #facc15; }
 
   /* Square Pitch */
-  .pitch-wrapper { width: 100%; aspect-ratio: 1 / 1; background: #16a34a; position: relative; overflow: hidden; border-top: 2px solid rgba(255,255,255,0.45); border-bottom: 2px solid rgba(255,255,255,0.45); transition: background-color 0.4s ease; }
+ .pitch-wrapper {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .pitch-lines { position: absolute; inset: 8px; pointer-events: none; }
   .pitch-share-btn { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(24, 24, 27, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.45); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
   .pitch-share-btn:active { transform: scale(0.92); border-color: #facc15; color: #facc15; }
@@ -109,9 +114,10 @@
   .bench-bar { background: #052e16; padding: 12px 4px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; border-bottom: 1px solid #14532d; }
   .bench-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 
-  #tab-formatie {
+ #tab-formatie {
     display: none;
     flex-direction: column;
+    flex: 1 1 auto;
     width: 100%;
   }
  
