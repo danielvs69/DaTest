@@ -800,13 +800,32 @@ function renderThisMatchView() {
         const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
           ? ` (${item.assist})`
           : "";
+        const [homePart, awayPart] = String(item.scoreStr || "0-0").split("-");
+        const leftVal = homePart ?? "0";
+        const rightVal = awayPart ?? "0";
+
+        let leftColor = "#ffffff";
+        let rightColor = "#ffffff";
+        if (item.isHomeGoal) {
+          leftColor = item.isSpirit ? "#4ade80" : "#f87171";
+          rightColor = "#ffffff";
+        } else {
+          leftColor = "#ffffff";
+          rightColor = item.isSpirit ? "#4ade80" : "#f87171";
+        }
+
+        const rowSideClass = item.isSpirit ? "for" : "against";
         return `
-          <div class="goal-row ${item.isSpirit ? 'for' : 'against'}">
+          <div class="goal-row ${rowSideClass}">
             <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
               <span style="color:#a1a1aa;margin-right:6px;">${item.min}'</span>
               <span style="color:#ffffff;">${item.scorer}${assistTxt}</span>
             </div>
-            <div style="color:${item.isSpirit ? '#4ade80' : '#f87171'};flex-shrink:0;">${item.scoreStr}</div>
+            <div style="flex-shrink:0;font-weight:900;font-variant-numeric:tabular-nums;">
+              <span style="color:${leftColor};">${leftVal}</span>
+              <span style="color:#ffffff;"> - </span>
+              <span style="color:${rightColor};">${rightVal}</span>
+            </div>
           </div>`;
       }).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">No goals logged yet</div>`;
@@ -840,10 +859,15 @@ function renderThisMatchView() {
   container.innerHTML = `
     <div class="setup-card">
       <div class="setup-step-label">Match Overview</div>
-      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;">
-        <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${leftName}</div>
-        <div style="font-size:24px;font-weight:900;color:#4ade80;padding:0 6px;">${leftScore} - ${rightScore}</div>
-        <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${rightName}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;text-align:center;">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${leftName}</div>
+          <div style="font-size:24px;font-weight:900;color:#ffffff;margin-top:4px;font-variant-numeric:tabular-nums;">${leftScore}</div>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${rightName}</div>
+          <div style="font-size:24px;font-weight:900;color:#ffffff;margin-top:4px;font-variant-numeric:tabular-nums;">${rightScore}</div>
+        </div>
       </div>
       <div class="stats-meta-time">Clock: ${formatTimeMMSS(state.elapsedSec || 0)} · ${state.status}</div>
       <div class="stats-action-row">
@@ -869,7 +893,7 @@ function renderThisMatchView() {
     </div>
   `;
 }
-
+ 
 function renderSeasonView() {
   const container = document.getElementById("statsSeasonView");
   if (!container) return;
@@ -1806,8 +1830,13 @@ setInterval(() => {
 
 function startTimer() { state.status = "Live"; state.lastTick = Date.now(); saveState(); renderAll(); }
 function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveState(); renderAll(); }
-function endMatch() { state.status = "Full Time"; state.lastTick = null; saveState(); renderAll(); openSummaryModal(); }
-function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
+function endMatch() {
+  state.status = "Full Time";
+  state.lastTick = null;
+  saveState();
+  renderAll();
+}
+ function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
 
 
 function updateMatchMetaFields() {
