@@ -465,6 +465,81 @@
     height: 100%;
     border-radius: 999px;
   }
+
+.goals-split-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .goals-divider {
+    width: 1px;
+    height: 54px;
+    background: #2c2c2e;
+  }
+  .goals-stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .goals-stat-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .goals-stat-num {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .goals-stat-num.for {
+    color: #4ade80;
+  }
+  .goals-stat-num.against {
+    color: #f87171;
+  }
+  .goals-stat-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .goals-balance-wrap {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #27272a;
+  }
+  .goals-balance-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .goals-dual-bar {
+    height: 8px;
+    width: 100%;
+    border-radius: 999px;
+    background: #27272a;
+    overflow: hidden;
+    display: flex;
+  }
+  .goals-bar-for {
+    height: 100%;
+    background: #16a34a;
+    transition: width 0.3s ease;
+  }
+  .goals-bar-against {
+    height: 100%;
+    background: #dc2626;
+    transition: width 0.3s ease;
+  }
+
  
 </style>
 </head>
@@ -904,10 +979,27 @@ function renderSeasonView() {
   const draw = matches.filter(m => (Number(m.ownScore) || 0) === (Number(m.oppScore) || 0)).length;
   const lost = matches.filter(m => (Number(m.ownScore) || 0) < (Number(m.oppScore) || 0)).length;
 
+  const winPct = totalMatches ? Math.round((won / totalMatches) * 100) : 0;
+
+  let donutGradient = "#27272a 0% 100%";
+  if (totalMatches > 0) {
+    const winDeg = (won / totalMatches) * 360;
+    const drawDeg = winDeg + (draw / totalMatches) * 360;
+    donutGradient = `conic-gradient(#16a34a 0deg ${winDeg}deg, #facc15 ${winDeg}deg ${drawDeg}deg, #dc2626 ${drawDeg}deg 360deg)`;
+  }
+
   const goalsFor = matches.reduce((sum, m) => sum + (Number(m.ownScore) || 0), 0);
   const goalsAgainst = matches.reduce((sum, m) => sum + (Number(m.oppScore) || 0), 0);
+  const totalGoals = goalsFor + goalsAgainst;
+  const forSharePct = totalGoals > 0 ? Math.round((goalsFor / totalGoals) * 100) : 50;
+  const againstSharePct = totalGoals > 0 ? 100 - forSharePct : 50;
+
   const avgFor = totalMatches ? (goalsFor / totalMatches).toFixed(1) : "0.0";
   const avgAgainst = totalMatches ? (goalsAgainst / totalMatches).toFixed(1) : "0.0";
+  const avgDiffNum = totalMatches ? ((goalsFor - goalsAgainst) / totalMatches) : 0;
+  const avgDiffLabel = avgDiffNum > 0
+    ? `+${avgDiffNum.toFixed(1)} per match`
+    : `${avgDiffNum.toFixed(1)} per match`;
 
   const scorerCounts = {};
   const assistCounts = {};
@@ -928,7 +1020,7 @@ function renderSeasonView() {
     });
   });
 
-  const renderTop5 = (countsObj, emptyText) => {
+  const renderTop5 = (countsObj, emptyText, barColor) => {
     const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]).slice(0, 5);
     if (!entries.length) return `<div style="color:#71717a;font-weight:800;font-size:13px;">${emptyText}</div>`;
     const topVal = Math.max(1, entries[0][1]);
@@ -936,10 +1028,10 @@ function renderSeasonView() {
       <div style="margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
           <span style="color:#ffffff;">${idx + 1}. ${name}</span>
-          <span style="color:#4ade80;">${val}</span>
+          <span style="color:${barColor};">${val}</span>
         </div>
         <div class="stat-bar-track">
-          <div class="stat-bar-fill" style="width:${Math.round((val / topVal) * 100)}%;background:#4ade80;"></div>
+          <div class="stat-bar-fill" style="width:${Math.round((val / topVal) * 100)}%;background:${barColor};"></div>
         </div>
       </div>`).join("");
   };
@@ -951,7 +1043,7 @@ function renderSeasonView() {
         <div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
             <span style="color:#ffffff;">${name}</span>
-            <span style="color:#a1a1aa;">${mins}'</span>
+            <span style="color:#60a5fa;">${mins}'</span>
           </div>
           <div class="stat-bar-track">
             <div class="stat-bar-fill" style="width:${Math.round((mins / maxSeasonMin) * 100)}%;background:#60a5fa;"></div>
@@ -977,54 +1069,111 @@ function renderSeasonView() {
 
   container.innerHTML = `
     <div class="setup-card">
-      <div class="setup-step-label">Record (${totalMatches} Matches)</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
-        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
-          <div style="font-size:20px;font-weight:900;color:#4ade80;">${won}</div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Won</div>
+      <div class="setup-step-label">1. Results (${totalMatches} ${totalMatches === 1 ? "Match" : "Matches"})</div>
+      <div class="wdl-grid">
+        <div class="wdl-list">
+          <div class="wdl-row">
+            <div class="wdl-dot win">${won}</div>
+            <div class="wdl-label">Won</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot draw">${draw}</div>
+            <div class="wdl-label">Draw</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot loss">${lost}</div>
+            <div class="wdl-label">Lost</div>
+          </div>
         </div>
-        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
-          <div style="font-size:20px;font-weight:900;color:#facc15;">${draw}</div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Draw</div>
-        </div>
-        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
-          <div style="font-size:20px;font-weight:900;color:#f87171;">${lost}</div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Lost</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">Goals &amp; Averages</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
-        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 8px;">
-          <div style="font-size:18px;font-weight:900;color:#4ade80;">+${goalsFor} / −${goalsAgainst}</div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Total For / Against</div>
-        </div>
-        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 8px;">
-          <div style="font-size:18px;font-weight:900;color:#ffffff;">${avgFor} / ${avgAgainst}</div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Avg For / Against</div>
+        <div class="wdl-pie" style="background:${donutGradient};">
+          <div class="wdl-pie-inner">
+            <div class="wdl-pie-pct">${winPct}%</div>
+            <div class="wdl-pie-sub">Won</div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Top 5 Scorers</div>
-      ${renderTop5(scorerCounts, "No goals logged yet")}
+      <div class="setup-step-label">2. Total Goals Per Season</div>
+      <div class="goals-split-grid">
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge plus">+</div>
+            <div class="goals-stat-num for">${goalsFor}</div>
+          </div>
+          <div class="goals-stat-sub">Scored</div>
+        </div>
+        <div class="goals-divider"></div>
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge minus">−</div>
+            <div class="goals-stat-num against">${goalsAgainst}</div>
+          </div>
+          <div class="goals-stat-sub">Conceded</div>
+        </div>
+      </div>
+      <div class="goals-balance-wrap">
+        <div class="goals-balance-labels">
+          <span style="color:#4ade80;">Scored ${totalGoals > 0 ? forSharePct + "%" : "—"}</span>
+          <span>${goalsFor - goalsAgainst >= 0 ? "+" : ""}${goalsFor - goalsAgainst} diff</span>
+          <span style="color:#f87171;">Conceded ${totalGoals > 0 ? againstSharePct + "%" : "—"}</span>
+        </div>
+        <div class="goals-dual-bar">
+          <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
+          <div class="goals-bar-against" style="width:${totalGoals > 0 ? againstSharePct : 0}%;"></div>
+        </div>
+      </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Top 5 Assists</div>
-      ${renderTop5(assistCounts, "No assists logged yet")}
+      <div class="setup-step-label">3. Avg Goals Per Match</div>
+      <div class="goals-split-grid">
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge plus">+</div>
+            <div class="goals-stat-num for">${avgFor}</div>
+          </div>
+          <div class="goals-stat-sub">Scored</div>
+        </div>
+        <div class="goals-divider"></div>
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge minus">−</div>
+            <div class="goals-stat-num against">${avgAgainst}</div>
+          </div>
+          <div class="goals-stat-sub">Conceded</div>
+        </div>
+      </div>
+      <div class="goals-balance-wrap">
+        <div class="goals-balance-labels">
+          <span>Net average</span>
+          <span style="color:${avgDiffNum > 0 ? "#4ade80" : avgDiffNum < 0 ? "#f87171" : "#a1a1aa"};">${avgDiffLabel}</span>
+        </div>
+        <div class="goals-dual-bar">
+          <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
+          <div class="goals-bar-against" style="width:${totalGoals > 0 ? againstSharePct : 0}%;"></div>
+        </div>
+      </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Total Playing Time</div>
+      <div class="setup-step-label">4. Top 5 Scorers</div>
+      ${renderTop5(scorerCounts, "No goals recorded yet", "#4ade80")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">5. Top 5 Assists</div>
+      ${renderTop5(assistCounts, "No assists recorded yet", "#facc15")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">6. Total Playing Time</div>
       ${seasonTimeHtml}
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Saved Matches</div>
+      <div class="setup-step-label">7. Saved Matches</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         ${savedListHtml}
       </div>
