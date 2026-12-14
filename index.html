@@ -1704,26 +1704,60 @@ function openSpiritGoalModal() {
   document.getElementById("spiritGoalModal").classList.add("open");
 }
 
+function selectScorer(p) {
+  tempScorer = p;
+  if (tempAssist === p) tempAssist = "None";
+  renderGoalPickers();
+}
+
+function selectAssist(p) {
+  tempAssist = p;
+  renderGoalPickers();
+}
+
 function renderGoalPickers() {
-  const onField = state.activeField;
-  document.getElementById("scorerGrid").innerHTML = onField.map(p => {
-    const safeP = String(p || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    return `<button class="pick-btn ${tempScorer === p ? 'chosen' : ''}" onclick="selectScorer('${safeP}')">${p}</button>`;
-  }).join("");
+  const scorerGrid = document.getElementById("scorerGrid");
+  const assistGrid = document.getElementById("assistGrid");
+  const goalLogEl = document.getElementById("goalLog");
+  if (!scorerGrid || !assistGrid) return;
 
-  const assistOpts = ["None", ...onField.filter(p => p !== tempScorer)];
-  document.getElementById("assistGrid").innerHTML = assistOpts.map(p => {
-    const safeP = String(p || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    return `<button class="pick-btn ${tempAssist === p ? 'chosen' : ''}" onclick="selectAssist('${safeP}')">${p}</button>`;
-  }).join("");
+  const available = (state.players || []).filter(p => !state.absent.includes(p));
+  const pool = (state.activeField && state.activeField.length > 0) ? state.activeField : available;
 
-  const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
-  document.getElementById("goalLog").innerHTML = spiritGoals.length
-    ? spiritGoals.map(g => {
-        const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
-        return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
-      }).join("<br>")
-    : "No goals recorded yet";
+  scorerGrid.innerHTML = "";
+  pool.forEach(p => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pick-btn ${tempScorer === p ? "chosen" : ""}`;
+    btn.textContent = p;
+    btn.addEventListener("click", () => {
+      selectScorer(p);
+    });
+    scorerGrid.appendChild(btn);
+  });
+
+  const assistOpts = ["None", ...pool.filter(p => p !== tempScorer)];
+  assistGrid.innerHTML = "";
+  assistOpts.forEach(p => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pick-btn ${tempAssist === p ? "chosen" : ""}`;
+    btn.textContent = p;
+    btn.addEventListener("click", () => {
+      selectAssist(p);
+    });
+    assistGrid.appendChild(btn);
+  });
+
+  if (goalLogEl) {
+    const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
+    goalLogEl.innerHTML = spiritGoals.length
+      ? spiritGoals.map(g => {
+          const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
+          return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
+        }).join("<br>")
+      : "No goals recorded yet";
+  }
 }
 
 function confirmSpiritGoal() {
