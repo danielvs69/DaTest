@@ -1816,11 +1816,12 @@ function closeSupportModal() {
 function buildTimelineData() {
   let homeS = 0, awayS = 0;
   return state.goals.map(g => {
-    const isSpirit = !g.team || g.team === 'spirit';
+    const isSpirit = !g.team || g.team === "spirit";
     const isHomeGoal = (state.isHome && isSpirit) || (!state.isHome && !isSpirit);
-    if (isHomeGoal) homeS++; else awayS++;
-    const scorerLabel = (g.scorer === 'Tegenstander') ? 'Opponent' : g.scorer;
-    return { ...g, scorer: scorerLabel, isSpirit, isHomeGoal, scoreStr: `${homeS}-${awayS}` };
+    const pts = isBasketball() ? getScorePoints(g) : 1;
+    if (isHomeGoal) homeS += pts; else awayS += pts;
+    const scorerLabel = (g.scorer === "Tegenstander") ? "Opponent" : g.scorer;
+    return { ...g, scorer: scorerLabel, isSpirit, isHomeGoal, points: pts, scoreStr: `${homeS}-${awayS}` };
   });
 }
 
