@@ -12,16 +12,45 @@
 <link rel="icon" type="image/png" href="app-icon.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background-color: #111113; color: #ffffff; display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 120px; user-select: none; }
-
+body {
+    background-color: #111113;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    user-select: none;
+  }
   /* Header */
   .header-card { position: sticky; top: 0; z-index: 30; background: #1c1c1e; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2c2c2e; }
-  .team-col { display: flex; flex-direction: column; align-items: center; width: 64px; gap: 4px; cursor: pointer; }
   .spirit-badge { width: 52px; height: 52px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px solid #facc15; overflow: hidden; }
   .opp-badge { width: 52px; height: 52px; border-radius: 50%; background: #16a34a; border: 2px solid #4ade80; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #ffffff; cursor: pointer; }
   .opp-badge:active { transform: scale(0.94); border-color: #facc15; color: #ffffff; }
-  .team-label { font-size: 13px; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; }
 
+.team-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 88px;
+    max-width: 96px;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .team-label {
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    text-align: center;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+ 
   .score-pill { flex: 1; margin: 0 8px; background: #242427; border: 1px solid #38383d; border-radius: 999px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 4px; }
   .score-circle { width: 52px; height: 52px; border-radius: 50%; background: #09090b; border: 2px solid #3f3f46; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #ffffff; cursor: pointer; }
   .score-circle:active { transform: scale(0.94); border-color: #facc15; }
@@ -78,6 +107,12 @@
   .bench-bar { background: #052e16; padding: 12px 4px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; border-bottom: 1px solid #14532d; }
   .bench-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 
+  #tab-formatie {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+  }
+ 
   /* Tabs: Setup & Playing Time */
   .tab-view { display: none; padding: 12px; flex: 1; }
   .tab-view.active { display: block; }
@@ -106,7 +141,20 @@
   .del-chip { background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
   /* Bottom Navigation: Setup | Match | Playing Time */
-  .bottom-nav { position: fixed; bottom: 45px; left: 0; right: 0; height: 65px; background: #18181b; border-top: 1px solid #2c2c2e; border-bottom: 1px solid #2c2c2e; display: grid; grid-template-columns: repeat(3, 1fr); z-index: 20; box-shadow: 0 -4px 10px rgba(0,0,0,0.5); }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 64px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: #18181b;
+    border-top: 1px solid #2c2c2e;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 20;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.55);
+  }
   .nav-btn { background: none; border: none; color: #a1a1aa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
   .nav-btn.active { color: #16a34a; }
   .nav-btn svg { width: 22px; height: 22px; stroke-width: 2.4; }
@@ -1541,7 +1589,7 @@ function renderSpeeltijdTab() {
 
 function switchTab(tab) {
   activeTab = tab;
-  document.getElementById("tab-formatie").style.display = tab === "formatie" ? "block" : "none";
+  document.getElementById("tab-formatie").style.display = tab === "formatie" ? "flex" : "none";
   document.getElementById("tab-setup").classList.toggle("active", tab === "setup");
   document.getElementById("tab-speeltijd").classList.toggle("active", tab === "speeltijd");
   ["setup", "formatie", "speeltijd"].forEach(t => {
