@@ -405,6 +405,49 @@
     flex-direction: column;
     gap: 8px;
   }
+ .stats-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stats-meta-time {
+    font-size: 12px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .goal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #18181b;
+    border: 1px solid #27272a;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .goal-row.for {
+    border-left: 3px solid #4ade80;
+  }
+  .goal-row.against {
+    border-left: 3px solid #f87171;
+  }
+  .stat-bar-track {
+    width: 100%;
+    height: 7px;
+    background: #27272a;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
  
 </style>
 </head>
@@ -724,304 +767,216 @@ function renderStatsTab() {
 }
 
 function renderThisMatchView() {
-  const container = document.getElementById("statsMatchView");
-  if (!container) return;
+  const myScore = state.isHome ? state.homeScore : state.awayScore;
+  const oppScore = state.isHome ? state.awayScore : state.homeScore;
+  const leftName = state.isHome
+    ? (state.clubName || state.teamName || "My Team")
+    : (state.oppClub || state.oppTeam || "Opponent");
+  const rightName = !state.isHome
+    ? (state.clubName || state.teamName || "My Team")
+    : (state.oppClub || state.oppTeam || "Opponent");
 
-  const teamLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
-  const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
-  const leftName = state.isHome ? teamLabel : oppLabel;
-  const rightName = state.isHome ? oppLabel : teamLabel;
-  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
-  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const sortedPlayers = [...state.players].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const totalSec = Math.max(1, Number(state.elapsedSeconds) || 0);
+  const maxPlayerSec = Math.max(1, ...sortedPlayers.map(p => Number(state.playerSeconds[p]) || 0));
 
-  // 1. Score Progression (zelfde stijl als openSummaryModal)
-  const timeline = buildTimelineData();
-  const timelineHtml = timeline.length === 0
-    ? '<div style="text-align:center;color:#71717a;font-size:14px;font-weight:800;padding:10px 0;">No goals recorded yet</div>'
-    : timeline.map(item => {
-        const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
-          ? `<span class="tl-assist">(${item.assist})</span>`
-          : "";
-        const pillClass = item.isSpirit ? "team" : "opp";
-        return item.isHomeGoal
-          ? `<div class="tl-row left"><span class="tl-min">${item.min}'</span><span>⚽</span><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}">${item.scoreStr}</span></div>`
-          : `<div class="tl-row right"><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}">${item.scoreStr}</span><span>⚽</span><span class="tl-min">${item.min}'</span></div>`;
-      }).join("");
-
-  // 2. Speeltijd per aanwezige speler (gesorteerd op meeste minuten bovenaan, met jouw kleurcodes)
-  const present = (state.players || []).filter(p => !state.absent.includes(p));
-  const sorted = [...present].sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
-  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
-
-  const playingTimeHtml = sorted.length === 0
-    ? '<div style="color:#71717a;font-size:14px;font-weight:800;">No available players</div>'
-    : sorted.map(name => {
-        const mins = state.minutes[name] || 0;
-        const pct = (mins / matchMin) * 100;
-        let colorClass = "min-red";
-        if (pct >= 75) colorClass = "min-blue";
-        else if (pct >= 50) colorClass = "min-green";
-        else if (pct >= 25) colorClass = "min-yellow";
-        const barWidth = Math.min(100, Math.max(4, pct));
-
+  const goalsHtml = (state.goals || []).length
+    ? state.goals.map(g => {
+        const isFor = g.team === "home" ? state.isHome : !state.isHome;
+        const minuteStr = g.minute != null ? `${g.minute}'` : "";
+        const detail = [g.scorer, g.assist ? `(${g.assist})` : ""].filter(Boolean).join(" ");
         return `
-          <div class="speeltijd-card" style="background:#18181b;">
-            <div class="st-top-row">
-              <div class="st-name">${name}</div>
-              <div class="st-min ${colorClass}">${mins}'</div>
+          <div class="goal-row ${isFor ? 'for' : 'against'}">
+            <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <span style="color:#a1a1aa;margin-right:6px;">${minuteStr}</span>
+              <span style="color:#ffffff;">${detail || (isFor ? "Goal" : "Opponent Goal")}</span>
             </div>
-            <div class="st-bar-bg">
-              <div class="st-bar-fill" style="width:${barWidth}%;"></div>
-            </div>
+            <div style="color:${isFor ? '#4ade80' : '#f87171'};flex-shrink:0;">${g.scoreText || ""}</div>
           </div>`;
-      }).join("");
+      }).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No goals logged yet</div>`;
 
-  const shareSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const playTimeHtml = sortedPlayers.map(name => {
+    const sec = Number(state.playerSeconds[name]) || 0;
+    const mins = Math.floor(sec / 60);
+    const pct = Math.min(100, Math.round((sec / maxPlayerSec) * 100));
+    const sharePct = Math.round((sec / totalSec) * 100);
+    const color = sharePct >= 75 ? "#4ade80" : sharePct >= 40 ? "#facc15" : "#60a5fa";
+    return `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+          <span style="color:#ffffff;">${name}</span>
+          <span style="color:${color};">${mins} min (${sharePct}%)</span>
+        </div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+      </div>`;
+  }).join("");
 
-  container.innerHTML = `
+  const shareSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+
+  return `
     <div class="setup-card">
-      <div class="setup-step-label">1. Match Overview</div>
-      <div class="summary-header-score" style="margin-bottom:12px;">
-        <div class="summary-teams">${leftName} - ${rightName}</div>
-        <div class="summary-big-score">${leftScore} - ${rightScore}</div>
+      <div class="setup-step-label">Match Overview</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;">
+        <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${leftName}</div>
+        <div style="font-size:24px;font-weight:900;color:#4ade80;padding:0 6px;">${state.homeScore} - ${state.awayScore}</div>
+        <div style="font-size:13px;font-weight:900;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${rightName}</div>
       </div>
-      <div class="setup-step-label" style="margin-top:4px;">Score Progression</div>
-      <div class="timeline-card" style="margin-bottom:0;">${timelineHtml}</div>
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">2. Playing Time (${present.length} players)</div>
-      ${playingTimeHtml}
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">3. Actions</div>
-      <div class="chip-grid">
+      <div class="stats-meta-time">Clock: ${formatTime(state.elapsedSeconds)} · Team: ${myScore} - ${oppScore}</div>
+      <div class="stats-action-row">
         <button type="button" class="choice-chip active" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
           ${shareSvg}<span>Share Overview</span>
         </button>
-        <button type="button" id="saveMatchBtn" class="choice-chip gold active" onclick="handleSaveMatchClick()">
+        <button type="button" id="saveMatchBtn" class="choice-chip active" onclick="handleSaveMatchClick()">
           Save Match
         </button>
       </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Score Progression</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${goalsHtml}
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Playing Time</div>
+      ${playTimeHtml || '<div style="color:#71717a;font-weight:800;font-size:13px;">No players</div>'}
     </div>
   `;
 }
 
 function renderSeasonView() {
-  const container = document.getElementById("statsSeasonView");
-  if (!container) return;
+  const matches = Array.isArray(state.savedMatches) ? state.savedMatches : [];
+  const won = matches.filter(m => m.result === "W").length;
+  const draw = matches.filter(m => m.result === "D").length;
+  const lost = matches.filter(m => m.result === "L").length;
+  const totalMatches = matches.length;
 
-  const matches = loadMatchHistory();
-  if (matches.length === 0) {
-    container.innerHTML = `
-      <div class="setup-card" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:16px;font-weight:900;color:#ffffff;margin-bottom:6px;">No Season Data Yet</div>
-        <div style="font-size:13px;font-weight:700;color:#a1a1aa;">Save a match under <b>This Match</b> to build your season statistics.</div>
-      </div>
-    `;
-    return;
-  }
+  const goalsFor = matches.reduce((sum, m) => sum + (Number(m.goalsFor) || 0), 0);
+  const goalsAgainst = matches.reduce((sum, m) => sum + (Number(m.goalsAgainst) || 0), 0);
+  const avgFor = totalMatches ? (goalsFor / totalMatches).toFixed(1) : "0.0";
+  const avgAgainst = totalMatches ? (goalsAgainst / totalMatches).toFixed(1) : "0.0";
 
-  let wins = 0, draws = 0, losses = 0;
-  let totalGoalsFor = 0, totalGoalsAgainst = 0;
-  const scorerMap = {};
-  const assistMap = {};
-  const minutesMap = {};
+  const scorerCounts = {};
+  const assistCounts = {};
+  const seasonSec = {};
 
   matches.forEach(m => {
-    const own = Number(m.ownScore) || 0;
-    const opp = Number(m.oppScore) || 0;
-    totalGoalsFor += own;
-    totalGoalsAgainst += opp;
-
-    if (own > opp) wins++;
-    else if (own === opp) draws++;
-    else losses++;
-
     (m.goals || []).forEach(g => {
-     if (g.scorer && g.scorer !== m.ownTeam && g.scorer !== "My Team") {
-        const pts = (m.sport || "").toLowerCase() === "basketball" ? (Number(g.points) || 1) : 1;
-        scorerMap[g.scorer] = (scorerMap[g.scorer] || 0) + pts;
-      }
-     
-      
-      if (g.assist && g.assist !== "None" && g.assist !== "Geen") {
-        assistMap[g.assist] = (assistMap[g.assist] || 0) + 1;
-      }
+      if (g.scorer) scorerCounts[g.scorer] = (scorerCounts[g.scorer] || 0) + 1;
+      if (g.assist) assistCounts[g.assist] = (assistCounts[g.assist] || 0) + 1;
     });
-
-    (m.players || []).forEach(p => {
-      if (!p.name) return;
-      minutesMap[p.name] = (minutesMap[p.name] || 0) + (Number(p.minutes) || 0);
+    Object.entries(m.playerSeconds || {}).forEach(([name, sec]) => {
+      seasonSec[name] = (seasonSec[name] || 0) + (Number(sec) || 0);
     });
   });
 
-  const totalMatches = matches.length;
-  const winPct = Math.round((wins / totalMatches) * 100);
-  const winDeg = (wins / totalMatches) * 360;
-  const drawDeg = winDeg + (draws / totalMatches) * 360;
-
-  const pieGradient = `conic-gradient(#16a34a 0deg ${winDeg}deg, #facc15 ${winDeg}deg ${drawDeg}deg, #dc2626 ${drawDeg}deg 360deg)`;
-
-  const topScorers = Object.entries(scorerMap)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  const topAssists = Object.entries(assistMap)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  const avgFor = (totalGoalsFor / totalMatches).toFixed(1);
-  const avgAgainst = (totalGoalsAgainst / totalMatches).toFixed(1);
-
-const totalFor = totalGoalsFor;
-const totalAgainst = totalGoalsAgainst;
- 
-  const sortedMinutes = Object.entries(minutesMap).sort((a, b) => b[1] - a[1]);
-  const maxTotalMins = sortedMinutes.length > 0 ? Math.max(1, sortedMinutes[0][1]) : 1;
-
-  const renderTopList = (entries, emptyText) => {
-    if (entries.length === 0) {
-      return `<div style="color:#71717a;font-size:13px;font-weight:800;">${emptyText}</div>`;
-    }
-    return entries.map(([name, val], i) => `
-      <div class="stat-rank-row">
-        <div class="stat-rank-left">
-          <div class="stat-rank-num">${i + 1}</div>
-          <div>${name}</div>
+  const renderTop5 = (countsObj, emptyText) => {
+    const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!entries.length) return `<div style="color:#71717a;font-weight:800;font-size:13px;">${emptyText}</div>`;
+    const topVal = Math.max(1, entries[0][1]);
+    return entries.map(([name, val], idx) => `
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
+          <span style="color:#ffffff;">${idx + 1}. ${name}</span>
+          <span style="color:#4ade80;">${val}</span>
         </div>
-        <div class="stat-rank-val">${val}</div>
-      </div>
-    `).join("");
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${Math.round((val / topVal) * 100)}%;background:#4ade80;"></div>
+        </div>
+      </div>`).join("");
   };
 
-  const totalMinutesHtml = sortedMinutes.length === 0
-    ? '<div style="color:#71717a;font-size:13px;font-weight:800;">No playing time recorded</div>'
-    : sortedMinutes.map(([name, mins]) => {
-        const barWidth = Math.min(100, Math.max(4, (mins / maxTotalMins) * 100));
+  const seasonTimeEntries = Object.entries(seasonSec).sort((a, b) => b[1] - a[1]);
+  const maxSeasonSec = Math.max(1, ...seasonTimeEntries.map(([, s]) => s));
+  const seasonTimeHtml = seasonTimeEntries.length
+    ? seasonTimeEntries.map(([name, sec]) => {
+        const mins = Math.floor(sec / 60);
         return `
-          <div class="speeltijd-card" style="background:#18181b;">
-            <div class="st-top-row">
-              <div class="st-name">${name}</div>
-              <div class="st-min min-green">${mins}'</div>
+          <div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
+              <span style="color:#ffffff;">${name}</span>
+              <span style="color:#a1a1aa;">${mins} min</span>
             </div>
-            <div class="st-bar-bg">
-              <div class="st-bar-fill" style="width:${barWidth}%;"></div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${Math.round((sec / maxSeasonSec) * 100)}%;background:#60a5fa;"></div>
             </div>
           </div>`;
-      }).join("");
+      }).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved match minutes yet</div>`;
 
-  const historyRowsHtml = matches.map(m => {
-    const dateStr = new Date(m.date).toLocaleDateString();
-    const own = [m.ownClub, m.ownTeam].filter(Boolean).join(" ").trim() || "My Team";
-    const opp = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
-    return `
-      <div class="list-row">
-        <div>
-          <div class="row-name" style="font-size:15px;">${own} ${m.ownScore} - ${m.oppScore} ${opp}</div>
-          <div style="font-size:12px;color:#a1a1aa;font-weight:700;">${dateStr} · ${formatTimeMMSS(m.elapsedSec || 0)}</div>
-        </div>
-        <button type="button" class="circle-action btn-red" style="width:30px;height:30px;font-size:14px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
-      </div>
-    `;
-  }).join("");
+  const savedListHtml = matches.length
+    ? matches.map((m, idx) => `
+        <div class="goal-row ${m.result === 'W' ? 'for' : m.result === 'L' ? 'against' : ''}">
+          <div style="min-width:0;">
+            <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.opponent || "Opponent"} · ${m.goalsFor ?? 0} - ${m.goalsAgainst ?? 0}</div>
+            <div style="font-size:11px;color:#a1a1aa;">${m.date || ""}</div>
+          </div>
+          <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="deleteSavedMatch(${idx})">✕</button>
+        </div>`).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved matches yet</div>`;
 
-  container.innerHTML = `
+  return `
     <div class="setup-card">
-      <div class="setup-step-label">1. Results (${totalMatches} ${totalMatches === 1 ? "Match" : "Matches"})</div>
-      <div class="wdl-grid">
-        <div class="wdl-list">
-          <div class="wdl-row">
-            <div class="wdl-dot win">${wins}</div>
-            <div class="wdl-label">Won</div>
-          </div>
-          <div class="wdl-row">
-            <div class="wdl-dot draw">${draws}</div>
-            <div class="wdl-label">Draw</div>
-          </div>
-          <div class="wdl-row">
-            <div class="wdl-dot loss">${losses}</div>
-            <div class="wdl-label">Lost</div>
-          </div>
+      <div class="setup-step-label">Record (${totalMatches} Matches)</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
+          <div style="font-size:20px;font-weight:900;color:#4ade80;">${won}</div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Won</div>
         </div>
-        <div class="wdl-pie" style="background:${pieGradient};">
-          <div class="wdl-pie-inner">
-            <div class="wdl-pie-pct">${winPct}%</div>
-            <div class="wdl-pie-sub">Won</div>
-          </div>
+        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
+          <div style="font-size:20px;font-weight:900;color:#facc15;">${draw}</div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Draw</div>
         </div>
-      </div>
-    </div>
-
-<div class="setup-card">
-      <div class="setup-step-label">2. Total Goals per Season</div>
-      <div class="avg-goals-bar">
-        <div class="avg-goal-item">
-          <div class="avg-goal-badge plus">+</div>
-          <div>
-            <div class="avg-goal-val">${totalFor}</div>
-            <div class="avg-goal-lbl">Scored</div>
-          </div>
-        </div>
-        <div style="width:1px;height:36px;background:#2c2c2e;"></div>
-        <div class="avg-goal-item">
-          <div class="avg-goal-badge minus">−</div>
-          <div>
-            <div class="avg-goal-val">${totalAgainst}</div>
-            <div class="avg-goal-lbl">Conceded</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    <div class="setup-card">
-      <div class="setup-step-label">3. Avg Goals per Match</div>
-      <div class="avg-goals-bar">
-        <div class="avg-goal-item">
-          <div class="avg-goal-badge plus">+</div>
-          <div>
-            <div class="avg-goal-val">${avgFor}</div>
-            <div class="avg-goal-lbl">Scored</div>
-          </div>
-        </div>
-        <div style="width:1px;height:36px;background:#2c2c2e;"></div>
-        <div class="avg-goal-item">
-          <div class="avg-goal-badge minus">−</div>
-          <div>
-            <div class="avg-goal-val">${avgAgainst}</div>
-            <div class="avg-goal-lbl">Conceded</div>
-          </div>
+        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 6px;">
+          <div style="font-size:20px;font-weight:900;color:#f87171;">${lost}</div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Lost</div>
         </div>
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">4. Top 5 Scorers</div>
-      ${renderTopList(topScorers, "No goals recorded yet")}
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">5. Top 5 Assists</div>
-      ${renderTopList(topAssists, "No assists recorded yet")}
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">6. Total Playing Time</div>
-      ${totalMinutesHtml}
-    </div>
-
-<div class="setup-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-        <div class="setup-step-label" style="margin-bottom:0;">7. Saved Matches</div>
-        <button type="button" class="circle-action btn-red" style="width:auto;height:30px;border-radius:8px;padding:0 10px;font-size:12px;font-weight:900;" onclick="handleDeleteAllMatches()">Delete All</button>
+      <div class="setup-step-label">Goals &amp; Averages</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 8px;">
+          <div style="font-size:18px;font-weight:900;color:#4ade80;">+${goalsFor} / −${goalsAgainst}</div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Total For / Against</div>
+        </div>
+        <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 8px;">
+          <div style="font-size:18px;font-weight:900;color:#ffffff;">${avgFor} / ${avgAgainst}</div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;">Avg For / Against</div>
+        </div>
       </div>
-      ${historyRowsHtml}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Top 5 Scorers</div>
+      ${renderTop5(scorerCounts, "No goals logged yet")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Top 5 Assists</div>
+      ${renderTop5(assistCounts, "No assists logged yet")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Total Playing Time</div>
+      ${seasonTimeHtml}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Saved Matches</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${savedListHtml}
+      </div>
     </div>
   `;
-
 }
+ 
 
 async function shareFullMatchStats() {
   const teamLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
