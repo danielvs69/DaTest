@@ -88,21 +88,8 @@
   .block-adj-btn:active { border-color: #facc15; color: #facc15; }
 
   /* Square Pitch */
- .pitch-wrapper {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+ .pitch-wrapper { width: 100%; aspect-ratio: 1 / 1; background: #16a34a; position: relative; overflow: hidden; border-top: 2px solid rgba(255,255,255,0.45); border-bottom: 2px solid rgba(255,255,255,0.45); transition: background-color 0.4s ease; }
 
-  .pitch-wrapper > svg,
-  .pitch-wrapper > canvas,
-  .pitch-wrapper .pitch-box {
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 1 / 1;
-    max-height: none;
-  }
  
   .pitch-lines { position: absolute; inset: 8px; pointer-events: none; }
   .pitch-share-btn { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(24, 24, 27, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.45); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
