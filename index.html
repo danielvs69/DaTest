@@ -33,7 +33,9 @@
 
   /* Sub-header control bar: Formation | Round Clock Icons | Sport */
   .sub-control-bar { background: #18181b; padding: 8px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; min-height: 68px; }
-  .formation-pill-btn { justify-self: start; }
+  .formation-pill-btn { background: #27272a; border: 2px solid #52525b; color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .formation-pill-btn:active { transform: scale(0.95); border-color: #4ade80; color: #4ade80; }
+ .formation-pill-btn { justify-self: start; }
   .clock-controls-center { justify-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .round-icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #52525b; background: #27272a; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
   .round-icon-btn:active { transform: scale(0.93); }
@@ -1016,13 +1018,13 @@ function renderHeader() {
  const leftCol = `
     <div class="team-col" onclick="${state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${state.isHome ? '' : 'cursor:default;'}">
       <div class="${state.isHome ? 'spirit-badge' : 'opp-badge'}">${state.isHome ? getLogoHTML() : ''}</div>
-      <div class="team-label">Home</div>
+      <div class="team-label">${state.isHome ? teamLabel : 'Opponent'}</div>
     </div>`;
 
   const rightCol = `
     <div class="team-col" onclick="${!state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${!state.isHome ? '' : 'cursor:default;'}">
       <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
-      <div class="team-label">Away</div>
+      <div class="team-label">${!state.isHome ? teamLabel : 'Opponent'}</div>
     </div>`;
  
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
@@ -1085,12 +1087,15 @@ function renderSubControlBar() {
 
 function renderBlocks() {
   const bar = document.getElementById("blocksBar");
-  const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+  const keys = Object.keys(LINEUPS).map(Number).sort((a, b) => a - b);
   const blockButtons = keys.map(min => {
     let cls = "block-btn";
-    if (state.previewBlock === min) cls += " preview";
-    else if (state.activeBlock === min && state.previewBlock === null) cls += " active";
-    return `<button class="${cls}" onclick="handleBlockClick(${min})">${min}</button>`;
+    const isPreview = state.previewBlock === min;
+    const isActive = state.activeBlock === min && state.previewBlock === null;
+    if (isPreview) cls += " preview";
+    else if (isActive) cls += " active";
+    const label = isPreview ? `${min}′ 👁` : `${min}′`;
+    return `<button type="button" class="${cls}" title="${isPreview ? 'Tap again to set active' : 'Block minute ' + min}" onclick="handleBlockClick(${min})">${label}</button>`;
   }).join("");
 
   bar.innerHTML = `
