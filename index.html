@@ -1990,17 +1990,20 @@ async function shareLineup() {
 }
 
 async function shareMatchSummary() {
-  const teamLabel = state.teamName || "My Team";
-  const leftName = state.isHome ? teamLabel : "Opponent";
-  const rightName = state.isHome ? "Opponent" : teamLabel;
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
   const rightScore = state.isHome ? state.oppScore : state.spiritScore;
   const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = 360;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, 900, 360);
   ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 24, 24, 852, 312, 26); ctx.fill();
-  ctx.fillStyle = "#ffffff"; ctx.font = "900 36px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(`${leftName}  ${leftScore} - ${rightScore}  ${rightName}`, 450, 190);
+  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`${leftName}  vs  ${rightName}`, 450, 125);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 54px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${leftScore}  -  ${rightScore}`, 450, 215);
   await shareCanvasAsImage(canvas, `MatchOverview_${leftName}_vs_${rightName}.png`, `Match Overview`, `${leftName} ${leftScore} - ${rightScore} ${rightName}`);
 }
 
