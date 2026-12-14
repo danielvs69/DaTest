@@ -114,14 +114,13 @@
     transform: scale(0.94);
     border-color: #facc15;
   }
-  .time-center {
+ .time-center {
     flex: 1;
     padding: 0 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
     min-width: 0;
   }
   .time-display {
@@ -164,9 +163,21 @@
     border-bottom: 1px solid #27272a;
     min-height: 64px;
   }
- .formation-pill-btn { background: #27272a; border: 2px solid #52525b; color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
-  .formation-pill-btn:active { transform: scale(0.95); border-color: #4ade80; color: #4ade80; }
- .formation-pill-btn { justify-self: start; }
+.formation-pill-btn {
+    background: #052e16;
+    border: 2px solid #16a34a;
+    color: #4ade80;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    justify-self: start;
+  }
+  .formation-pill-btn:active {
+    transform: scale(0.95);
+  }
   .clock-controls-center { justify-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .round-icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #52525b; background: #27272a; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
   .round-icon-btn:active { transform: scale(0.93); }
@@ -175,8 +186,14 @@
   .round-icon-btn.pause { background: #d97706; border-color: #fbbf24; color: #ffffff; }
   .round-icon-btn.end { background: #dc2626; border-color: #f87171; color: #ffffff; }
   .round-icon-btn.reset { background: #1d4ed8; border-color: #60a5fa; color: #ffffff; }
-  .sport-badge-label { justify-self: end; font-size: 13px; font-weight: 900; color: #ffffff; text-align: right; white-space: nowrap; }
-
+ .sport-badge-label {
+    justify-self: end;
+    font-size: 14px;
+    font-weight: 900;
+    color: #a1a1aa;
+    text-align: right;
+    white-space: nowrap;
+  }
   /* Line-up blocks bar + inline +/- buttons */
   .blocks-bar { background: #18181b; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; overflow-x: auto; }
   .blocks-scroll { display: flex; align-items: center; gap: 8px; flex: 1; overflow-x: auto; }
@@ -1236,11 +1253,11 @@ function renderHeader() {
   const rightClick = state.isHome ? "openOppGoalModal()" : "openSpiritGoalModal()";
 
 
-  cardEl.innerHTML = `
+cardEl.innerHTML = `
     ${leftCol}
     <div class="score-pill">
       <div class="score-circle" onclick="${leftClick}">${leftScore}</div>
-      <div class="time-center" onclick="openSummaryModal()">
+      <div class="time-center">
         <div class="time-display">${timeFormatted}</div>
         <div class="status-pill ${statusClass}">${state.status}</div>
       </div>
@@ -1248,6 +1265,8 @@ function renderHeader() {
     </div>
     ${rightCol}
   `;
+ 
+
   document.getElementById("goalModalTitle").textContent = `Goal ${teamLabel}`;
   document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
 }
