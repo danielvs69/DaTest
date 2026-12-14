@@ -623,6 +623,8 @@
     border-left: 3px solid #facc15;
   }
 
+
+
  
 </style>
 </head>
@@ -811,6 +813,14 @@ let POSITIONS = [];
 let LINEUPS = { 0: [] };
 let activeTab = "setup";
 let matchSettingsOpen = false;
+
+
+let squadManageOpen = false;
+
+function toggleSquadManage() {
+  squadManageOpen = !squadManageOpen;
+  renderSetupTab();
+}
  
 function toggleMatchSettings() {
   matchSettingsOpen = !matchSettingsOpen;
@@ -1889,12 +1899,14 @@ function renderSetupTab() {
       <div class="setup-step-label" style="text-transform:none;margin-top:12px;">Absent (${absent.length})</div>
       ${absentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No players absent</div>'}
       <div class="team-manage">
-        <div class="section-title" style="margin-top:0;">Manage Squad</div>
-        <div class="add-form">
+        <div class="add-form" style="margin-bottom:0;">
           <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
           <button type="button" class="add-btn" onclick="addPlayer()">Add</button>
         </div>
-        <div class="del-chip-wrap">${chipsHtml}</div>
+        <button type="button" class="choice-chip ${squadManageOpen ? 'active' : ''}" style="width:100%;margin-top:10px;" onclick="toggleSquadManage()">
+          Manage Squad
+        </button>
+        ${squadManageOpen ? `<div class="del-chip-wrap" style="margin-top:10px;">${chipsHtml}</div>` : ""}
       </div>
     </div>
     
