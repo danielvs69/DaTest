@@ -1033,8 +1033,8 @@ function renderSeasonView() {
 }
 
 async function shareFullMatchStats() {
-  const teamLabel = [state.clubName, state.teamName].filter(Boolean).join(" ").trim() || "My Team";
-  const oppLabel = [state.oppClub, state.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
   const leftName = state.isHome ? teamLabel : oppLabel;
   const rightName = state.isHome ? oppLabel : teamLabel;
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
@@ -1085,10 +1085,37 @@ async function shareFullMatchStats() {
     y += 40;
   } else {
     timeline.forEach(item => {
-      const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen") ? ` (${item.assist})` : "";
-      ctx.fillStyle = item.isSpirit ? "#4ade80" : "#f87171";
+      const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
+        ? ` (${item.assist})`
+        : "";
+      const [homePart = "0", awayPart = "0"] = String(item.scoreStr || "0-0").split("-");
+
+      let leftValColor = "#ffffff";
+      let rightValColor = "#ffffff";
+      if (item.isHomeGoal) {
+        leftValColor = item.isSpirit ? "#4ade80" : "#f87171";
+      } else {
+        rightValColor = item.isSpirit ? "#4ade80" : "#f87171";
+      }
+
       ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`${item.min}'  ⚽ ${item.scorer}${assistTxt}  [${item.scoreStr}]`, 32, y);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      const prefixText = `${item.min}'  ⚽ ${item.scorer}${assistTxt}  `;
+      ctx.fillText(prefixText, 32, y);
+
+      let cursorX = 32 + ctx.measureText(prefixText).width;
+      ctx.fillStyle = leftValColor;
+      ctx.fillText(homePart, cursorX, y);
+      cursorX += ctx.measureText(homePart).width;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(" - ", cursorX, y);
+      cursorX += ctx.measureText(" - ").width;
+
+      ctx.fillStyle = rightValColor;
+      ctx.fillText(awayPart, cursorX, y);
+
       y += 42;
     });
   }
@@ -1097,6 +1124,7 @@ async function shareFullMatchStats() {
   y += 24;
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
   ctx.fillText("PLAYING TIME", 32, y);
   y += 40;
 
@@ -1111,6 +1139,14 @@ async function shareFullMatchStats() {
     ctx.fillText(`${mins}'`, width - 32, y);
     y += 46;
   });
+
+  await shareCanvasAsImage(
+    canvas,
+    `MatchStats_${leftName}_vs_${rightName}.png`,
+    `Match Overview • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
+    `${leftName} ${leftScore} - ${rightScore} ${rightName}`
+  );
+}
 
   await shareCanvasAsImage(
     canvas,
