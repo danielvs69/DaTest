@@ -367,6 +367,39 @@
   .avg-goal-val { font-size: 20px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
   .avg-goal-lbl { font-size: 11px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; }
 
+ .collapse-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+  }
+  .collapse-summary {
+    font-size: 13px;
+    font-weight: 800;
+    color: #4ade80;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .collapse-chevron {
+    font-size: 14px;
+    font-weight: 900;
+    color: #a1a1aa;
+    flex-shrink: 0;
+  }
+  .collapse-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
  
 </style>
 </head>
@@ -554,7 +587,14 @@
 let POSITIONS = [];
 let LINEUPS = { 0: [] };
 let activeTab = "setup";
+let matchSettingsOpen = false;
+ 
+function toggleMatchSettings() {
+  matchSettingsOpen = !matchSettingsOpen;
+  renderSetupTab();
+}
 
+ 
 let state = {
   players: [],
   absent: [],
@@ -1425,23 +1465,10 @@ function handlePlayerTap(name) {
 function renderSetupTab() {
   if (typeof SPORTS_CONFIG === "undefined") return;
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const formCfg = sportCfg.formations ? sportCfg.formations[state.formationType] : null;
   const sportsHtml = Object.keys(SPORTS_CONFIG).map(key => `
-    <button class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${SPORTS_CONFIG[key].name}</button>
+    <button type="button" class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${SPORTS_CONFIG[key].name}</button>
   `).join("");
-
-  let formatHtml = "";
-  if (sportCfg.hasCategories && Array.isArray(sportCfg.categories)) {
-    formatHtml = `
-      <div class="setup-card">
-        <div class="setup-step-label">3. Format</div>
-        <div class="chip-grid-3">
-          ${sportCfg.categories.map(cat => `
-            <button class="choice-chip gold ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-  }
 
   const matchingFormations = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
     if (!sportCfg.hasCategories) return true;
@@ -1449,8 +1476,51 @@ function renderSetupTab() {
   });
 
   const formationsHtml = matchingFormations.map(([id, item]) => `
-    <button class="choice-chip ${state.formationType === id ? 'active' : ''}" onclick="setupSelectFormation('${id}')">${item.name}</button>
+    <button type="button" class="choice-chip ${state.formationType === id ? 'active' : ''}" onclick="setupSelectFormation('${id}')">${item.name}</button>
   `).join("");
+
+  const activeFormName = formCfg ? formCfg.name : "";
+  const summaryParts = [
+    sportCfg.name,
+    sportCfg.hasCategories ? state.formationCategory : null,
+    activeFormName
+  ].filter(Boolean).join(" · ");
+
+  const sportAndFormationCardHtml = `
+    <div class="setup-card">
+      <button type="button" class="collapse-toggle" onclick="toggleMatchSettings()">
+        <div>
+          <div class="setup-step-label" style="margin-bottom:2px;">Sport &amp; Formation</div>
+          <div class="collapse-summary">${summaryParts}</div>
+        </div>
+        <span class="collapse-chevron">${matchSettingsOpen ? "▴" : "▾"}</span>
+      </button>
+      ${matchSettingsOpen ? `
+        <div class="collapse-body">
+          <div>
+            <div class="setup-step-label">Sport</div>
+            <div class="chip-grid">${sportsHtml}</div>
+          </div>
+          ${sportCfg.hasCategories && Array.isArray(sportCfg.categories) ? `
+            <div>
+              <div class="setup-step-label">Format</div>
+              <div class="chip-grid-3">
+                ${sportCfg.categories.map(cat => `
+                  <button type="button" class="choice-chip gold ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div>
+            <div class="setup-step-label">Formation</div>
+            <div class="chip-grid">${formationsHtml}</div>
+          </div>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  const squadStepNum = sportCfg.hasCategories ? 3 : 2;
 
   const present = state.players
     .filter(p => !state.absent.includes(p))
@@ -1467,7 +1537,7 @@ function renderSetupTab() {
         <div class="dot-green"></div>
         <div class="row-name">${name}</div>
       </div>
-      <button class="circle-action btn-red" onclick="setAbsent('${safeName}', true)">−</button>
+      <button type="button" class="circle-action btn-red" onclick="setAbsent('${safeName}', true)">−</button>
     </div>`;
   }).join("");
 
@@ -1478,14 +1548,14 @@ function renderSetupTab() {
       <div class="row-left">
         <div class="row-name" style="color:#a1a1aa;">${name}</div>
       </div>
-      <button class="circle-action btn-green" onclick="setAbsent('${safeName}', false)">+</button>
+      <button type="button" class="circle-action btn-green" onclick="setAbsent('${safeName}', false)">+</button>
     </div>`;
   }).join("");
 
   const sortedAll = [...state.players].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   const chipsHtml = sortedAll.map(name => {
     const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    return `<button class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
+    return `<button type="button" class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
   }).join("");
 
   document.getElementById("tab-setup").innerHTML = `
@@ -1518,20 +1588,10 @@ function renderSetupTab() {
       </div>
     </div>
 
-    <div class="setup-card">
-      <div class="setup-step-label">2. Sport</div>
-      <div class="chip-grid">${sportsHtml}</div>
-    </div>
-
-    ${formatHtml}
+    ${sportAndFormationCardHtml}
 
     <div class="setup-card">
-      <div class="setup-step-label">${sportCfg.hasCategories ? '4. Formation' : '3. Formation'}</div>
-      <div class="chip-grid">${formationsHtml}</div>
-    </div>
-
-    <div class="setup-card">
-      <div class="setup-step-label">${sportCfg.hasCategories ? '5. Squad & Availability' : '4. Squad & Availability'}</div>
+      <div class="setup-step-label">${squadStepNum}. Squad &amp; Availability</div>
       <div class="section-title">Available (${present.length})</div>
       ${presentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No available players</div>'}
       <div class="section-title">Absent (${absent.length})</div>
@@ -1540,21 +1600,20 @@ function renderSetupTab() {
         <div class="section-title" style="margin-top:0;">Manage Squad</div>
         <div class="add-form">
           <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
-          <button class="add-btn" onclick="addPlayer()">Add</button>
+          <button type="button" class="add-btn" onclick="addPlayer()">Add</button>
         </div>
         <div class="del-chip-wrap">${chipsHtml}</div>
       </div>
     </div>
-  
- <div class="setup-card">
+
+    <div class="setup-card">
       <div class="setup-step-label">Simulation Speed</div>
-      
       <button type="button" class="choice-chip ${state.simSpeed === 30 ? 'active' : ''}" style="width:100%;" onclick="toggleSimSpeed()">
-  ⚡ 30x Speed: ${state.simSpeed === 30 ? 'ON' : 'OFF'}
-</button>
+        ⚡ 30x Speed: ${state.simSpeed === 30 ? 'ON' : 'OFF'}
+      </button>
     </div>
 
-<div class="setup-card">
+    <div class="setup-card">
       <div class="setup-step-label">Help</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="choice-chip" style="width:100%;" onclick="openSupportModal()">💬 Support</button>
@@ -1582,9 +1641,7 @@ function renderSetupTab() {
         </ul>
       </div>
     </div>
-
-
-    `;
+  `;
 }
 
 function setupSelectSport(sportKey) {
