@@ -1198,17 +1198,24 @@ function renderHeader() {
   const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
   const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
 
+  const homeLines = `<div class="team-label">${state.clubName || state.teamName || "My Team"}</div>`
+    + (state.clubName && state.teamName ? `<div class="team-label" style="color:#a1a1aa;">${state.teamName}</div>` : "");
+
+  const oppLines = `<div class="team-label">${state.oppClub || state.oppTeam || "Opponent"}</div>`
+    + (state.oppClub && state.oppTeam ? `<div class="team-label" style="color:#a1a1aa;">${state.oppTeam}</div>` : "");
+
   const leftCol = `
     <div class="team-col" onclick="${state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${state.isHome ? '' : 'cursor:default;'}">
       <div class="${state.isHome ? 'spirit-badge' : 'opp-badge'}">${state.isHome ? getLogoHTML() : ''}</div>
-      <div class="team-label">${state.isHome ? teamLabel : oppLabel}</div>
+      ${state.isHome ? homeLines : oppLines}
     </div>`;
 
   const rightCol = `
     <div class="team-col" onclick="${!state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${!state.isHome ? '' : 'cursor:default;'}">
       <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
-      <div class="team-label">${!state.isHome ? teamLabel : oppLabel}</div>
+      ${!state.isHome ? homeLines : oppLines}
     </div>`;
+  
  
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
   const rightScore = state.isHome ? state.oppScore : state.spiritScore;
