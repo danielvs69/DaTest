@@ -23,25 +23,55 @@
     padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     user-select: none;
   }
-  /* Header */
-  .header-card { position: sticky; top: 0; z-index: 30; background: #1c1c1e; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2c2c2e; }
-  .spirit-badge { width: 52px; height: 52px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px solid #facc15; overflow: hidden; }
-  .opp-badge { width: 52px; height: 52px; border-radius: 50%; background: #16a34a; border: 2px solid #4ade80; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #ffffff; cursor: pointer; }
-  .opp-badge:active { transform: scale(0.94); border-color: #facc15; color: #ffffff; }
 
-.team-col {
+/* Header: compacter teamkolommen, meer lucht rond klok en grotere status-tekst */
+  .header-card {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #1c1c1e;
+    padding: 8px 10px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2c2c2e;
+  }
+  .spirit-badge,
+  .opp-badge {
+    width: 48px;
+    height: 48px;
+  }
+  .opp-badge {
+    border-radius: 50%;
+    background: #16a34a;
+    border: 2px solid #4ade80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .opp-badge:active {
+    transform: scale(0.94);
+    border-color: #facc15;
+  }
+
+  .team-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex: 0 0 88px;
-    max-width: 96px;
-    gap: 4px;
+    flex: 0 0 74px;
+    max-width: 78px;
+    gap: 3px;
     cursor: pointer;
   }
   .team-label {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.1;
     color: #ffffff;
     letter-spacing: 0.2px;
     text-align: center;
@@ -52,19 +82,90 @@
     overflow: hidden;
     word-break: break-word;
   }
- 
-  .score-pill { flex: 1; margin: 0 8px; background: #242427; border: 1px solid #38383d; border-radius: 999px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 4px; }
-  .score-circle { width: 52px; height: 52px; border-radius: 50%; background: #09090b; border: 2px solid #3f3f46; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #ffffff; cursor: pointer; }
-  .score-circle:active { transform: scale(0.94); border-color: #facc15; }
-  .time-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-  .time-display { font-size: 23px; font-weight: 900; color: #ffffff; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .status-pill { margin-top: 3px; font-size: 11px; font-weight: 800; color: #d4d4d8; background: #323236; padding: 2px 8px; border-radius: 999px; }
-  .status-pill.running { background: #16a34a; color: #ffffff; }
-  .status-pill.ended { background: #dc2626; color: #ffffff; }
 
-  /* Sub-header control bar: Formation | Round Clock Icons | Sport */
-  .sub-control-bar { background: #18181b; padding: 8px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; min-height: 68px; }
-  .formation-pill-btn { background: #27272a; border: 2px solid #52525b; color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .score-pill {
+    flex: 1;
+    margin: 0 6px;
+    background: #242427;
+    border: 1px solid #38383d;
+    border-radius: 999px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .score-circle {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #09090b;
+    border: 2px solid #3f3f46;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 900;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .score-circle:active {
+    transform: scale(0.94);
+    border-color: #facc15;
+  }
+  .time-center {
+    flex: 1;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .time-display {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    background: #323236;
+    padding: 2px 10px;
+    border-radius: 999px;
+    line-height: 1.2;
+  }
+  .status-pill.running {
+    background: #16a34a;
+    color: #ffffff;
+  }
+  .status-pill.ended {
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  /* Sub-header direct tegen header-card aan en vastgepind onder de header */
+  .sub-control-bar {
+    position: sticky;
+    top: 86px;
+    z-index: 29;
+    background: #18181b;
+    padding: 7px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #27272a;
+    min-height: 64px;
+  }
+ .formation-pill-btn { background: #27272a; border: 2px solid #52525b; color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
   .formation-pill-btn:active { transform: scale(0.95); border-color: #4ade80; color: #4ade80; }
  .formation-pill-btn { justify-self: start; }
   .clock-controls-center { justify-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
