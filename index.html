@@ -302,18 +302,30 @@
     </div>
   </div>
 
-  <!-- Team Goal Modal -->
+ <!-- Team Goal Modal -->
   <div class="modal-backdrop" id="spiritGoalModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-title" id="goalModalTitle">Goal</div>
+
+      <div id="bballPointsSection" style="display:none;margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#38bdf8;">Points:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="bballPointsGrid">
+          <button type="button" class="modal-btn" data-pts="1" onclick="selectBballPoints(1)" style="margin:0;background:#0284c7;">+1</button>
+          <button type="button" class="modal-btn green" data-pts="2" onclick="selectBballPoints(2)" style="margin:0;">+2</button>
+          <button type="button" class="modal-btn" data-pts="3" onclick="selectBballPoints(3)" style="margin:0;background:#7c3aed;">+3</button>
+        </div>
+      </div>
+
       <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#facc15;">Goal scorer (on pitch):</div>
       <div class="picker-grid" id="scorerGrid"></div>
       <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#4ade80;">Assist (on pitch):</div>
       <div class="picker-grid" id="assistGrid"></div>
-      <button class="modal-btn green" onclick="confirmSpiritGoal()">+1 Save Goal</button>
-      <button class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">-1 Remove Goal</button>
+
+      <button type="button" id="defaultSaveGoalBtn" class="modal-btn green" onclick="confirmSpiritGoal()">+1 Save Goal</button>
+      <button type="button" id="bballSaveGoalBtn" class="modal-btn green" style="display:none;" onclick="confirmSpiritGoal()">+2 Save Points</button>
+      <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">-1 Remove Goal</button>
       <div class="goal-log" id="goalLog"></div>
-      <button class="modal-btn" style="margin-top:10px;" onclick="closeModals()">Close</button>
+      <button type="button" class="modal-btn" style="margin-top:10px;" onclick="closeModals()">Close</button>
     </div>
   </div>
 
@@ -321,12 +333,23 @@
   <div class="modal-backdrop" id="oppGoalModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-title">Opponent Score</div>
-      <button class="modal-btn green" onclick="changeOppScore(1)">+1 Opponent Goal</button>
-      <button class="modal-btn" style="background:#dc2626;" onclick="changeOppScore(-1)">-1 Remove Goal</button>
-      <button class="modal-btn" onclick="closeModals()">Close</button>
+
+      <div id="bballOppPointsGrid" style="display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <button type="button" class="modal-btn" onclick="changeOppScore(1)" style="margin:0;background:#0284c7;">+1</button>
+        <button type="button" class="modal-btn green" onclick="changeOppScore(2)" style="margin:0;">+2</button>
+        <button type="button" class="modal-btn" onclick="changeOppScore(3)" style="margin:0;background:#7c3aed;">+3</button>
+      </div>
+
+      <div id="defaultOppScoreBtns">
+        <button type="button" class="modal-btn green" onclick="changeOppScore(1)">+1 Opponent Goal</button>
+        <button type="button" class="modal-btn" style="background:#dc2626;" onclick="changeOppScore(-1)">-1 Remove Goal</button>
+      </div>
+
+      <button type="button" class="modal-btn" onclick="closeModals()">Close</button>
     </div>
   </div>
 
+ 
 <div class="modal-backdrop" id="supportModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-title">Support</div>
@@ -415,7 +438,8 @@ function handleSaveMatchClick() {
     goals: spiritGoals.map(g => ({
       min: g.min,
       scorer: g.scorer || "",
-      assist: g.assist || "None"
+      assist: g.assist || "None",
+      points: Number(g.points) || 1
     })),
     players: presentPlayers.map(name => ({
       name,
@@ -587,8 +611,11 @@ function renderSeasonView() {
     else losses++;
 
     (m.goals || []).forEach(g => {
-      if (g.scorer && g.scorer !== m.ownTeam && g.scorer !== "My Team") {
-        scorerMap[g.scorer] = (scorerMap[g.scorer] || 0) + 1;
+     if (g.scorer && g.scorer !== m.ownTeam && g.scorer !== "My Team") {
+        const pts = (m.sport || "").toLowerCase() === "basketball" ? (Number(g.points) || 1) : 1;
+        scorerMap[g.scorer] = (scorerMap[g.scorer] || 0) + pts;
+      }
+     
       }
       if (g.assist && g.assist !== "None" && g.assist !== "Geen") {
         assistMap[g.assist] = (assistMap[g.assist] || 0) + 1;
@@ -1622,9 +1649,55 @@ function executeDeleteLineupSelected() {
 let tempScorer = null;
 let tempAssist = "None";
 
+
+let selectedBballPoints = 2;
+
+function isBasketball() {
+  return (state.sport || "").toLowerCase() === "basketball";
+}
+
+function getScorePoints(entry) {
+  return isBasketball() ? (Number(entry && entry.points) || 1) : 1;
+}
+
+function selectBballPoints(pts) {
+  selectedBballPoints = pts;
+  const saveBtn = document.getElementById("bballSaveGoalBtn");
+  if (saveBtn) saveBtn.textContent = `+${pts} Save Points`;
+
+  document.querySelectorAll("#bballPointsGrid [data-pts]").forEach(btn => {
+    const active = Number(btn.dataset.pts) === pts;
+    btn.style.outline = active ? "3px solid #ffffff" : "none";
+    btn.style.opacity = active ? "1" : "0.75";
+  });
+}
+
+function syncBballScoreUI() {
+  const bball = isBasketball();
+  const teamSection = document.getElementById("bballPointsSection");
+  const oppBballGrid = document.getElementById("bballOppPointsGrid");
+  const oppDefaultBtns = document.getElementById("defaultOppScoreBtns");
+  const bballSaveBtn = document.getElementById("bballSaveGoalBtn");
+  const defaultSaveBtn = document.getElementById("defaultSaveGoalBtn");
+
+  if (teamSection) teamSection.style.display = bball ? "block" : "none";
+  if (oppBballGrid) oppBballGrid.style.display = bball ? "grid" : "none";
+  if (oppDefaultBtns) oppDefaultBtns.style.display = bball ? "none" : "block";
+  if (bballSaveBtn) bballSaveBtn.style.display = bball ? "block" : "none";
+  if (defaultSaveBtn) defaultSaveBtn.style.display = bball ? "none" : "block";
+
+  if (bball) {
+    selectBballPoints(selectedBballPoints || 2);
+  }
+}
+
+
+ 
 function openSpiritGoalModal() {
   tempScorer = null;
   tempAssist = "None";
+  selectedBballPoints = 2;
+  syncBballScoreUI();
   renderGoalPickers();
   const modalBox = document.querySelector("#spiritGoalModal .modal-box");
   if (modalBox) modalBox.scrollTop = 0;
@@ -1644,53 +1717,75 @@ function renderGoalPickers() {
     return `<button class="pick-btn ${tempAssist === p ? 'chosen' : ''}" onclick="selectAssist('${safeP}')">${p}</button>`;
   }).join("");
 
-  const spiritGoals = state.goals.filter(g => !g.team || g.team === 'spirit');
+  const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
   document.getElementById("goalLog").innerHTML = spiritGoals.length
-    ? spiritGoals.map(g => `${g.min}' ⚽ ${g.scorer}${g.assist && g.assist !== 'None' && g.assist !== 'Geen' ? ' (assist: ' + g.assist + ')' : ''}`).join("<br>")
+    ? spiritGoals.map(g => {
+        const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
+        return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
+      }).join("<br>")
     : "No goals recorded yet";
 }
 
-function selectScorer(p) { tempScorer = p; if (tempAssist === p) tempAssist = "None"; renderGoalPickers(); }
-function selectAssist(p) { tempAssist = p; renderGoalPickers(); }
-
 function confirmSpiritGoal() {
-  state.spiritScore += 1;
+  const pts = isBasketball() ? (Number(selectedBballPoints) || 2) : 1;
+  state.spiritScore += pts;
   const min = Math.floor(state.elapsedSec / 60);
-  state.goals.push({ team: 'spirit', min, scorer: tempScorer || state.teamName, assist: tempAssist });
-  saveState(); closeModals(); renderHeader();
+  state.goals.push({
+    team: "spirit",
+    min,
+    scorer: tempScorer || state.teamName,
+    assist: tempAssist,
+    points: pts
+  });
+  saveState();
+  closeModals();
+  renderHeader();
 }
 
 function removeSpiritGoal() {
   if (state.spiritScore > 0) {
-    state.spiritScore -= 1;
+    let removedPts = 1;
     for (let i = state.goals.length - 1; i >= 0; i--) {
-      if (!state.goals[i].team || state.goals[i].team === 'spirit') {
+      if (!state.goals[i].team || state.goals[i].team === "spirit") {
+        removedPts = isBasketball() ? (Number(state.goals[i].points) || 1) : 1;
         state.goals.splice(i, 1);
         break;
       }
     }
+    state.spiritScore = Math.max(0, state.spiritScore - removedPts);
     saveState();
   }
-  closeModals(); renderHeader();
+  closeModals();
+  renderHeader();
 }
 
-function openOppGoalModal() { document.getElementById("oppGoalModal").classList.add("open"); }
+function openOppGoalModal() {
+  syncBballScoreUI();
+  document.getElementById("oppGoalModal").classList.add("open");
+}
+
 function changeOppScore(delta) {
   if (delta > 0) {
-    state.oppScore += 1;
+    const pts = isBasketball() ? delta : 1;
+    state.oppScore += pts;
     const min = Math.floor(state.elapsedSec / 60);
-    state.goals.push({ team: 'opp', min, scorer: 'Opponent', assist: 'None' });
+    state.goals.push({ team: "opp", min, scorer: "Opponent", assist: "None", points: pts });
   } else if (delta < 0 && state.oppScore > 0) {
-    state.oppScore -= 1;
+    let removedPts = 1;
     for (let i = state.goals.length - 1; i >= 0; i--) {
-      if (state.goals[i].team === 'opp') {
+      if (state.goals[i].team === "opp") {
+        removedPts = isBasketball() ? (Number(state.goals[i].points) || 1) : 1;
         state.goals.splice(i, 1);
         break;
       }
     }
+    state.oppScore = Math.max(0, state.oppScore - removedPts);
   }
-  saveState(); closeModals(); renderHeader();
+  saveState();
+  closeModals();
+  renderHeader();
 }
+ 
 
 function closeModals(e) {
   if (!e || e.target.classList.contains("modal-backdrop")) {
