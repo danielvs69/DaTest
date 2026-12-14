@@ -871,7 +871,7 @@ function renderThisMatchView() {
       </div>
       <div class="stats-meta-time">Clock: ${formatTimeMMSS(state.elapsedSec || 0)} · ${state.status}</div>
       <div class="stats-action-row">
-        <button type="button" class="choice-chip active" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
+        <button type="button" class="choice-chip active" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="">
           ${shareSvg}<span>Share Overview</span>
         </button>
         <button type="button" id="saveMatchBtn" class="choice-chip active" onclick="handleSaveMatchClick()">
@@ -1139,14 +1139,6 @@ async function shareFullMatchStats() {
     ctx.fillText(`${mins}'`, width - 32, y);
     y += 46;
   });
-
-  await shareCanvasAsImage(
-    canvas,
-    `MatchStats_${leftName}_vs_${rightName}.png`,
-    `Match Overview • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
-    `${leftName} ${leftScore} - ${rightScore} ${rightName}`
-  );
-}
 
   await shareCanvasAsImage(
     canvas,
