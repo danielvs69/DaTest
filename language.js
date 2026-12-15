@@ -119,6 +119,15 @@ const TRANSLATIONS = {
     confirmDeleteAllMatches: "Delete all saved matches from season stats?",
     confirmDeleteLineup: "Are you sure you want to delete the line-up at minute {min}?",
     alertKeepOneLineup: "You must keep at least 1 line-up block."
+
+    //share
+    shareLineupSubtitle: "Line-Up • Minute {min}'",
+    shareLineupFilePrefix: "LineUp",
+    shareMatchTitle: "Match Overview",
+    shareMatchFilePrefix: "MatchStats",
+    sharePlayingTimeTitle: "Playing Time • {team}",
+    sharePlayingTimeFilePrefix: "PlayingTime",
+  
   },
 
   nl: {
@@ -234,6 +243,14 @@ const TRANSLATIONS = {
     confirmDeleteAllMatches: "Alle opgeslagen wedstrijden uit de seizoensstatistieken verwijderen?",
     confirmDeleteLineup: "Weet je zeker dat je de opstelling bij minuut {min} wilt verwijderen?",
     alertKeepOneLineup: "Je moet minimaal 1 opstellingsblok behouden."
+
+    //share
+    shareLineupSubtitle: "Opstelling • Minuut {min}'",
+    shareLineupFilePrefix: "Opstelling",
+    shareMatchTitle: "Wedstrijdoverzicht",
+    shareMatchFilePrefix: "WedstrijdStats",
+    sharePlayingTimeTitle: "Speeltijd • {team}",
+    sharePlayingTimeFilePrefix: "Speeltijd",
   }
 };
 
