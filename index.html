@@ -1385,8 +1385,8 @@ function renderSeasonView() {
 }
 
 async function shareFullMatchStats() {
-  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
-  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, t("defaultTeamName"));
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, t("defaultOpponentName"));
   const leftName = state.isHome ? teamLabel : oppLabel;
   const rightName = state.isHome ? oppLabel : teamLabel;
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
@@ -1427,13 +1427,13 @@ async function shareFullMatchStats() {
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("SCORE PROGRESSION", 32, y);
+  ctx.fillText(t("scoreProgression").toUpperCase(), 32, y);
   y += 36;
 
   if (timeline.length === 0) {
     ctx.fillStyle = "#71717a";
     ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("No goals recorded yet", 32, y);
+    ctx.fillText(t("noGoalsYet"), 32, y);
     y += 40;
   } else {
     timeline.forEach(item => {
@@ -1477,7 +1477,7 @@ async function shareFullMatchStats() {
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("PLAYING TIME", 32, y);
+  ctx.fillText(t("playingTime").toUpperCase(), 32, y);
   y += 40;
 
   presentPlayers.forEach(name => {
@@ -1492,14 +1492,16 @@ async function shareFullMatchStats() {
     y += 46;
   });
 
+  const filePrefix = t("shareMatchFilePrefix");
+  const overviewTitle = t("shareMatchTitle");
   await shareCanvasAsImage(
     canvas,
-    `MatchStats_${leftName}_vs_${rightName}.png`,
-    `Match Overview • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
+    `${filePrefix}_${leftName}_vs_${rightName}.png`,
+    `${overviewTitle} • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
     `${leftName} ${leftScore} - ${rightScore} ${rightName}`
   );
 }
-
+ 
  //old
 
 function initMinutes() {
@@ -2760,7 +2762,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 
  
 async function shareLineup() {
-  const teamLabel = state.teamName || "My Team";
+  const teamLabel = state.teamName || t("defaultTeamName");
   const blockMin = state.previewBlock !== null ? state.previewBlock : state.activeBlock;
   const fieldPlayers = getDisplayedField();
   const benchPlayers = state.players.filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p)).sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
@@ -2775,7 +2777,9 @@ async function shareLineup() {
   ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 20, 16, width - 40, 96, 20); ctx.fill();
   ctx.fillStyle = "#ffffff"; ctx.font = "900 34px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left"; ctx.fillText(teamLabel, 44, 62);
-  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText(`Line-Up • Minute ${blockMin}'${formLabel ? ' (' + formLabel + ')' : ''}`, 44, 94);
+  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  const subtitleText = t("shareLineupSubtitle", { min: blockMin });
+  ctx.fillText(`${subtitleText}${formLabel ? ' (' + formLabel + ')' : ''}`, 44, 94);
   ctx.fillStyle = sportCfg.bgColor || "#16a34a"; drawRoundedRect(ctx, pitchX, pitchY, pitchSize, pitchSize, 22); ctx.fill();
   sportCfg.drawCanvas(ctx, pitchX + 22, pitchY + 22, pitchSize - 44, pitchSize - 44);
   fieldPlayers.forEach((name, idx) => {
@@ -2783,8 +2787,8 @@ async function shareLineup() {
     const cx = pitchX + (pos.x / 100) * pitchSize, cy = pitchY + (pos.y / 100) * pitchSize;
     ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
     ctx.fillStyle = pos.isGk ? "#ea580c" : "#facc15"; ctx.fill();
-   
-   const badgeLabel = getFieldBadgeText(pos, name);
+
+    const badgeLabel = getFieldBadgeText(pos, name);
     ctx.fillStyle = pos.isGk ? "#ffffff" : "#000000";
     ctx.font = `900 ${badgeLabel.length >= 3 ? 20 : 24}px -apple-system, BlinkMacSystemFont, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -2792,7 +2796,13 @@ async function shareLineup() {
     ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#ffffff"; ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(name, cx, cy + 62);
   });
-  await shareCanvasAsImage(canvas, `LineUp_${teamLabel.replace(/\s+/g, '_')}_${blockMin}min.png`, `Line-Up ${teamLabel}`, `Line-Up ${teamLabel}`);
+  const filePrefix = t("shareLineupFilePrefix");
+  await shareCanvasAsImage(
+    canvas,
+    `${filePrefix}_${teamLabel.replace(/\s+/g, '_')}_${blockMin}min.png`,
+    `${t("navMatch")} ${teamLabel}`,
+    `${t("navMatch")} ${teamLabel}`
+  );
 }
 
 async function shareMatchSummary() {
@@ -2814,19 +2824,22 @@ async function shareMatchSummary() {
 }
 
 async function shareSpeeltijdSummary() {
-  const teamLabel = state.teamName || "My Team";
+  const teamLabel = state.teamName || t("defaultTeamName");
   const presentPlayers = state.players.filter(p => !state.absent.includes(p)).sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
   const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = Math.max(240, 140 + presentPlayers.length * 64);
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#ffffff"; ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left";
-  ctx.fillText(`Playing Time • ${teamLabel}`, 40, 65);
+  ctx.fillText(t("sharePlayingTimeTitle", { team: teamLabel }), 40, 65);
   presentPlayers.forEach((name, i) => {
     ctx.fillText(`${name}: ${state.minutes[name] || 0}'`, 40, 125 + i * 56);
   });
-  await shareCanvasAsImage(canvas, `PlayingTime_${teamLabel.replace(/\s+/g, '_')}.png`, `Playing Time`, `Playing Time ${teamLabel}`);
+  const filePrefix = t("sharePlayingTimeFilePrefix");
+  const heading = t("playingTime");
+  await shareCanvasAsImage(canvas, `${filePrefix}_${teamLabel.replace(/\s+/g, '_')}.png`, heading, `${heading} ${teamLabel}`);
 }
 
+ 
 async function checkSilentUpdate() {
   try {
     const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
