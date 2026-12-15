@@ -214,8 +214,10 @@
 
   /* Player Node */
   .player-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; }
-  .ball { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; position: relative; border: 2px solid rgba(0,0,0,0.35); }
-  .ball.field { background: #facc15; color: #000000; }
+
+ .ball { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: -0.3px; font-weight: 900; position: relative; border: 2px solid rgba(0,0,0,0.35); }
+
+ .ball.field { background: #facc15; color: #000000; }
   .ball.gk { background: #ea580c; color: #ffffff; border-color: #fdba74; }
   .ball.bench { background: #27272a; color: #ffffff; border: 2px solid #ffffff; }
   .ball.selected { box-shadow: 0 0 0 4px #ffffff, 0 0 14px #facc15; transform: scale(1.1); }
@@ -1680,8 +1682,12 @@ function getDisplayedField() {
   return [...state.activeField];
  }
 
-function renderPitchAndBench() {
+function getFieldBadgeText(pos, playerName) {
+  if (pos && pos.code) return String(pos.code).trim().toUpperCase();
+  return playerName ? String(playerName).trim().charAt(0).toUpperCase() : "";
+}
  
+function renderPitchAndBench() {
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
 
@@ -1690,12 +1696,12 @@ function renderPitchAndBench() {
     const isGk = Boolean(pos.isGk);
     const isSel = state.selectedPlayer === name;
     const min = state.minutes[name] || 0;
-    const initial = name ? name.charAt(0).toUpperCase() : "";
+    const badgeLabel = getFieldBadgeText(pos, name);
     const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     return `
       <div class="player-node" style="left:${pos.x}%;top:${pos.y}%;" onclick="handlePlayerTap('${safeName}')">
         <div class="ball ${isGk ? 'gk' : 'field'} ${isSel ? 'selected' : ''}">
-          ${initial}
+          ${badgeLabel}
           <div class="min-badge">${min}</div>
         </div>
         <div class="player-name">${name}</div>
@@ -2557,6 +2563,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+ 
 async function shareLineup() {
   const teamLabel = state.teamName || "My Team";
   const blockMin = state.previewBlock !== null ? state.previewBlock : state.activeBlock;
@@ -2581,9 +2588,12 @@ async function shareLineup() {
     const cx = pitchX + (pos.x / 100) * pitchSize, cy = pitchY + (pos.y / 100) * pitchSize;
     ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
     ctx.fillStyle = pos.isGk ? "#ea580c" : "#facc15"; ctx.fill();
+   
+   const badgeLabel = getFieldBadgeText(pos, name);
     ctx.fillStyle = pos.isGk ? "#ffffff" : "#000000";
-    ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(name ? name.charAt(0).toUpperCase() : "", cx, cy + 1);
+    ctx.font = `900 ${badgeLabel.length >= 3 ? 20 : 24}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(badgeLabel, cx, cy + 1);
     ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#ffffff"; ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(name, cx, cy + 62);
   });
