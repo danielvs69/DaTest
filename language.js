@@ -118,7 +118,7 @@ const TRANSLATIONS = {
     confirmDeleteMatch: "Delete this saved match from season stats?",
     confirmDeleteAllMatches: "Delete all saved matches from season stats?",
     confirmDeleteLineup: "Are you sure you want to delete the line-up at minute {min}?",
-    alertKeepOneLineup: "You must keep at least 1 line-up block."
+    alertKeepOneLineup: "You must keep at least 1 line-up block.",
 
     //share
     shareLineupSubtitle: "Line-Up • Minute {min}'",
@@ -242,7 +242,7 @@ const TRANSLATIONS = {
     confirmDeleteMatch: "Deze opgeslagen wedstrijd uit de seizoensstatistieken verwijderen?",
     confirmDeleteAllMatches: "Alle opgeslagen wedstrijden uit de seizoensstatistieken verwijderen?",
     confirmDeleteLineup: "Weet je zeker dat je de opstelling bij minuut {min} wilt verwijderen?",
-    alertKeepOneLineup: "Je moet minimaal 1 opstellingsblok behouden."
+    alertKeepOneLineup: "Je moet minimaal 1 opstellingsblok behouden.",
 
     //share
     shareLineupSubtitle: "Opstelling • Minuut {min}'",
