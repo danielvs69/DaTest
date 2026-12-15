@@ -807,7 +807,7 @@
       <div class="modal-title">+ Add Line-Up Block</div>
       <label style="font-size:12px;color:#a1a1aa;margin-bottom:6px;display:block;">Select minute for this line-up:</label>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-        <input type="range" id="lineupMinRange" min="0" max="90" value="15" style="flex:1;" oninput="document.getElementById('lineupMinVal').textContent = this.value + ' min'">
+        <input type="range" id="lineupMinRange" min="0" max="90" value="15" style="flex:1;" oninput="document.getElementById('lineupMinVal').textContent = t('minuteValue', { min: this.value })">
         <span id="lineupMinVal" style="font-size:18px;font-weight:900;color:#facc15;width:60px;text-align:right;">15 min</span>
       </div>
       <button class="modal-btn green" onclick="confirmAddLineup()">Add Line-Up Block</button>
@@ -1011,19 +1011,18 @@ function handleSaveMatchClick() {
 }
 
 function handleDeleteMatch(matchId) {
-  if (!confirm("Delete this saved match from season stats?")) return;
+  if (!confirm(t("confirmDeleteMatch"))) return;
   const updated = loadMatchHistory().filter(m => m.id !== matchId);
   saveMatchHistory(updated);
   renderStatsTab();
 }
 
 function handleDeleteAllMatches() {
-  if (!confirm("Delete all saved matches from season stats?")) return;
+  if (!confirm(t("confirmDeleteAllMatches"))) return;
   saveMatchHistory([]);
   renderStatsTab();
 }
-
-
+ 
  
 function switchStatsSubTab(subTab) {
   activeStatsSubTab = subTab;
@@ -2339,18 +2338,19 @@ let selectedEditMin = null;
 function openEditLineupModal() {
   const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
   if (keys.length > 0 && selectedEditMin === null) selectedEditMin = keys[0];
-  document.getElementById("lineupSelectList").innerHTML = keys.map(min => `
-    <button class="pick-btn ${selectedEditMin === min ? 'chosen' : ''}" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;" onclick="selectLineupToDelete(${min})">
-      <span>Minute ${min}</span>
-      <span style="font-size:12px;color:${selectedEditMin === min ? '#facc15' : '#a1a1aa'};">${(LINEUPS[min] || []).length} players</span>
-    </button>
-  `).join("");
+document.getElementById("lineupSelectList").innerHTML = keys.map(min => `
+  <button class="pick-btn ${selectedEditMin === min ? 'chosen' : ''}" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;" onclick="selectLineupToDelete(${min})">
+    <span>${t("minuteLabel", { min })}</span>
+    <span style="font-size:12px;color:${selectedEditMin === min ? '#facc15' : '#a1a1aa'};">${t("playersCount", { count: (LINEUPS[min] || []).length })}</span>
+  </button>
+`).join("");
+
   document.getElementById("editLineupModal").classList.add("open");
 }
 function selectLineupToDelete(min) { selectedEditMin = min; openEditLineupModal(); }
 function executeDeleteLineupSelected() {
   if (selectedEditMin !== null && Object.keys(LINEUPS).length > 1) {
-    if (confirm(`Are you sure you want to delete the line-up at minute ${selectedEditMin}?`)) {
+    if (confirm(t("confirmDeleteLineup", { min: selectedEditMin }))) {
       delete LINEUPS[selectedEditMin];
       const remaining = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
       selectedEditMin = remaining[0];
@@ -2360,9 +2360,10 @@ function executeDeleteLineupSelected() {
       saveState(); closeModals(); renderAll();
     }
   } else {
-    alert("You must keep at least 1 line-up block.");
+    alert(t("alertKeepOneLineup"));
   }
 }
+
 
 let tempScorer = null;
 let tempAssist = "None";
@@ -2381,8 +2382,8 @@ function getScorePoints(entry) {
 function selectBballPoints(pts) {
   selectedBballPoints = pts;
   const saveBtn = document.getElementById("bballSaveGoalBtn");
-  if (saveBtn) saveBtn.textContent = `+${pts} Save Points`;
-
+ 
+if (saveBtn) saveBtn.textContent = t("savePointsBtn", { pts });
   document.querySelectorAll("#bballPointsGrid [data-pts]").forEach(btn => {
     const active = Number(btn.dataset.pts) === pts;
     btn.style.outline = active ? "3px solid #ffffff" : "none";
@@ -2561,10 +2562,13 @@ function updateGoalModalUI() {
     assistBtn.style.borderColor = (tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
     assistBtn.style.background = (tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
   }
-  if (statusEl) {
-    const assistLabel = (!tempAssist || tempAssist === "None") ? "None" : tempAssist;
-    statusEl.textContent = `Scorer: ${tempScorer || "—"} · Assist: ${assistLabel}`;
-  }
+ if (statusEl) {
+  const assistLabel = (!tempAssist || tempAssist === "None") ? t("assistNone") : tempAssist;
+  statusEl.textContent = t("goalPickerStatus", {
+    scorer: tempScorer || "—",
+    assist: assistLabel
+  });
+}
 }
 
 function startGoalFieldPick(mode) {
