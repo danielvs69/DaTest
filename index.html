@@ -1190,15 +1190,15 @@ function renderSeasonView() {
 
   const goalDiff = goalsFor - goalsAgainst;
   const goalDiffColor = goalDiff > 0 ? "#4ade80" : goalDiff < 0 ? "#f87171" : "#ffffff";
-  const goalDiffLabel = goalDiff > 0 ? `+${goalDiff} diff` : `${goalDiff} diff`;
+  const goalDiffLabel = t("diffSuffix", { val: goalDiff > 0 ? `+${goalDiff}` : `${goalDiff}` });
 
   const avgFor = totalMatches ? (goalsFor / totalMatches).toFixed(1) : "0.0";
   const avgAgainst = totalMatches ? (goalsAgainst / totalMatches).toFixed(1) : "0.0";
   const avgDiffNum = totalMatches ? ((goalsFor - goalsAgainst) / totalMatches) : 0;
   const avgDiffColor = avgDiffNum > 0 ? "#4ade80" : avgDiffNum < 0 ? "#f87171" : "#ffffff";
-  const avgDiffLabel = avgDiffNum > 0
-    ? `+${avgDiffNum.toFixed(1)} per match`
-    : `${avgDiffNum.toFixed(1)} per match`;
+  const avgDiffLabel = t("perMatchSuffix", {
+    val: avgDiffNum > 0 ? `+${avgDiffNum.toFixed(1)}` : `${avgDiffNum.toFixed(1)}`
+  });
 
   const scorerCounts = {};
   const assistCounts = {};
@@ -1248,13 +1248,14 @@ function renderSeasonView() {
             <div class="stat-bar-fill" style="width:${Math.round((mins / maxSeasonMin) * 100)}%;background:#60a5fa;"></div>
           </div>
         </div>`).join("")
-    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved match minutes yet</div>`;
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMinutesYet")}</div>`;
 
+  const fallbackOpp = t("defaultOpponentName");
   const savedListHtml = matches.length
     ? matches.map(m => {
         const ownS = Number(m.ownScore) || 0;
         const oppS = Number(m.oppScore) || 0;
-        const oppName = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+        const oppName = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || fallbackOpp;
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
         const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
         return `
@@ -1266,44 +1267,46 @@ function renderSeasonView() {
             <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
           </div>`;
       }).join("")
-    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved matches yet</div>`;
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMatchesYet")}</div>`;
+
+  const matchWord = totalMatches === 1 ? t("matchSingular") : t("matchPlural");
 
   container.innerHTML = `
     <div class="setup-card">
-      <div class="setup-step-label">1. Results (${totalMatches} ${totalMatches === 1 ? "Match" : "Matches"})</div>
+      <div class="setup-step-label">${t("seasonResultsTitle", { count: totalMatches, matchWord })}</div>
       <div class="wdl-grid">
         <div class="wdl-list">
           <div class="wdl-row">
             <div class="wdl-dot win">${won}</div>
-            <div class="wdl-label">Won</div>
+            <div class="wdl-label">${t("wonLabel")}</div>
           </div>
           <div class="wdl-row">
             <div class="wdl-dot draw">${draw}</div>
-            <div class="wdl-label">Draw</div>
+            <div class="wdl-label">${t("drawLabel")}</div>
           </div>
           <div class="wdl-row">
             <div class="wdl-dot loss">${lost}</div>
-            <div class="wdl-label">Lost</div>
+            <div class="wdl-label">${t("lostLabel")}</div>
           </div>
         </div>
         <div class="wdl-pie" style="background:${donutGradient};">
           <div class="wdl-pie-inner">
             <div class="wdl-pie-pct">${winPct}%</div>
-            <div class="wdl-pie-sub" style="color:#ffffff;">Won</div>
+            <div class="wdl-pie-sub" style="color:#ffffff;">${t("wonLabel")}</div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">2. Total Goals Per Season</div>
+      <div class="setup-step-label">${t("seasonTotalGoalsTitle")}</div>
       <div class="goals-split-grid">
         <div class="goals-stat-box">
           <div class="goals-stat-top">
             <div class="avg-goal-badge plus">+</div>
             <div class="goals-stat-num for">${goalsFor}</div>
           </div>
-          <div class="goals-stat-sub">Scored</div>
+          <div class="goals-stat-sub">${t("scoredLabel")}</div>
         </div>
         <div class="goals-divider"></div>
         <div class="goals-stat-box">
@@ -1311,14 +1314,14 @@ function renderSeasonView() {
             <div class="avg-goal-badge minus">−</div>
             <div class="goals-stat-num against">${goalsAgainst}</div>
           </div>
-          <div class="goals-stat-sub">Conceded</div>
+          <div class="goals-stat-sub">${t("concededLabel")}</div>
         </div>
       </div>
       <div class="goals-balance-wrap">
         <div class="goals-balance-labels">
-          <span style="color:#4ade80;">Scored ${totalGoals > 0 ? forSharePct + "%" : "—"}</span>
+          <span style="color:#4ade80;">${t("scoredLabel")} ${totalGoals > 0 ? forSharePct + "%" : "—"}</span>
           <span style="color:${goalDiffColor};">${goalDiffLabel}</span>
-          <span style="color:#f87171;">Conceded ${totalGoals > 0 ? againstSharePct + "%" : "—"}</span>
+          <span style="color:#f87171;">${t("concededLabel")} ${totalGoals > 0 ? againstSharePct + "%" : "—"}</span>
         </div>
         <div class="goals-dual-bar">
           <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
@@ -1328,14 +1331,14 @@ function renderSeasonView() {
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">3. Avg Goals Per Match</div>
+      <div class="setup-step-label">${t("seasonAvgGoalsTitle")}</div>
       <div class="goals-split-grid">
         <div class="goals-stat-box">
           <div class="goals-stat-top">
             <div class="avg-goal-badge plus">+</div>
             <div class="goals-stat-num for">${avgFor}</div>
           </div>
-          <div class="goals-stat-sub">Scored</div>
+          <div class="goals-stat-sub">${t("scoredLabel")}</div>
         </div>
         <div class="goals-divider"></div>
         <div class="goals-stat-box">
@@ -1343,12 +1346,12 @@ function renderSeasonView() {
             <div class="avg-goal-badge minus">−</div>
             <div class="goals-stat-num against">${avgAgainst}</div>
           </div>
-          <div class="goals-stat-sub">Conceded</div>
+          <div class="goals-stat-sub">${t("concededLabel")}</div>
         </div>
       </div>
       <div class="goals-balance-wrap">
         <div class="goals-balance-labels">
-          <span style="color:#ffffff;">Net average</span>
+          <span style="color:#ffffff;">${t("netAverageLabel")}</span>
           <span style="color:${avgDiffColor};">${avgDiffLabel}</span>
         </div>
         <div class="goals-dual-bar">
@@ -1359,29 +1362,28 @@ function renderSeasonView() {
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">4. Top 5 Scorers</div>
-      ${renderTop5(scorerCounts, "No goals recorded yet", "#4ade80")}
+      <div class="setup-step-label">${t("top5ScorersTitle")}</div>
+      ${renderTop5(scorerCounts, t("noGoalsYet"), "#4ade80")}
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">5. Top 5 Assists</div>
-      ${renderTop5(assistCounts, "No assists recorded yet", "#facc15")}
+      <div class="setup-step-label">${t("top5AssistsTitle")}</div>
+      ${renderTop5(assistCounts, t("noAssistsYet"), "#facc15")}
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">6. Total Playing Time</div>
+      <div class="setup-step-label">${t("totalPlayingTimeTitle")}</div>
       ${seasonTimeHtml}
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">7. Saved Matches</div>
+      <div class="setup-step-label">${t("savedMatchesTitle")}</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         ${savedListHtml}
       </div>
     </div>
   `;
 }
-
 
 async function shareFullMatchStats() {
   const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
@@ -2595,7 +2597,65 @@ function syncStaticTranslations() {
   const subSeason = document.getElementById("subtab-season");
   if (subMatch) subMatch.textContent = t("subtabThisMatch");
   if (subSeason) subSeason.textContent = t("subtabSeason");
+
+  const qfTitle = document.getElementById("quickFormationTitle");
+  if (qfTitle) qfTitle.textContent = t("selectFormationTitle");
+
+  const btnScorer = document.getElementById("btnSelectScorer");
+  const btnAssist = document.getElementById("btnSelectAssist");
+  if (btnScorer) btnScorer.textContent = t("selectScorerBtn");
+  if (btnAssist) btnAssist.textContent = t("selectAssistBtn");
+
+  const defSaveGoal = document.getElementById("defaultSaveGoalBtn");
+  if (defSaveGoal) defSaveGoal.textContent = t("saveGoalBtn");
+
+  // Modals: Close-knoppen, Team modal, Add/Remove block modal, Opponent modal, Support modal
+  document.querySelectorAll(".modal-box > button.modal-btn:last-child").forEach(btn => {
+    btn.textContent = t("closeBtn");
+  });
+
+  const teamModalTitle = document.querySelector("#teamModal .modal-title");
+  const teamModalLabel = document.querySelector("#teamModal label");
+  const teamModalInput = document.getElementById("teamNameInput");
+  const teamModalSave = document.querySelector("#teamModal .modal-btn.green");
+  if (teamModalTitle) teamModalTitle.textContent = t("teamLabel");
+  if (teamModalLabel) teamModalLabel.textContent = t("teamLabel") + ":";
+  if (teamModalInput) teamModalInput.placeholder = t("defaultTeamName");
+  if (teamModalSave) teamModalSave.textContent = t("saveBtn");
+
+  const addBlockTitle = document.querySelector("#addLineupModal .modal-title");
+  const addBlockLabel = document.querySelector("#addLineupModal label");
+  const addBlockRange = document.getElementById("lineupMinRange");
+  const addBlockVal = document.getElementById("lineupMinVal");
+  const addBlockBtn = document.querySelector("#addLineupModal .modal-btn.green");
+  if (addBlockTitle) addBlockTitle.textContent = t("addLineupBlockTitle");
+  if (addBlockLabel) addBlockLabel.textContent = t("selectMinuteForLineup");
+  if (addBlockRange && addBlockVal) {
+    addBlockVal.textContent = t("minuteValue", { min: addBlockRange.value });
+  }
+  if (addBlockBtn) addBlockBtn.textContent = t("addLineupBlockBtn");
+
+  const editBlockTitle = document.querySelector("#editLineupModal .modal-title");
+  const delBlockBtn = document.querySelector("#editLineupModal .modal-btn[style*='#dc2626']");
+  if (editBlockTitle) editBlockTitle.textContent = t("removeLineupBlockTitle");
+  if (delBlockBtn) delBlockBtn.textContent = t("deleteSelectedBlockBtn");
+
+  const oppModalTitle = document.querySelector("#oppGoalModal .modal-title");
+  const addOppBtn = document.querySelector("#defaultOppScoreBtns .modal-btn.green");
+  const oppRemoveBtn = document.querySelector("#oppGoalModal .modal-btn[style*='#dc2626']");
+  const spiritRemoveBtn = document.querySelector("#spiritGoalModal .modal-btn[style*='#dc2626']");
+  if (oppModalTitle) oppModalTitle.textContent = t("opponentScoreTitle");
+  if (addOppBtn) addOppBtn.textContent = t("addOppGoalBtn");
+  if (oppRemoveBtn) oppRemoveBtn.textContent = t("removeLastGoalBtn");
+  if (spiritRemoveBtn) spiritRemoveBtn.textContent = t("removeLastGoalBtn");
+
+  const supportTitle = document.querySelector("#supportModal .modal-title");
+  const supportMsg = document.querySelector("#supportModal p");
+  if (supportTitle) supportTitle.textContent = t("supportModalTitle");
+  if (supportMsg) supportMsg.textContent = t("supportMessage");
 }
+
+ 
  
 function renderAll() {
   if (typeof syncStaticTranslations === "function") syncStaticTranslations();
