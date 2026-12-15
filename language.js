@@ -7,6 +7,14 @@ const SUPPORTED_LANGUAGES = [
 
 const TRANSLATIONS = {
   en: {
+// In TRANSLATIONS.en:
+sportFootball: "Football",
+sportFutsal: "Futsal",
+sportHockey: "Hockey",
+sportBasketball: "Basketball",
+sportHandball: "Handball",
+sportNetball: "Netball",
+    
     // Navigation & subtabs
     navSetup: "Setup",
     navMatch: "Match",
@@ -131,6 +139,14 @@ const TRANSLATIONS = {
   },
 
   nl: {
+// In TRANSLATIONS.nl:
+sportFootball: "Voetbal",
+sportFutsal: "Zaalvoetbal",
+sportHockey: "Hockey",
+sportBasketball: "Basketbal",
+sportHandball: "Handbal",
+sportNetball: "Netbal",
+    
     // Navigation & subtabs
     navSetup: "Setup",
     navMatch: "Match",
@@ -312,6 +328,25 @@ function getStatusLabel(statusValue) {
   if (statusValue === "Full Time") return t("statusFullTime");
   return t("statusReady");
 }
+
+function getSportName(sportKey) {
+  const keyMap = {
+    football: "sportFootball",
+    futsal: "sportFutsal",
+    hockey: "sportHockey",
+    basketball: "sportBasketball",
+    handball: "sportHandball",
+    netball: "sportNetball"
+  };
+  const fallbackName =
+    (typeof SPORTS_CONFIG !== "undefined" && SPORTS_CONFIG[sportKey] && SPORTS_CONFIG[sportKey].name) ||
+    sportKey;
+  const i18nKey = keyMap[sportKey];
+  if (!i18nKey) return fallbackName;
+  const translated = t(i18nKey);
+  return translated === i18nKey ? fallbackName : translated;
+}
+
 
 function getFlagSvg(code) {
   if (code === "nl") {
