@@ -1705,12 +1705,13 @@ function renderHeader() {
 }
  
  
-
- 
 function renderSubControlBar() {
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
   const formCfg = sportCfg.formations[state.formationType];
   const formLabel = formCfg ? formCfg.name : "";
+  const sportLabel = typeof getSportName === "function"
+    ? getSportName(state.sport)
+    : sportCfg.name;
 
   const playSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
   const pauseSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
@@ -1737,7 +1738,7 @@ function renderSubControlBar() {
   document.getElementById("subControlBar").innerHTML = `
     <button class="formation-pill-btn" onclick="openQuickFormationModal()">${formLabel}</button>
     <div class="clock-controls-center">${clockButtonsHtml}</div>
-    <div class="sport-badge-label">${sportCfg.name}</div>
+    <div class="sport-badge-label">${sportLabel}</div>
   `;
 }
 
@@ -2130,12 +2131,15 @@ function setupSelectFormation(formationId) {
 function openQuickFormationModal() {
   if (typeof SPORTS_CONFIG === "undefined") return;
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const sportLabel = typeof getSportName === "function"
+    ? getSportName(state.sport)
+    : sportCfg.name;
   const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
     if (!sportCfg.hasCategories) return true;
     return item.category === state.formationCategory;
   });
 
-  document.getElementById("quickFormationTitle").textContent = `${sportCfg.name}${state.formationCategory ? ' · ' + state.formationCategory : ''}`;
+  document.getElementById("quickFormationTitle").textContent = `${sportLabel}${state.formationCategory ? ' · ' + state.formationCategory : ''}`;
   document.getElementById("quickFormationList").innerHTML = matching.map(([id, item]) => `
     <button class="modal-btn ${state.formationType === id ? 'green' : ''}" style="margin-bottom:0;" onclick="applyFormation('${id}')">${item.name}</button>
   `).join("");
