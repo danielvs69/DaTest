@@ -1905,9 +1905,12 @@ function renderSetupTab() {
   if (typeof SPORTS_CONFIG === "undefined") return;
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
   const formCfg = sportCfg.formations ? sportCfg.formations[state.formationType] : null;
-  const sportsHtml = Object.keys(SPORTS_CONFIG).map(key => `
-    <button type="button" class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${SPORTS_CONFIG[key].name}</button>
-  `).join("");
+  const sportsHtml = Object.keys(SPORTS_CONFIG).map(key => {
+    const sportLabel = typeof getSportName === "function" ? getSportName(key) : SPORTS_CONFIG[key].name;
+    return `
+      <button type="button" class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${sportLabel}</button>
+    `;
+  }).join("");
 
   const matchingFormations = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
     if (!sportCfg.hasCategories) return true;
@@ -1918,9 +1921,10 @@ function renderSetupTab() {
     <button type="button" class="choice-chip ${state.formationType === id ? 'active' : ''}" onclick="setupSelectFormation('${id}')">${item.name}</button>
   `).join("");
 
+  const activeSportName = typeof getSportName === "function" ? getSportName(state.sport) : sportCfg.name;
   const activeFormName = formCfg ? formCfg.name : "";
   const summaryParts = [
-    sportCfg.name,
+    activeSportName,
     sportCfg.hasCategories ? state.formationCategory : null,
     activeFormName
   ].filter(Boolean).join(" · ");
