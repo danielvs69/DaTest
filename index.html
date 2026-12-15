@@ -770,9 +770,9 @@
 
     <button type="button" id="defaultSaveGoalBtn" class="modal-btn green" onclick="confirmSpiritGoal()">Save Goal</button>
     <button type="button" id="bballSaveGoalBtn" class="modal-btn green" style="display:none;" onclick="confirmSpiritGoal()">Save Points</button>
-    <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">Remove Goal</button>
+    <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">Remove Last Goal</button>
     <button type="button" class="modal-btn" onclick="closeGoalModalReset()">Close</button>
-    <div class="goal-log" id="goalLog"></div>
+   
   </div>
 </div>
 
@@ -791,7 +791,7 @@
         <button type="button" class="modal-btn green" onclick="changeOppScore(1)">+1 Opponent Goal</button>
        
       </div>
-      <button type="button" class="modal-btn" style="background:#dc2626;" onclick="changeOppScore(-1)">Remove Goal</button>
+      <button type="button" class="modal-btn" style="background:#dc2626;" onclick="changeOppScore(-1)">Remove Last Goal</button>
      <button type="button" class="modal-btn" onclick="closeModals()">Close</button>
     </div>
   </div>
@@ -2428,7 +2428,6 @@ function updateGoalModalUI() {
   const scorerBtn = document.getElementById("btnSelectScorer");
   const assistBtn = document.getElementById("btnSelectAssist");
   const statusEl = document.getElementById("goalPickerStatus");
-  const goalLogEl = document.getElementById("goalLog");
 
   if (scorerBtn) {
     scorerBtn.style.borderColor = tempScorer ? "#4ade80" : "#3f3f46";
@@ -2441,15 +2440,6 @@ function updateGoalModalUI() {
   if (statusEl) {
     const assistLabel = (!tempAssist || tempAssist === "None") ? "None" : tempAssist;
     statusEl.textContent = `Scorer: ${tempScorer || "—"} · Assist: ${assistLabel}`;
-  }
-  if (goalLogEl) {
-    const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
-    goalLogEl.innerHTML = spiritGoals.length
-      ? spiritGoals.map(g => {
-          const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
-          return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
-        }).join("<br>")
-      : "No goals recorded yet";
   }
 }
 
