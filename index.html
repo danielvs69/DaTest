@@ -742,31 +742,39 @@
   </div>
 
  <!-- Team Goal Modal -->
-  <div class="modal-backdrop" id="spiritGoalModal" onclick="closeModals(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title" id="goalModalTitle">Goal</div>
+<div class="modal-backdrop" id="spiritGoalModal" onclick="closeModals(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="goalModalTitle">Goal</div>
 
-      <div id="bballPointsSection" style="display:none;margin-bottom:12px;">
-        <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#38bdf8;">Points:</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="bballPointsGrid">
-          <button type="button" class="modal-btn" data-pts="1" onclick="selectBballPoints(1)" style="margin:0;background:#0284c7;">+1</button>
-          <button type="button" class="modal-btn green" data-pts="2" onclick="selectBballPoints(2)" style="margin:0;">+2</button>
-          <button type="button" class="modal-btn" data-pts="3" onclick="selectBballPoints(3)" style="margin:0;background:#7c3aed;">+3</button>
-        </div>
+    <div id="bballPointsSection" style="display:none;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#38bdf8;">Points:</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="bballPointsGrid">
+        <button type="button" class="modal-btn" data-pts="1" onclick="selectBballPoints(1)" style="margin:0;background:#0284c7;">+1</button>
+        <button type="button" class="modal-btn green" data-pts="2" onclick="selectBballPoints(2)" style="margin:0;">+2</button>
+        <button type="button" class="modal-btn" data-pts="3" onclick="selectBballPoints(3)" style="margin:0;background:#7c3aed;">+3</button>
       </div>
-
-      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#facc15;">Goal scorer (on pitch):</div>
-      <div class="picker-grid" id="scorerGrid"></div>
-      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#4ade80;">Assist (on pitch):</div>
-      <div class="picker-grid" id="assistGrid"></div>
-
-      <button type="button" id="defaultSaveGoalBtn" class="modal-btn green" onclick="confirmSpiritGoal()">+1 Save Goal</button>
-      <button type="button" id="bballSaveGoalBtn" class="modal-btn green" style="display:none;" onclick="confirmSpiritGoal()">+2 Save Points</button>
-      <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">Remove Goal</button>
-      <div class="goal-log" id="goalLog"></div>
-      <button type="button" class="modal-btn" style="margin-top:10px;" onclick="closeModals()">Close</button>
     </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" id="btnSelectScorer" onclick="startGoalFieldPick('scorer')" style="padding:12px 8px;border-radius:10px;border:2px solid #3f3f46;background:#27272a;color:#ffffff;font-size:14px;font-weight:900;cursor:pointer;">
+        Select Scorer
+      </button>
+      <button type="button" id="btnSelectAssist" onclick="startGoalFieldPick('assist')" style="padding:12px 8px;border-radius:10px;border:2px solid #3f3f46;background:#27272a;color:#ffffff;font-size:14px;font-weight:900;cursor:pointer;">
+        Select Assist
+      </button>
+    </div>
+
+    <div id="goalPickerStatus" style="font-size:13px;font-weight:800;color:#d4d4d8;text-align:center;margin-bottom:12px;">
+      Scorer: — · Assist: None
+    </div>
+
+    <button type="button" id="defaultSaveGoalBtn" class="modal-btn green" onclick="confirmSpiritGoal()">Save Goal</button>
+    <button type="button" id="bballSaveGoalBtn" class="modal-btn green" style="display:none;" onclick="confirmSpiritGoal()">Save Points</button>
+    <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">Remove Goal</button>
+    <button type="button" class="modal-btn" onclick="closeGoalModalReset()">Close</button>
+    <div class="goal-log" id="goalLog"></div>
   </div>
+</div>
 
   <!-- Opponent Goal Modal -->
   <div class="modal-backdrop" id="oppGoalModal" onclick="closeModals(event)">
@@ -1722,6 +1730,25 @@ function cancelPlayerSelection() {
 }
  
 function handlePlayerTap(name) {
+  if (goalPickMode) {
+    if (goalPickMode === "scorer") {
+      tempScorer = tempScorer === name ? null : name;
+      if (tempAssist === tempScorer) tempAssist = "None";
+    } else if (goalPickMode === "assist") {
+      if (name === tempScorer) {
+        return;
+      }
+      tempAssist = tempAssist === name ? "None" : name;
+    }
+    goalPickMode = null;
+    renderPitchAndBench();
+    updateGoalModalUI();
+    const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+    if (modalBox) modalBox.scrollTop = 0;
+    document.getElementById("spiritGoalModal").classList.add("open");
+    return;
+  }
+
   if (state.previewBlock !== null) {
     state.previewBlock = null;
   }
@@ -2261,11 +2288,12 @@ function syncBballScoreUI() {
 
  
 function openSpiritGoalModal() {
+  goalPickMode = null;
   tempScorer = null;
   tempAssist = "None";
   selectedBballPoints = 2;
   syncBballScoreUI();
-  renderGoalPickers();
+  updateGoalModalUI();
   const modalBox = document.querySelector("#spiritGoalModal .modal-box");
   if (modalBox) modalBox.scrollTop = 0;
   document.getElementById("spiritGoalModal").classList.add("open");
@@ -2394,6 +2422,55 @@ function closeModals(e) {
   }
 }
 
+let goalPickMode = null; // 'scorer' | 'assist' | null
+
+function updateGoalModalUI() {
+  const scorerBtn = document.getElementById("btnSelectScorer");
+  const assistBtn = document.getElementById("btnSelectAssist");
+  const statusEl = document.getElementById("goalPickerStatus");
+  const goalLogEl = document.getElementById("goalLog");
+
+  if (scorerBtn) {
+    scorerBtn.style.borderColor = tempScorer ? "#facc15" : "#3f3f46";
+    scorerBtn.style.background = tempScorer ? "#422006" : "#27272a";
+  }
+  if (assistBtn) {
+    assistBtn.style.borderColor = (tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
+    assistBtn.style.background = (tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
+  }
+  if (statusEl) {
+    const assistLabel = (!tempAssist || tempAssist === "None") ? "None" : tempAssist;
+    statusEl.textContent = `Scorer: ${tempScorer || "—"} · Assist: ${assistLabel}`;
+  }
+  if (goalLogEl) {
+    const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
+    goalLogEl.innerHTML = spiritGoals.length
+      ? spiritGoals.map(g => {
+          const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
+          return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
+        }).join("<br>")
+      : "No goals recorded yet";
+  }
+}
+
+function startGoalFieldPick(mode) {
+  goalPickMode = mode;
+  state.selectedPlayer = null;
+  const modalEl = document.getElementById("spiritGoalModal");
+  if (modalEl) modalEl.classList.remove("open");
+  renderPitchAndBench();
+}
+
+function closeGoalModalReset() {
+  goalPickMode = null;
+  tempScorer = null;
+  tempAssist = "None";
+  closeModals();
+  renderPitchAndBench();
+}
+
+
+ 
 function renderAll() {
   renderHeader();
   renderSubControlBar();
