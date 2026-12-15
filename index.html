@@ -1,372 +1,2674 @@
-const SPORTS_CONFIG = {
-  football: {
-    name: "Football",
-    bgColor: "#16a34a",
-    hasCategories: true,
-    categories: ["6v6", "8v8", "11v11"],
-    defaultFormation: "11v11_433",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.6">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <circle cx="50" cy="50" r="11" />
-          <circle cx="50" cy="50" r="0.7" fill="rgba(255,255,255,0.45)" />
-          <rect x="24" y="0" width="52" height="16" />
-          <rect x="38" y="0" width="24" height="6" />
-          <circle cx="50" cy="11" r="0.6" fill="rgba(255,255,255,0.45)" />
-          <rect x="24" y="84" width="52" height="16" />
-          <rect x="38" y="94" width="24" height="6" />
-          <circle cx="50" cy="89" r="0.6" fill="rgba(255,255,255,0.45)" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.11, 0, Math.PI * 2); ctx.stroke();
-      const boxW = lw * 0.52, boxH = lh * 0.16;
-      ctx.strokeRect(lx + (lw - boxW) / 2, ly, boxW, boxH);
-      ctx.strokeRect(lx + (lw - boxW) / 2, ly + lh - boxH, boxW, boxH);
-    },
-    formations: {
-      "6v6_221": { category: "6v6", name: "2-2-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 30, y: 70 }, { code: "RB", x: 70, y: 70 }, { code: "LM", x: 30, y: 44 }, { code: "RM", x: 70, y: 44 }, { code: "ST", x: 50, y: 20 }] },
-      "6v6_131": { category: "6v6", name: "1-3-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "CB", x: 50, y: 70 }, { code: "LM", x: 18, y: 45 }, { code: "CM", x: 50, y: 48 }, { code: "RM", x: 82, y: 45 }, { code: "ST", x: 50, y: 20 }] },
-      "6v6_212": { category: "6v6", name: "2-1-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 30, y: 70 }, { code: "RB", x: 70, y: 70 }, { code: "CM", x: 50, y: 48 }, { code: "LW", x: 30, y: 22 }, { code: "RW", x: 70, y: 22 }] },
-      "8v8_331": { category: "8v8", name: "3-3-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 20, y: 70 }, { code: "CB", x: 50, y: 74 }, { code: "RB", x: 80, y: 70 }, { code: "LM", x: 20, y: 45 }, { code: "CM", x: 50, y: 45 }, { code: "RM", x: 80, y: 45 }, { code: "ST", x: 50, y: 20 }] },
-      "8v8_322": { category: "8v8", name: "3-2-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 20, y: 70 }, { code: "CB", x: 50, y: 74 }, { code: "RB", x: 80, y: 70 }, { code: "CM", x: 35, y: 45 }, { code: "CM", x: 65, y: 45 }, { code: "ST", x: 35, y: 22 }, { code: "ST", x: 65, y: 22 }] },
-      "8v8_232": { category: "8v8", name: "2-3-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "CB", x: 30, y: 72 }, { code: "CB", x: 70, y: 72 }, { code: "LM", x: 20, y: 45 }, { code: "CM", x: 50, y: 45 }, { code: "RM", x: 80, y: 45 }, { code: "ST", x: 35, y: 22 }, { code: "ST", x: 65, y: 22 }] },
-      "11v11_433": { category: "11v11", name: "4-3-3", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 14, y: 69 }, { code: "CB", x: 38, y: 74 }, { code: "CB", x: 62, y: 74 }, { code: "RB", x: 86, y: 69 }, { code: "CDM", x: 50, y: 55 }, { code: "CM", x: 30, y: 40 }, { code: "CM", x: 70, y: 40 }, { code: "LW", x: 14, y: 20 }, { code: "ST", x: 50, y: 15 }, { code: "RW", x: 86, y: 20 }] },
-      "11v11_442": { category: "11v11", name: "4-4-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 14, y: 69 }, { code: "CB", x: 38, y: 74 }, { code: "CB", x: 62, y: 74 }, { code: "RB", x: 86, y: 69 }, { code: "LM", x: 14, y: 45 }, { code: "CM", x: 38, y: 45 }, { code: "CM", x: 62, y: 45 }, { code: "RM", x: 86, y: 45 }, { code: "ST", x: 38, y: 20 }, { code: "ST", x: 62, y: 20 }] },
-      "11v11_4231": { category: "11v11", name: "4-2-3-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 14, y: 69 }, { code: "CB", x: 38, y: 74 }, { code: "CB", x: 62, y: 74 }, { code: "RB", x: 86, y: 69 }, { code: "CDM", x: 38, y: 55 }, { code: "CDM", x: 62, y: 55 }, { code: "LW", x: 14, y: 35 }, { code: "CAM", x: 50, y: 35 }, { code: "RW", x: 86, y: 35 }, { code: "ST", x: 50, y: 16 }] },
-      "11v11_352": { category: "11v11", name: "3-5-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "CB", x: 25, y: 74 }, { code: "CB", x: 50, y: 75 }, { code: "CB", x: 75, y: 74 }, { code: "LWB", x: 14, y: 50 }, { code: "CM", x: 32, y: 54 }, { code: "CAM", x: 50, y: 48 }, { code: "CM", x: 68, y: 54 }, { code: "RWB", x: 86, y: 50 }, { code: "ST", x: 36, y: 20 }, { code: "ST", x: 64, y: 20 }] },
-      "11v11_532": { category: "11v11", name: "5-3-2", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LWB", x: 14, y: 66 }, { code: "CB", x: 32, y: 74 }, { code: "CB", x: 50, y: 75 }, { code: "CB", x: 68, y: 74 }, { code: "RWB", x: 86, y: 66 }, { code: "CM", x: 28, y: 46 }, { code: "CM", x: 50, y: 46 }, { code: "CM", x: 72, y: 46 }, { code: "ST", x: 36, y: 20 }, { code: "ST", x: 64, y: 20 }] },
-      "11v11_451": { category: "11v11", name: "4-5-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 14, y: 69 }, { code: "CB", x: 38, y: 74 }, { code: "CB", x: 62, y: 74 }, { code: "RB", x: 86, y: 69 }, { code: "LM", x: 14, y: 44 }, { code: "CM", x: 32, y: 44 }, { code: "CM", x: 50, y: 44 }, { code: "CM", x: 68, y: 44 }, { code: "RM", x: 86, y: 44 }, { code: "ST", x: 50, y: 16 }] },
-      "11v11_4141": { category: "11v11", name: "4-1-4-1", positions: [{ code: "GK", x: 50, y: 90, isGk: true }, { code: "LB", x: 14, y: 69 }, { code: "CB", x: 38, y: 74 }, { code: "CB", x: 62, y: 74 }, { code: "RB", x: 86, y: 69 }, { code: "CDM", x: 50, y: 56 }, { code: "LM", x: 14, y: 41 }, { code: "CM", x: 34, y: 41 }, { code: "CM", x: 66, y: 41 }, { code: "RM", x: 86, y: 41 }, { code: "ST", x: 50, y: 16 }] }
-    }
-  },
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Da Pitch">
+<title id="app-meta-title">Da Pitch</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" id="app-icon-link" href="app-icon.png">
+<link rel="icon" type="image/png" href="app-icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
-  futsal: {
-    name: "Futsal",
-    bgColor: "#008B9B",
-    hasCategories: false,
-    defaultFormation: "futsal_31",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.65">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <circle cx="50" cy="50" r="10" />
-          <circle cx="50" cy="50" r="0.8" fill="rgba(255,255,255,0.5)" />
-          <path d="M 26 0 A 16 16 0 0 0 42 16 L 58 16 A 16 16 0 0 0 74 0" />
-          <circle cx="50" cy="16" r="0.75" fill="rgba(255,255,255,0.55)" />
-          <circle cx="50" cy="25" r="0.75" fill="rgba(255,255,255,0.55)" />
-          <path d="M 26 100 A 16 16 0 0 1 42 84 L 58 84 A 16 16 0 0 1 74 100" />
-          <circle cx="50" cy="84" r="0.75" fill="rgba(255,255,255,0.55)" />
-          <circle cx="50" cy="75" r="0.75" fill="rgba(255,255,255,0.55)" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.10, 0, Math.PI * 2); ctx.stroke();
-      const r = lw * 0.16;
-      const postOffset = lw * 0.08;
-      ctx.beginPath();
-      ctx.arc(lx + lw / 2 - postOffset, ly, r, Math.PI, Math.PI * 0.5, true);
-      ctx.lineTo(lx + lw / 2 + postOffset, ly + r);
-      ctx.arc(lx + lw / 2 + postOffset, ly, r, Math.PI * 0.5, 0, true);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(lx + lw / 2 - postOffset, ly + lh, r, Math.PI, Math.PI * 1.5, false);
-      ctx.lineTo(lx + lw / 2 + postOffset, ly + lh - r);
-      ctx.arc(lx + lw / 2 + postOffset, ly + lh, r, Math.PI * 1.5, 0, false);
-      ctx.stroke();
-    },
-    formations: {
-      "futsal_31": { name: "3-1", positions: [{ code: "GK", x: 50, y: 88, isGk: true }, { code: "FIX", x: 50, y: 68 }, { code: "ALA", x: 22, y: 46 }, { code: "ALA", x: 78, y: 46 }, { code: "PIV", x: 50, y: 22 }] },
-      "futsal_22": { name: "2-2", positions: [{ code: "GK", x: 50, y: 88, isGk: true }, { code: "FIX", x: 30, y: 64 }, { code: "FIX", x: 70, y: 64 }, { code: "ALA", x: 30, y: 30 }, { code: "ALA", x: 70, y: 30 }] },
-      "futsal_40": { name: "4-0", positions: [{ code: "GK", x: 50, y: 88, isGk: true }, { code: "ALA", x: 18, y: 54 }, { code: "FIX", x: 38, y: 58 }, { code: "FIX", x: 62, y: 58 }, { code: "ALA", x: 82, y: 54 }] },
-      "futsal_211": { name: "2-1-1", positions: [{ code: "GK", x: 50, y: 88, isGk: true }, { code: "FIX", x: 30, y: 70 }, { code: "FIX", x: 70, y: 70 }, { code: "ALA", x: 50, y: 46 }, { code: "PIV", x: 50, y: 22 }] }
-    }
-  },
+ body {
+    background-color: #111113;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    user-select: none;
+  }
 
-  hockey: {
-    name: "Hockey",
-    bgColor: "#0284c7",
-    hasCategories: true,
-    categories: ["6v6", "8v8", "11v11"],
-    defaultFormation: "11v11_433",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.6">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <line x1="0" y1="25" x2="100" y2="25" stroke-dasharray="2,2" />
-          <line x1="0" y1="75" x2="100" y2="75" stroke-dasharray="2,2" />
-          <path d="M 26 0 A 20 18 0 0 0 45 18 L 55 18 A 20 18 0 0 0 74 0" />
-          <circle cx="50" cy="8" r="0.7" fill="rgba(255,255,255,0.5)" />
-          <path d="M 26 100 A 20 18 0 0 1 45 82 L 55 82 A 20 18 0 0 1 74 100" />
-          <circle cx="50" cy="92" r="0.7" fill="rgba(255,255,255,0.5)" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      const r = lw * 0.22;
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly, r, 0, Math.PI, false); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh, r, Math.PI, Math.PI * 2, false); ctx.stroke();
-    },
-    formations: {
-      "6v6_221": { category: "6v6", name: "2-2-1", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 30, y: 72 }, { code: "RB", x: 70, y: 72 }, { code: "LM", x: 30, y: 46 }, { code: "RM", x: 70, y: 46 }, { code: "CF", x: 50, y: 22 }] },
-      "6v6_212": { category: "6v6", name: "2-1-2", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 30, y: 72 }, { code: "RB", x: 70, y: 72 }, { code: "CM", x: 50, y: 48 }, { code: "LW", x: 32, y: 24 }, { code: "RW", x: 68, y: 24 }] },
-      "6v6_311": { category: "6v6", name: "3-1-1", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 22, y: 72 }, { code: "CB", x: 50, y: 74 }, { code: "RB", x: 78, y: 72 }, { code: "CM", x: 50, y: 46 }, { code: "CF", x: 50, y: 22 }] },
-      "8v8_331": { category: "8v8", name: "3-3-1", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 22, y: 72 }, { code: "CB", x: 50, y: 76 }, { code: "RB", x: 78, y: 72 }, { code: "LM", x: 22, y: 48 }, { code: "CM", x: 50, y: 48 }, { code: "RM", x: 78, y: 48 }, { code: "CF", x: 50, y: 22 }] },
-      "8v8_322": { category: "8v8", name: "3-2-2", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 22, y: 72 }, { code: "CB", x: 50, y: 76 }, { code: "RB", x: 78, y: 72 }, { code: "CM", x: 34, y: 48 }, { code: "CM", x: 66, y: 48 }, { code: "LW", x: 34, y: 24 }, { code: "RW", x: 66, y: 24 }] },
-      "8v8_232": { category: "8v8", name: "2-3-2", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "CB", x: 32, y: 74 }, { code: "CB", x: 68, y: 74 }, { code: "LM", x: 20, y: 48 }, { code: "CM", x: 50, y: 48 }, { code: "RM", x: 80, y: 48 }, { code: "LW", x: 34, y: 24 }, { code: "RW", x: 66, y: 24 }] },
-      "11v11_433": { category: "11v11", name: "4-3-3", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 15, y: 72 }, { code: "CB", x: 38, y: 76 }, { code: "CB", x: 62, y: 76 }, { code: "RB", x: 85, y: 72 }, { code: "LM", x: 24, y: 50 }, { code: "CM", x: 50, y: 52 }, { code: "RM", x: 76, y: 50 }, { code: "LW", x: 18, y: 24 }, { code: "CF", x: 50, y: 18 }, { code: "RW", x: 82, y: 24 }] },
-      "11v11_343": { category: "11v11", name: "3-4-3", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 24, y: 76 }, { code: "CB", x: 50, y: 78 }, { code: "RB", x: 76, y: 76 }, { code: "LM", x: 16, y: 50 }, { code: "CM", x: 38, y: 52 }, { code: "CM", x: 62, y: 52 }, { code: "RM", x: 84, y: 50 }, { code: "LW", x: 20, y: 24 }, { code: "CF", x: 50, y: 20 }, { code: "RW", x: 80, y: 24 }] },
-      "11v11_3331": { category: "11v11", name: "3-3-3-1", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 24, y: 76 }, { code: "CB", x: 50, y: 78 }, { code: "RB", x: 76, y: 76 }, { code: "LM", x: 22, y: 58 }, { code: "CM", x: 50, y: 60 }, { code: "RM", x: 78, y: 58 }, { code: "LW", x: 20, y: 38 }, { code: "CAM", x: 50, y: 40 }, { code: "RW", x: 80, y: 38 }, { code: "CF", x: 50, y: 18 }] },
-      "11v11_442": { category: "11v11", name: "4-4-2", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LB", x: 15, y: 72 }, { code: "CB", x: 38, y: 76 }, { code: "CB", x: 62, y: 76 }, { code: "RB", x: 85, y: 72 }, { code: "LM", x: 16, y: 48 }, { code: "CM", x: 38, y: 52 }, { code: "CM", x: 62, y: 52 }, { code: "RM", x: 84, y: 48 }, { code: "CF", x: 36, y: 22 }, { code: "CF", x: 64, y: 22 }] },
-      "11v11_532": { category: "11v11", name: "5-3-2", positions: [{ code: "GK", x: 50, y: 91, isGk: true }, { code: "LWB", x: 14, y: 68 }, { code: "CB", x: 30, y: 76 }, { code: "CB", x: 50, y: 78 }, { code: "CB", x: 70, y: 76 }, { code: "RWB", x: 86, y: 68 }, { code: "CM", x: 30, y: 48 }, { code: "CM", x: 50, y: 52 }, { code: "CM", x: 70, y: 48 }, { code: "CF", x: 36, y: 22 }, { code: "CF", x: 64, y: 22 }] }
-    }
-  },
+/* Header: compacter teamkolommen, meer lucht rond klok en grotere status-tekst */
+  .header-card {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #1c1c1e;
+    padding: 8px 10px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2c2c2e;
+  }
+  .spirit-badge,
+  .opp-badge {
+    width: 48px;
+    height: 48px;
+  }
+  .opp-badge {
+    border-radius: 50%;
+    background: #16a34a;
+    border: 2px solid #4ade80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .opp-badge:active {
+    transform: scale(0.94);
+    border-color: #facc15;
+  }
 
-  basketball: {
-    name: "Basketball",
-    bgColor: "#c26d2d",
-    hasCategories: true,
-    categories: ["4v4", "5v5"],
-    defaultFormation: "5v5_5out",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.65">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <circle cx="50" cy="50" r="11" />
-          <rect x="36" y="0" width="28" height="19" />
-          <circle cx="50" cy="19" r="7" />
-          <path d="M 14 0 L 14 14 A 36 30 0 0 0 86 14 L 86 0" />
-          <rect x="36" y="81" width="28" height="19" />
-          <circle cx="50" cy="81" r="7" />
-          <path d="M 14 100 L 14 86 A 36 30 0 0 1 86 86 L 86 100" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.11, 0, Math.PI * 2); ctx.stroke();
-      const kw = lw * 0.28, kh = lh * 0.19;
-      ctx.strokeRect(lx + (lw - kw) / 2, ly, kw, kh);
-      ctx.strokeRect(lx + (lw - kw) / 2, ly + lh - kh, kw, kh);
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + kh * 0.4, lw * 0.34, 0.1 * Math.PI, 0.9 * Math.PI, false); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh - kh * 0.4, lw * 0.34, 1.1 * Math.PI, 1.9 * Math.PI, false); ctx.stroke();
-    },
-    formations: {
-      "4v4_4out": {
-        category: "4v4",
-        name: "4-Out",
-        positions: [
-          { code: "G", x: 34, y: 64, isGk: false },
-          { code: "G", x: 66, y: 64, isGk: false },
-          { code: "F", x: 18, y: 30, isGk: false },
-          { code: "F", x: 82, y: 30, isGk: false }
-        ]
-      },
-      "4v4_3out1in": {
-        category: "4v4",
-        name: "3-Out-1-In",
-        positions: [
-          { code: "PG", x: 50, y: 66, isGk: false },
-          { code: "SG", x: 20, y: 48, isGk: false },
-          { code: "SF", x: 80, y: 48, isGk: false },
-          { code: "C", x: 50, y: 26, isGk: false }
-        ]
-      },
-      "4v4_22": {
-        category: "4v4",
-        name: "2-2",
-        positions: [
-          { code: "PG", x: 34, y: 60, isGk: false },
-          { code: "SG", x: 66, y: 60, isGk: false },
-          { code: "SF", x: 34, y: 28, isGk: false },
-          { code: "PF", x: 66, y: 28, isGk: false }
-        ]
-      },
-      "5v5_5out": {
-        category: "5v5",
-        name: "5-Out",
-        positions: [
-          { code: "PG", x: 50, y: 74, isGk: false },
-          { code: "SG", x: 22, y: 58, isGk: false },
-          { code: "SF", x: 78, y: 58, isGk: false },
-          { code: "PF", x: 16, y: 26, isGk: false },
-          { code: "C", x: 84, y: 26, isGk: false }
-        ]
-      },
-      "5v5_4out1in": {
-        category: "5v5",
-        name: "4-Out-1-In",
-        positions: [
-          { code: "PG", x: 50, y: 72, isGk: false },
-          { code: "SG", x: 20, y: 54, isGk: false },
-          { code: "SF", x: 80, y: 54, isGk: false },
-          { code: "PF", x: 16, y: 26, isGk: false },
-          { code: "C", x: 56, y: 28, isGk: false }
-        ]
-      },
-      "5v5_14high": {
-        category: "5v5",
-        name: "1-4 High",
-        positions: [
-          { code: "PG", x: 50, y: 70, isGk: false },
-          { code: "SG", x: 16, y: 46, isGk: false },
-          { code: "SF", x: 38, y: 46, isGk: false },
-          { code: "PF", x: 62, y: 46, isGk: false },
-          { code: "C", x: 84, y: 46, isGk: false }
-        ]
-      },
-      "5v5_horns": {
-        category: "5v5",
-        name: "Horns",
-        positions: [
-          { code: "PG", x: 50, y: 70, isGk: false },
-          { code: "PF", x: 34, y: 46, isGk: false },
-          { code: "C", x: 66, y: 46, isGk: false },
-          { code: "SG", x: 14, y: 22, isGk: false },
-          { code: "SF", x: 86, y: 22, isGk: false }
-        ]
-      },
-      "5v5_23zone": {
-        category: "5v5",
-        name: "2-3-Zone",
-        positions: [
-          { code: "PG", x: 36, y: 56, isGk: false },
-          { code: "SG", x: 64, y: 56, isGk: false },
-          { code: "SF", x: 20, y: 28, isGk: false },
-          { code: "C", x: 50, y: 24, isGk: false },
-          { code: "PF", x: 80, y: 28, isGk: false }
-        ]
-      },
-      "5v5_32zone": {
-        category: "5v5",
-        name: "3-2-Zone",
-        positions: [
-          { code: "SG", x: 22, y: 52, isGk: false },
-          { code: "PG", x: 50, y: 58, isGk: false },
-          { code: "SF", x: 78, y: 52, isGk: false },
-          { code: "PF", x: 32, y: 26, isGk: false },
-          { code: "C", x: 68, y: 26, isGk: false }
-        ]
+  .team-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 74px;
+    max-width: 78px;
+    gap: 3px;
+    cursor: pointer;
+  }
+  
+    .team-label {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #ffffff;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+
+  .score-pill {
+    flex: 1;
+    margin: 0 6px;
+    background: #242427;
+    border: 1px solid #38383d;
+    border-radius: 999px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .score-circle {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #09090b;
+    border: 2px solid #3f3f46;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 900;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .score-circle:active {
+    transform: scale(0.94);
+    border-color: #facc15;
+  }
+ .time-center {
+    flex: 1;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .time-display {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    background: #323236;
+    padding: 2px 10px;
+    border-radius: 999px;
+    line-height: 1.2;
+  }
+  .status-pill.running {
+    background: #16a34a;
+    color: #ffffff;
+  }
+  .status-pill.ended {
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  /* Sub-header direct tegen header-card aan en vastgepind onder de header */
+  .sub-control-bar {
+    position: sticky;
+    top: 86px;
+    z-index: 29;
+    background: #18181b;
+    padding: 7px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #27272a;
+    min-height: 64px;
+  }
+.formation-pill-btn {
+    background: #052e16;
+    border: 2px solid #16a34a;
+    color: #4ade80;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    justify-self: start;
+  }
+  .formation-pill-btn:active {
+    transform: scale(0.95);
+  }
+  .clock-controls-center { justify-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .round-icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #52525b; background: #27272a; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
+  .round-icon-btn:active { transform: scale(0.93); }
+  .round-icon-btn svg { width: 20px; height: 20px; }
+  .round-icon-btn.start { background: #16a34a; border-color: #4ade80; color: #ffffff; }
+  .round-icon-btn.pause { background: #d97706; border-color: #fbbf24; color: #ffffff; }
+  .round-icon-btn.end { background: #dc2626; border-color: #f87171; color: #ffffff; }
+  .round-icon-btn.reset { background: #1d4ed8; border-color: #60a5fa; color: #ffffff; }
+ .sport-badge-label {
+    justify-self: end;
+    font-size: 14px;
+    font-weight: 900;
+    color: #a1a1aa;
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* Line-up blocks bar + inline +/- buttons */
+  .blocks-bar { background: #18181b; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #27272a; overflow-x: auto; }
+  .blocks-scroll { display: flex; align-items: center; gap: 8px; flex: 1; overflow-x: auto; }
+  .block-btn { min-width: 38px; height: 38px; padding: 0 8px; border-radius: 50%; background: #27272a; border: 2px solid #52525b; color: #ffffff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s; flex-shrink: 0; }
+  .block-btn.active { background: #16a34a; border-color: #4ade80; box-shadow: 0 0 10px rgba(22,163,74,0.5); }
+  .block-btn.preview { background: #facc15; border-color: #ffffff; color: #000000; transform: scale(1.08); }
+  .block-adj-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .block-adj-btn { width: 34px; height: 34px; border-radius: 50%; background: #27272a; border: 1.5px solid #52525b; color: #ffffff; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1; }
+  .block-adj-btn:active { border-color: #facc15; color: #facc15; }
+
+  /* Square Pitch */
+ .pitch-wrapper { width: 100%; aspect-ratio: 1 / 1; background: #16a34a; position: relative; overflow: hidden; border-top: 2px solid rgba(255,255,255,0.45); border-bottom: 2px solid rgba(255,255,255,0.45); transition: background-color 0.4s ease; }
+
+ 
+  .pitch-lines { position: absolute; inset: 8px; pointer-events: none; }
+  .pitch-share-btn { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(24, 24, 27, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.45); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+  .pitch-share-btn:active { transform: scale(0.92); border-color: #facc15; color: #facc15; }
+
+  /* Player Node */
+  .player-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; }
+
+ .ball { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: -0.3px; font-weight: 900; position: relative; border: 2px solid rgba(0,0,0,0.35); }
+
+ .ball.field { background: #facc15; color: #000000; }
+  .ball.gk { background: #ea580c; color: #ffffff; border-color: #fdba74; }
+  .ball.bench { background: #27272a; color: #ffffff; border: 2px solid #ffffff; }
+  .ball.selected { box-shadow: 0 0 0 4px #ffffff, 0 0 14px #facc15; transform: scale(1.1); }
+  .min-badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 999px; background: #ffffff; color: #000000; border: 1.5px solid #000000; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  .player-node .player-name { margin-top: 3px; font-size: 14px; font-weight: 900; color: #ffffff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+  .bench-slot .player-name { margin-top: 3px; font-size: 12px; font-weight: 900; color: #ffffff; white-space: nowrap; }
+
+  /* Bench */
+  .bench-bar { background: #052e16; padding: 12px 4px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; border-bottom: 1px solid #14532d; }
+  .bench-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+
+#tab-formatie {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+  }
+ 
+  /* Tabs: Setup & Playing Time */
+  .tab-view { display: none; padding: 12px; flex: 1; }
+  .tab-view.active { display: block; }
+  .setup-card { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .setup-step-label { font-size: 12px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .chip-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice-chip { padding: 11px 8px; border-radius: 10px; border: 2px solid #3f3f46; background: #27272a; color: #ffffff; font-size: 14px; font-weight: 900; cursor: pointer; text-align: center; }
+  .choice-chip.active { border-color: #16a34a; background: #052e16; color: #4ade80; }
+  .choice-chip.gold.active { border-color: #facc15; background: #422006; color: #facc15; }
+
+  .section-title { font-size: 15px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 8px; }
+  .list-row { background: #18181b; border: 1px solid #2c2c2e; border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .row-left { display: flex; align-items: center; gap: 10px; }
+  .dot-green { width: 12px; height: 12px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
+  .row-name { font-size: 16px; font-weight: 900; color: #ffffff; }
+  .circle-action { width: 34px; height: 34px; border-radius: 50%; border: none; font-size: 20px; font-weight: 900; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-red { background: #ef4444; }
+  .btn-green { background: #16a34a; }
+
+  .team-manage { margin-top: 14px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; }
+  .add-form { display: flex; gap: 8px; margin-bottom: 12px; }
+  .add-input { flex: 1; background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 10px 12px; color: #ffffff; font-size: 16px; font-weight: 800; }
+  .add-btn { background: #16a34a; color: #ffffff; border: none; border-radius: 10px; padding: 0 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .del-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .del-chip { background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+  /* Bottom Navigation: Setup | Match | Stats */
+ .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 82px;
+    padding: 8px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #18181b;
+    border-top: 1px solid #2c2c2e;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    z-index: 20;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.55);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 2px;
+    cursor: pointer;
+    opacity: 1;
+  }
+  .nav-btn.active {
+    color: #4ade80;
+  }
+  .nav-btn svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.5;
+  }
+  .nav-btn.active svg {
+    stroke-width: 3;
+  }
+  .nav-btn span {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+  }
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: #1c1c1e; border: 1px solid #3f3f46; border-radius: 18px; width: 100%; max-width: 380px; padding: 18px; max-height: 85vh; overflow-y: auto; position: relative; }
+  .modal-title { font-size: 19px; font-weight: 900; margin-bottom: 14px; text-align: center; }
+  .modal-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 900; margin-bottom: 10px; cursor: pointer; color: #ffffff; background: #27272a; }
+  .modal-btn.green { background: #16a34a; }
+  .picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pick-btn { padding: 12px 8px; border-radius: 10px; border: 2px solid #3f3f46; background: #27272a; color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .pick-btn.chosen { border-color: #facc15; background: #422006; color: #facc15; }
+  .goal-log { margin-top: 10px; border-top: 1px solid #2c2c2e; padding-top: 8px; font-size: 13px; font-weight: 800; color: #d4d4d8; }
+
+  /* Match Summary */
+  .summary-header-score { background: #242427; border: 1px solid #38383d; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
+  .summary-teams { font-size: 14px; font-weight: 800; color: #a1a1aa; margin-bottom: 4px; }
+  .summary-big-score { font-size: 32px; font-weight: 900; color: #ffffff; letter-spacing: 1px; }
+  .timeline-card { background: #18181b; border: 1px solid #2c2c2e; border-radius: 14px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .tl-row { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; }
+  .tl-row.left { justify-content: flex-start; color: #d4d4d8; }
+  .tl-row.right { justify-content: flex-end; color: #ffffff; }
+  .tl-min { font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .tl-assist { color: #a1a1aa; font-weight: 700; }
+  .tl-pill { padding: 2px 9px; border-radius: 999px; border: 1px solid #52525b; background: #27272a; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .tl-pill.team { color: #4ade80; }
+  .tl-pill.opp { color: #f87171; }
+  .summary-sub-title { font-size: 13px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px; }
+
+  /* Playing time tab & visual bar */
+  .speeltijd-card { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .st-top-row { display: flex; justify-content: space-between; align-items: center; }
+  .st-name { font-size: 17px; font-weight: 900; color: #ffffff; }
+  .st-min { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .st-bar-bg { width: 100%; height: 6px; background: #27272a; border-radius: 999px; overflow: hidden; position: relative; }
+  .st-bar-fill { height: 100%; background: #16a34a; border-radius: 999px; transition: width 0.3s ease; }
+
+  .min-red { color: #ef4444; }
+  .min-yellow { color: #facc15; }
+  .min-green { color: #4ade80; }
+  .min-blue { color: #38bdf8; }
+
+/* Stats sub-tabs & buttons */
+  .stats-subtab { flex: 1; padding: 10px; border-radius: 10px; border: 2px solid #3f3f46; background: #27272a; color: #a1a1aa; font-size: 14px; font-weight: 900; cursor: pointer; }
+  .stats-subtab.active { border-color: #16a34a; background: #052e16; color: #4ade80; }
+  .save-match-btn { background: #16a34a; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+  .save-match-btn:disabled { background: #27272a; color: #4ade80; border: 1px solid #16a34a; }
+  .stats-table { width: 100%; border-collapse: collapse; background: #1c1c1e; border-radius: 12px; overflow: hidden; }
+  .stats-table th, .stats-table td { padding: 10px 8px; border-bottom: 1px solid #2c2c2e; font-size: 14px; font-weight: 800; }
+  .stats-table th { font-size: 12px; color: #a1a1aa; text-transform: uppercase; }
+
+/* Stats: W/D/L bollen & Pie diagram */
+  .wdl-grid { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .wdl-list { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .wdl-row { display: flex; align-items: center; gap: 10px; }
+  .wdl-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; flex-shrink: 0; }
+  .wdl-dot.win { background: #16a34a; color: #ffffff; border: 2px solid #4ade80; }
+  .wdl-dot.draw { background: #facc15; color: #000000; border: 2px solid #fef08a; }
+  .wdl-dot.loss { background: #dc2626; color: #ffffff; border: 2px solid #f87171; }
+  .wdl-label { font-size: 15px; font-weight: 900; color: #ffffff; }
+
+  .wdl-pie { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+  .wdl-pie-inner { width: 68px; height: 68px; border-radius: 50%; background: #1c1c1e; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .wdl-pie-pct { font-size: 18px; font-weight: 900; color: #ffffff; line-height: 1; }
+  .wdl-pie-sub { font-size: 10px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; margin-top: 2px; }
+
+  /* Stats: Top 5 & Gemiddelde goals */
+  .stat-rank-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #18181b; border: 1px solid #27272a; border-radius: 10px; margin-bottom: 6px; }
+  .stat-rank-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #ffffff; }
+  .stat-rank-num { width: 22px; height: 22px; border-radius: 50%; background: #27272a; color: #a1a1aa; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .stat-rank-val { font-size: 14px; font-weight: 900; color: #4ade80; font-variant-numeric: tabular-nums; }
+
+  .avg-goals-bar { display: flex; align-items: center; justify-content: space-around; gap: 12px; padding: 6px 0; }
+  .avg-goal-item { display: flex; align-items: center; gap: 10px; }
+  .avg-goal-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+  .avg-goal-badge.plus { background: #16a34a; color: #ffffff; border: 2px solid #4ade80; }
+  .avg-goal-badge.minus { background: #dc2626; color: #ffffff; border: 2px solid #f87171; }
+  .avg-goal-val { font-size: 20px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .avg-goal-lbl { font-size: 11px; font-weight: 800; color: #a1a1aa; text-transform: uppercase; }
+
+.collapse-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+  }
+  .collapse-summary {
+    font-size: 16px;
+    font-weight: 900;
+    color: #4ade80;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .collapse-chevron {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .collapse-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stacked-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+ .stats-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stats-meta-time {
+    font-size: 12px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .goal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #18181b;
+    border: 1px solid #27272a;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .goal-row.for {
+    border-left: 3px solid #4ade80;
+  }
+  .goal-row.against {
+    border-left: 3px solid #f87171;
+  }
+  .stat-bar-track {
+    width: 100%;
+    height: 7px;
+    background: #27272a;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+.goals-split-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .goals-divider {
+    width: 1px;
+    height: 54px;
+    background: #2c2c2e;
+  }
+  .goals-stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .goals-stat-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .goals-stat-num {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .goals-stat-num.for {
+    color: #4ade80;
+  }
+  .goals-stat-num.against {
+    color: #f87171;
+  }
+  .goals-stat-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .goals-balance-wrap {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #27272a;
+  }
+  .goals-balance-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .goals-dual-bar {
+    height: 8px;
+    width: 100%;
+    border-radius: 999px;
+    background: #27272a;
+    overflow: hidden;
+    display: flex;
+  }
+  .goals-bar-for {
+    height: 100%;
+    background: #16a34a;
+    transition: width 0.3s ease;
+  }
+  .goals-bar-against {
+    height: 100%;
+    background: #dc2626;
+    transition: width 0.3s ease;
+  }
+.match-score-split {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .match-team-box {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .match-team-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .match-big-num {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .match-tl-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .match-tl-badge.for {
+    background: #16a34a;
+    color: #ffffff;
+    border: 1.5px solid #4ade80;
+  }
+  .match-tl-badge.against {
+    background: #dc2626;
+    color: #ffffff;
+    border: 1.5px solid #f87171;
+  }
+  .match-player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .match-player-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .match-player-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+.goals-balance-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .goal-row.draw {
+    border-left: 3px solid #facc15;
+  }
+
+
+
+ 
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header-card" id="headerCard"></div>
+
+
+<!-- Tab 1: Match -->
+  <div id="tab-formatie">
+    <div class="sub-control-bar" id="subControlBar"></div>
+    <div class="blocks-bar" id="blocksBar"></div>
+   
+    <div class="pitch-wrapper" id="pitchWrapper"> 
+      <div class="pitch-lines" id="pitchLines"></div>
+      <div id="pitchPlayers"></div>
+      <button class="pitch-share-btn" onclick="shareLineup()" title="Share Line-Up">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+    <div class="bench-bar" id="benchBar"></div>
+  </div>
+
+ <!-- Tab 2: Setup -->
+  <div class="tab-view active" id="tab-setup"></div>
+ 
+<!-- Tab 3: Stats -->
+<div id="tab-speeltijd" class="tab-view">
+  <div class="setup-card" style="padding:10px;">
+    <div class="chip-grid">
+      <button type="button" id="subtab-this-match" class="choice-chip active" onclick="switchStatsSubTab('match')">This Match</button>
+      <button type="button" id="subtab-season" class="choice-chip" onclick="switchStatsSubTab('season')">Season</button>
+    </div>
+  </div>
+
+  <div id="statsMatchView"></div>
+  <div id="statsSeasonView" style="display:none;"></div>
+</div>
+
+<!-- Bottom Nav: Setup | Match | Stats -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('setup')" id="nav-setup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Setup</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('formatie')" id="nav-formatie">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Match</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('speeltijd')" id="nav-speeltijd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+    <span>Stats</span>
+  </button>
+</div>
+
+<!-- Quick Formation Picker Modal (from top-left pill) -->
+<div class="modal-backdrop" id="quickFormationModal" onclick="closeModals(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="quickFormationTitle">Select Formation</div>
+    <div id="quickFormationList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+    <button class="modal-btn" onclick="closeModals()">Close</button>
+  </div>
+</div>
+
+ 
+  <!-- Match Overview & Share Modal -->
+  <div class="modal-backdrop" id="summaryModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Match Overview</div>
+      <div id="summaryContent"></div>
+      <button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;" onclick="shareMatchSummary()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span>Share</span>
+      </button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+ 
+ <!-- Team Settings Modal -->
+  <div class="modal-backdrop" id="teamModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Team Name</div>
+      <label style="font-size:12px;color:#a1a1aa;margin-bottom:4px;display:block;">Team name:</label>
+      <input type="text" id="teamNameInput" class="add-input" style="width:100%;margin-bottom:14px;" placeholder="E.g. My Team">
+
+      <button class="modal-btn green" onclick="saveTeamSettings()">Save</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+ 
+  <!-- Add Line-Up Block Modal -->
+  <div class="modal-backdrop" id="addLineupModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">+ Add Line-Up Block</div>
+      <label style="font-size:12px;color:#a1a1aa;margin-bottom:6px;display:block;">Select minute for this line-up:</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <input type="range" id="lineupMinRange" min="0" max="90" value="15" style="flex:1;" oninput="document.getElementById('lineupMinVal').textContent = this.value + ' min'">
+        <span id="lineupMinVal" style="font-size:18px;font-weight:900;color:#facc15;width:60px;text-align:right;">15 min</span>
+      </div>
+      <button class="modal-btn green" onclick="confirmAddLineup()">Add Line-Up Block</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Remove Line-Up Block Modal -->
+  <div class="modal-backdrop" id="editLineupModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Remove Line-Up Block</div>
+      <div id="lineupSelectList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto;"></div>
+      <button class="modal-btn" style="background:#dc2626;" onclick="executeDeleteLineupSelected()">Delete Selected Block</button>
+      <button class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+ <!-- Team Goal Modal -->
+<div class="modal-backdrop" id="spiritGoalModal" onclick="closeModals(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="goalModalTitle">Goal</div>
+
+    <div id="bballPointsSection" style="display:none;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#38bdf8;">Points:</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="bballPointsGrid">
+        <button type="button" class="modal-btn" data-pts="1" onclick="selectBballPoints(1)" style="margin:0;background:#0284c7;">+1</button>
+        <button type="button" class="modal-btn green" data-pts="2" onclick="selectBballPoints(2)" style="margin:0;">+2</button>
+        <button type="button" class="modal-btn" data-pts="3" onclick="selectBballPoints(3)" style="margin:0;background:#7c3aed;">+3</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" id="btnSelectScorer" onclick="startGoalFieldPick('scorer')" style="padding:12px 8px;border-radius:10px;border:2px solid #3f3f46;background:#27272a;color:#ffffff;font-size:14px;font-weight:900;cursor:pointer;">
+        Select Scorer
+      </button>
+      <button type="button" id="btnSelectAssist" onclick="startGoalFieldPick('assist')" style="padding:12px 8px;border-radius:10px;border:2px solid #3f3f46;background:#27272a;color:#ffffff;font-size:14px;font-weight:900;cursor:pointer;">
+        Select Assist
+      </button>
+    </div>
+
+    <div id="goalPickerStatus" style="font-size:13px;font-weight:800;color:#d4d4d8;text-align:center;margin-bottom:12px;">
+      Scorer: — · Assist: None
+    </div>
+
+    <button type="button" id="defaultSaveGoalBtn" class="modal-btn green" onclick="confirmSpiritGoal()">Save Goal</button>
+    <button type="button" id="bballSaveGoalBtn" class="modal-btn green" style="display:none;" onclick="confirmSpiritGoal()">Save Points</button>
+    <button type="button" class="modal-btn" style="background:#dc2626;" onclick="removeSpiritGoal()">Remove Last Goal</button>
+    <button type="button" class="modal-btn" onclick="closeGoalModalReset()">Close</button>
+   
+  </div>
+</div>
+
+  <!-- Opponent Goal Modal -->
+  <div class="modal-backdrop" id="oppGoalModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Opponent Score</div>
+
+      <div id="bballOppPointsGrid" style="display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <button type="button" class="modal-btn" onclick="changeOppScore(1)" style="margin:0;background:#0284c7;">+1</button>
+        <button type="button" class="modal-btn green" onclick="changeOppScore(2)" style="margin:0;">+2</button>
+        <button type="button" class="modal-btn" onclick="changeOppScore(3)" style="margin:0;background:#7c3aed;">+3</button>
+      </div>
+
+      <div id="defaultOppScoreBtns">
+        <button type="button" class="modal-btn green" onclick="changeOppScore(1)">+1 Opponent Goal</button>
+       
+      </div>
+      <button type="button" class="modal-btn" style="background:#dc2626;" onclick="changeOppScore(-1)">Remove Last Goal</button>
+     <button type="button" class="modal-btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+ 
+<div class="modal-backdrop" id="supportModal" onclick="closeModals(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">Support</div>
+      <div style="text-align:center;padding:6px 0 16px;">
+        <p style="font-size:15px;font-weight:800;color:#ffffff;line-height:1.45;margin-bottom:12px;">
+          Do you have a question, feedback, or just want to get in touch?
+        </p>
+        <a href="mailto:da-pitch@outlook.com?subject=Da%20Pitch%20Feedback" style="font-size:15px;font-weight:800;color:#facc15;text-decoration:underline;display:inline-block;">
+          da-pitch@outlook.com
+        </a>
+      </div>
+      <button type="button" class="modal-btn" onclick="closeSupportModal()">Close</button>
+    </div>
+  </div>
+ 
+<script src="sports-config.js"></script>
+<script>
+let POSITIONS = [];
+let LINEUPS = { 0: [] };
+let activeTab = "setup";
+let matchSettingsOpen = false;
+
+
+let squadManageOpen = false;
+
+function toggleSquadManage() {
+  squadManageOpen = !squadManageOpen;
+  renderSetupTab();
+}
+ 
+function toggleMatchSettings() {
+  matchSettingsOpen = !matchSettingsOpen;
+  renderSetupTab();
+}
+
+ 
+let state = {
+  players: [],
+  absent: [],
+  minutes: {},
+  activeField: [],
+  activeBlock: 0,
+  previewBlock: null,
+  selectedPlayer: null,
+  spiritScore: 0,
+  oppScore: 0,
+
+ isHome: true,
+  clubName: "",
+  teamName: "My Team",
+  oppClub: "",
+  oppTeam: "",
+  status: "Ready",
+  elapsedSec: 0,
+  lastTick: null,
+  goals: [],
+  teamName: "My Team",
+  customLogo: "app-icon.png",
+  sport: "football",
+  formationType: "11v11_433",
+  formationCategory: "11v11",
+  simSpeed: 1
+};
+
+
+const STORAGE_KEY_HISTORY = "daPitchHistoryV1";
+let activeStatsSubTab = "match";
+
+function loadMatchHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveMatchHistory(matches) {
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(matches));
+  } catch (e) {}
+}
+
+function handleSaveMatchClick() {
+  const presentPlayers = (state.players || []).filter(p => !state.absent.includes(p));
+  const spiritGoals = (state.goals || []).filter(g => !g.team || g.team === "spirit");
+
+  const record = {
+    id: `match_${Date.now()}`,
+    date: new Date().toISOString(),
+    sport: state.sport || "football",
+    isHome: Boolean(state.isHome),
+    ownClub: (state.clubName || "").trim(),
+    ownTeam: (state.teamName || "My Team").trim(),
+    oppClub: (state.oppClub || "").trim(),
+    oppTeam: (state.oppTeam || "").trim(),
+    ownScore: Number(state.spiritScore) || 0,
+    oppScore: Number(state.oppScore) || 0,
+    elapsedSec: Number(state.elapsedSec) || 0,
+    goals: spiritGoals.map(g => ({
+      min: g.min,
+      scorer: g.scorer || "",
+      assist: g.assist || "None",
+      points: Number(g.points) || 1
+    })),
+    players: presentPlayers.map(name => ({
+      name,
+      minutes: Number(state.minutes[name]) || 0
+    }))
+  };
+
+  const history = loadMatchHistory();
+  history.unshift(record);
+  saveMatchHistory(history);
+
+  const btn = document.getElementById("saveMatchBtn");
+  if (btn) {
+    btn.textContent = "Saved ✓";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = "Save Match";
+      btn.disabled = false;
+    }, 1500);
+  }
+}
+
+function handleDeleteMatch(matchId) {
+  if (!confirm("Delete this saved match from season stats?")) return;
+  const updated = loadMatchHistory().filter(m => m.id !== matchId);
+  saveMatchHistory(updated);
+  renderStatsTab();
+}
+
+function handleDeleteAllMatches() {
+  if (!confirm("Delete all saved matches from season stats?")) return;
+  saveMatchHistory([]);
+  renderStatsTab();
+}
+
+
+ 
+function switchStatsSubTab(subTab) {
+  activeStatsSubTab = subTab;
+  document.getElementById("statsMatchView").style.display = subTab === "match" ? "block" : "none";
+  document.getElementById("statsSeasonView").style.display = subTab === "season" ? "block" : "none";
+  document.getElementById("subtab-this-match").classList.toggle("active", subTab === "match");
+  document.getElementById("subtab-season").classList.toggle("active", subTab === "season");
+  renderStatsTab();
+}
+
+function renderStatsTab() {
+  if (activeStatsSubTab === "match") {
+    renderThisMatchView();
+  } else {
+    renderSeasonView();
+  }
+}
+
+function renderThisMatchView() {
+  const container = document.getElementById("statsMatchView");
+  if (!container) return;
+
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+
+  const leftIsOwn = state.isHome;
+  const rightIsOwn = !state.isHome;
+  const leftColor = "#ffffff";
+  const rightColor = "#ffffff";
+
+  const timeline = typeof buildTimelineData === "function" ? buildTimelineData() : [];
+  const goalsHtml = timeline.length
+    ? timeline.map(item => {
+        const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
+          ? ` (${item.assist})`
+          : "";
+        const [homePart = "0", awayPart = "0"] = String(item.scoreStr || "0-0").split("-");
+
+        let leftValColor = "#ffffff";
+        let rightValColor = "#ffffff";
+        if (item.isHomeGoal) {
+          leftValColor = item.isSpirit ? "#4ade80" : "#f87171";
+        } else {
+          rightValColor = item.isSpirit ? "#4ade80" : "#f87171";
+        }
+
+        const badgeClass = item.isSpirit ? "for" : "against";
+        const badgeSymbol = item.isSpirit ? "+" : "−";
+        const rowSideClass = item.isSpirit ? "for" : "against";
+
+        return `
+          <div class="goal-row ${rowSideClass}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;">
+              <span class="match-tl-badge ${badgeClass}">${badgeSymbol}</span>
+              <span style="color:#a1a1aa;flex-shrink:0;">${item.min}'</span>
+              <span style="color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.scorer}${assistTxt}</span>
+            </div>
+            <div style="flex-shrink:0;font-weight:900;font-variant-numeric:tabular-nums;">
+              <span style="color:${leftValColor};">${homePart}</span>
+              <span style="color:#ffffff;"> - </span>
+              <span style="color:${rightValColor};">${awayPart}</span>
+            </div>
+          </div>`;
+      }).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No goals logged yet</div>`;
+
+  const presentPlayers = (state.players || [])
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+
+  const matchMin = Math.max(1, Math.floor((Number(state.elapsedSec) || 0) / 60));
+  const maxPlayerMin = Math.max(1, ...presentPlayers.map(p => Number(state.minutes[p]) || 0));
+
+  const playTimeHtml = presentPlayers.map(name => {
+    const mins = Number(state.minutes[name]) || 0;
+    const barPct = Math.min(100, Math.round((mins / maxPlayerMin) * 100));
+    const sharePct = Math.min(100, Math.round((mins / matchMin) * 100));
+    const color = sharePct >= 75 ? "#4ade80" : sharePct >= 40 ? "#facc15" : "#60a5fa";
+    return `
+      <div style="margin-bottom:10px;">
+        <div class="match-player-row">
+          <div class="match-player-left">
+            <span class="match-player-dot" style="background:${color};"></span>
+            <span style="color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${name}</span>
+          </div>
+          <span style="color:${color};flex-shrink:0;font-variant-numeric:tabular-nums;">${mins}' (${sharePct}%)</span>
+        </div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${barPct}%;background:${color};"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  const shareSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
+
+  container.innerHTML = `
+    <div class="setup-card">
+      <div class="setup-step-label">Match Overview</div>
+      <div class="match-score-split">
+        <div class="match-team-box">
+          <div class="match-team-name">${leftName}</div>
+          <div class="match-big-num" style="color:${leftColor};">${leftScore}</div>
+        </div>
+        <div class="goals-divider"></div>
+        <div class="match-team-box">
+          <div class="match-team-name">${rightName}</div>
+          <div class="match-big-num" style="color:${rightColor};">${rightScore}</div>
+        </div>
+      </div>
+      <div class="stats-meta-time">Clock: ${formatTimeMMSS(state.elapsedSec || 0)} · ${state.status}</div>
+      <div class="stats-action-row">
+        <button type="button" class="choice-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
+          ${shareSvg}<span>Share Overview</span>
+        </button>
+        <button type="button" id="saveMatchBtn" class="choice-chip" onclick="handleSaveMatchClick()">
+          Save Match
+        </button>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Score Progression</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${goalsHtml}
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Playing Time</div>
+      ${playTimeHtml || '<div style="color:#71717a;font-weight:800;font-size:13px;">No players</div>'}
+    </div>
+  `;
+}
+ 
+ 
+function renderSeasonView() {
+  const container = document.getElementById("statsSeasonView");
+  if (!container) return;
+
+  const matches = loadMatchHistory();
+  const totalMatches = matches.length;
+  const won = matches.filter(m => (Number(m.ownScore) || 0) > (Number(m.oppScore) || 0)).length;
+  const draw = matches.filter(m => (Number(m.ownScore) || 0) === (Number(m.oppScore) || 0)).length;
+  const lost = matches.filter(m => (Number(m.ownScore) || 0) < (Number(m.oppScore) || 0)).length;
+
+  const winPct = totalMatches ? Math.round((won / totalMatches) * 100) : 0;
+
+  let donutGradient = "#27272a 0% 100%";
+  if (totalMatches > 0) {
+    const winDeg = (won / totalMatches) * 360;
+    const drawDeg = winDeg + (draw / totalMatches) * 360;
+    donutGradient = `conic-gradient(#16a34a 0deg ${winDeg}deg, #facc15 ${winDeg}deg ${drawDeg}deg, #dc2626 ${drawDeg}deg 360deg)`;
+  }
+
+  const goalsFor = matches.reduce((sum, m) => sum + (Number(m.ownScore) || 0), 0);
+  const goalsAgainst = matches.reduce((sum, m) => sum + (Number(m.oppScore) || 0), 0);
+  const totalGoals = goalsFor + goalsAgainst;
+  const forSharePct = totalGoals > 0 ? Math.round((goalsFor / totalGoals) * 100) : 50;
+  const againstSharePct = totalGoals > 0 ? 100 - forSharePct : 50;
+
+  const goalDiff = goalsFor - goalsAgainst;
+  const goalDiffColor = goalDiff > 0 ? "#4ade80" : goalDiff < 0 ? "#f87171" : "#ffffff";
+  const goalDiffLabel = goalDiff > 0 ? `+${goalDiff} diff` : `${goalDiff} diff`;
+
+  const avgFor = totalMatches ? (goalsFor / totalMatches).toFixed(1) : "0.0";
+  const avgAgainst = totalMatches ? (goalsAgainst / totalMatches).toFixed(1) : "0.0";
+  const avgDiffNum = totalMatches ? ((goalsFor - goalsAgainst) / totalMatches) : 0;
+  const avgDiffColor = avgDiffNum > 0 ? "#4ade80" : avgDiffNum < 0 ? "#f87171" : "#ffffff";
+  const avgDiffLabel = avgDiffNum > 0
+    ? `+${avgDiffNum.toFixed(1)} per match`
+    : `${avgDiffNum.toFixed(1)} per match`;
+
+  const scorerCounts = {};
+  const assistCounts = {};
+  const seasonMins = {};
+
+  matches.forEach(m => {
+    (m.goals || []).forEach(g => {
+      const pts = Number(g.points) || 1;
+      if (g.scorer) scorerCounts[g.scorer] = (scorerCounts[g.scorer] || 0) + pts;
+      if (g.assist && g.assist !== "None" && g.assist !== "Geen") {
+        assistCounts[g.assist] = (assistCounts[g.assist] || 0) + 1;
       }
-    }
-  },
-
-  handball: {
-    name: "Handball",
-    bgColor: "#2563eb",
-    hasCategories: false,
-    defaultFormation: "handball_60",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.65">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="50" x2="100" y2="50" />
-          <circle cx="50" cy="50" r="8" />
-          <path d="M 24 0 A 18 16 0 0 0 42 16 L 58 16 A 18 16 0 0 0 76 0" />
-          <path d="M 14 0 A 26 24 0 0 0 42 24 L 58 24 A 26 24 0 0 0 86 0" stroke-dasharray="2,2" />
-          <path d="M 24 100 A 18 16 0 0 1 42 84 L 58 84 A 18 16 0 0 1 76 100" />
-          <path d="M 14 100 A 26 24 0 0 1 42 76 L 58 76 A 26 24 0 0 1 86 100" stroke-dasharray="2,2" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 2); ctx.lineTo(lx + lw, ly + lh / 2); ctx.stroke();
-      const r = lw * 0.22;
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly, r, 0, Math.PI, false); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh, r, Math.PI, Math.PI * 2, false); ctx.stroke();
-    },
-    formations: {
-      "handball_60": {
-        name: "6-0",
-        positions: [
-          { code: "GK", x: 50, y: 90, isGk: true },
-          { code: "LW", x: 14, y: 66 }, { code: "LB", x: 32, y: 72 }, { code: "CB", x: 50, y: 74 }, { code: "RB", x: 68, y: 72 }, { code: "RW", x: 86, y: 66 },
-          { code: "PV", x: 50, y: 34 }
-        ]
-      },
-      "handball_51": {
-        name: "5-1",
-        positions: [
-          { code: "GK", x: 50, y: 90, isGk: true },
-          { code: "LW", x: 14, y: 68 }, { code: "LB", x: 32, y: 74 }, { code: "RB", x: 68, y: 74 }, { code: "RW", x: 86, y: 68 },
-          { code: "CB", x: 50, y: 54 }, { code: "PV", x: 50, y: 32 }
-        ]
-      },
-      "handball_321": {
-        name: "3-2-1",
-        positions: [
-          { code: "GK", x: 50, y: 90, isGk: true },
-          { code: "LW", x: 20, y: 74 }, { code: "CB", x: 50, y: 76 }, { code: "RW", x: 80, y: 74 },
-          { code: "LB", x: 32, y: 56 }, { code: "RB", x: 68, y: 56 },
-          { code: "PV", x: 50, y: 32 }
-        ]
-      },
-      "handball_42": {
-        name: "4-2",
-        positions: [
-          { code: "GK", x: 50, y: 90, isGk: true },
-          { code: "LW", x: 16, y: 72 }, { code: "LB", x: 36, y: 74 }, { code: "RB", x: 64, y: 74 }, { code: "RW", x: 84, y: 72 },
-          { code: "CB", x: 36, y: 46 }, { code: "PV", x: 64, y: 46 }
-        ]
-      },
-      "handball_33": {
-        name: "3-3",
-        positions: [
-          { code: "GK", x: 50, y: 90, isGk: true },
-          { code: "LB", x: 24, y: 68 }, { code: "CB", x: 50, y: 70 }, { code: "RB", x: 76, y: 68 },
-          { code: "LW", x: 18, y: 36 }, { code: "PV", x: 50, y: 30 }, { code: "RW", x: 82, y: 36 }
-        ]
+    });
+    (m.players || []).forEach(p => {
+      if (p && p.name) {
+        seasonMins[p.name] = (seasonMins[p.name] || 0) + (Number(p.minutes) || 0);
       }
-    }
-  },
+    });
+  });
 
-  netball: {
-    name: "Netball",
-    bgColor: "#15803d",
-    hasCategories: false,
-    defaultFormation: "netball_7v7",
-    renderSvg: () => `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-        <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.65">
-          <rect x="0" y="0" width="100" height="100" />
-          <line x1="0" y1="33.33" x2="100" y2="33.33" />
-          <line x1="0" y1="66.67" x2="100" y2="66.67" />
-          <circle cx="50" cy="50" r="6" />
-          <path d="M 32 0 A 18 15 0 0 0 68 0" />
-          <path d="M 32 100 A 18 15 0 0 1 68 100" />
-        </g>
-      </svg>`,
-    drawCanvas: (ctx, lx, ly, lw, lh) => {
-      ctx.strokeRect(lx, ly, lw, lh);
-      ctx.beginPath(); ctx.moveTo(lx, ly + lh / 3); ctx.lineTo(lx + lw, ly + lh / 3); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(lx, ly + (lh * 2) / 3); ctx.lineTo(lx + lw, ly + (lh * 2) / 3); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh / 2, lw * 0.06, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly, lw * 0.18, 0, Math.PI, false); ctx.stroke();
-      ctx.beginPath(); ctx.arc(lx + lw / 2, ly + lh, lw * 0.18, Math.PI, Math.PI * 2, false); ctx.stroke();
-    },
-    formations: {
-      "netball_7v7": {
-        name: "7v7 Standard",
-        positions: [
-          { code: "GS", x: 50, y: 14, isGk: false },
-          { code: "GA", x: 34, y: 27, isGk: false },
-          { code: "WA", x: 66, y: 27, isGk: false },
-          { code: "C",  x: 50, y: 50, isGk: false },
-          { code: "WD", x: 34, y: 73, isGk: false },
-          { code: "GD", x: 66, y: 73, isGk: false },
-          { code: "GK", x: 50, y: 86, isGk: true }
-        ]
+  const renderTop5 = (countsObj, emptyText, barColor) => {
+    const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!entries.length) return `<div style="color:#71717a;font-weight:800;font-size:13px;">${emptyText}</div>`;
+    const topVal = Math.max(1, entries[0][1]);
+    return entries.map(([name, val], idx) => `
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
+          <span style="color:#ffffff;">${idx + 1}. ${name}</span>
+          <span style="color:${barColor};">${val}</span>
+        </div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${Math.round((val / topVal) * 100)}%;background:${barColor};"></div>
+        </div>
+      </div>`).join("");
+  };
+
+  const seasonTimeEntries = Object.entries(seasonMins).sort((a, b) => b[1] - a[1]);
+  const maxSeasonMin = Math.max(1, ...seasonTimeEntries.map(([, m]) => m));
+  const seasonTimeHtml = seasonTimeEntries.length
+    ? seasonTimeEntries.map(([name, mins]) => `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
+            <span style="color:#ffffff;">${name}</span>
+            <span style="color:#60a5fa;">${mins}'</span>
+          </div>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:${Math.round((mins / maxSeasonMin) * 100)}%;background:#60a5fa;"></div>
+          </div>
+        </div>`).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved match minutes yet</div>`;
+
+  const savedListHtml = matches.length
+    ? matches.map(m => {
+        const ownS = Number(m.ownScore) || 0;
+        const oppS = Number(m.oppScore) || 0;
+        const oppName = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || "Opponent";
+        const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
+        const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
+        return `
+          <div class="goal-row ${resClass}">
+            <div style="min-width:0;">
+              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${oppName} · ${ownS} - ${oppS}</div>
+              <div style="font-size:11px;color:#a1a1aa;">${dateStr}</div>
+            </div>
+            <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+          </div>`;
+      }).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No saved matches yet</div>`;
+
+  container.innerHTML = `
+    <div class="setup-card">
+      <div class="setup-step-label">1. Results (${totalMatches} ${totalMatches === 1 ? "Match" : "Matches"})</div>
+      <div class="wdl-grid">
+        <div class="wdl-list">
+          <div class="wdl-row">
+            <div class="wdl-dot win">${won}</div>
+            <div class="wdl-label">Won</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot draw">${draw}</div>
+            <div class="wdl-label">Draw</div>
+          </div>
+          <div class="wdl-row">
+            <div class="wdl-dot loss">${lost}</div>
+            <div class="wdl-label">Lost</div>
+          </div>
+        </div>
+        <div class="wdl-pie" style="background:${donutGradient};">
+          <div class="wdl-pie-inner">
+            <div class="wdl-pie-pct">${winPct}%</div>
+            <div class="wdl-pie-sub" style="color:#ffffff;">Won</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">2. Total Goals Per Season</div>
+      <div class="goals-split-grid">
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge plus">+</div>
+            <div class="goals-stat-num for">${goalsFor}</div>
+          </div>
+          <div class="goals-stat-sub">Scored</div>
+        </div>
+        <div class="goals-divider"></div>
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge minus">−</div>
+            <div class="goals-stat-num against">${goalsAgainst}</div>
+          </div>
+          <div class="goals-stat-sub">Conceded</div>
+        </div>
+      </div>
+      <div class="goals-balance-wrap">
+        <div class="goals-balance-labels">
+          <span style="color:#4ade80;">Scored ${totalGoals > 0 ? forSharePct + "%" : "—"}</span>
+          <span style="color:${goalDiffColor};">${goalDiffLabel}</span>
+          <span style="color:#f87171;">Conceded ${totalGoals > 0 ? againstSharePct + "%" : "—"}</span>
+        </div>
+        <div class="goals-dual-bar">
+          <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
+          <div class="goals-bar-against" style="width:${totalGoals > 0 ? againstSharePct : 0}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">3. Avg Goals Per Match</div>
+      <div class="goals-split-grid">
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge plus">+</div>
+            <div class="goals-stat-num for">${avgFor}</div>
+          </div>
+          <div class="goals-stat-sub">Scored</div>
+        </div>
+        <div class="goals-divider"></div>
+        <div class="goals-stat-box">
+          <div class="goals-stat-top">
+            <div class="avg-goal-badge minus">−</div>
+            <div class="goals-stat-num against">${avgAgainst}</div>
+          </div>
+          <div class="goals-stat-sub">Conceded</div>
+        </div>
+      </div>
+      <div class="goals-balance-wrap">
+        <div class="goals-balance-labels">
+          <span style="color:#ffffff;">Net average</span>
+          <span style="color:${avgDiffColor};">${avgDiffLabel}</span>
+        </div>
+        <div class="goals-dual-bar">
+          <div class="goals-bar-for" style="width:${totalGoals > 0 ? forSharePct : 0}%;"></div>
+          <div class="goals-bar-against" style="width:${totalGoals > 0 ? againstSharePct : 0}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">4. Top 5 Scorers</div>
+      ${renderTop5(scorerCounts, "No goals recorded yet", "#4ade80")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">5. Top 5 Assists</div>
+      ${renderTop5(assistCounts, "No assists recorded yet", "#facc15")}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">6. Total Playing Time</div>
+      ${seasonTimeHtml}
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">7. Saved Matches</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${savedListHtml}
+      </div>
+    </div>
+  `;
+}
+
+
+async function shareFullMatchStats() {
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+
+  const timeline = typeof buildTimelineData === "function" ? buildTimelineData() : [];
+  const presentPlayers = (state.players || [])
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+
+  const goalsH = timeline.length > 0 ? 70 + timeline.length * 42 : 60;
+  const playersH = 80 + Math.max(1, presentPlayers.length) * 48;
+  const width = 900;
+  const height = 220 + goalsH + playersH;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#111113";
+  ctx.fillRect(0, 0, width, height);
+
+  // Score block
+  ctx.fillStyle = "#1c1c1e";
+  drawRoundedRect(ctx, 24, 24, width - 48, 150, 22);
+  ctx.fill();
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${leftName} - ${rightName}`, width / 2, 74);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 54px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${leftScore} - ${rightScore}`, width / 2, 138);
+
+  // Score Progression
+  let y = 210;
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("SCORE PROGRESSION", 32, y);
+  y += 36;
+
+  if (timeline.length === 0) {
+    ctx.fillStyle = "#71717a";
+    ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("No goals recorded yet", 32, y);
+    y += 40;
+  } else {
+    timeline.forEach(item => {
+      const assistTxt = (item.isSpirit && item.assist && item.assist !== "None" && item.assist !== "Geen")
+        ? ` (${item.assist})`
+        : "";
+      const [homePart = "0", awayPart = "0"] = String(item.scoreStr || "0-0").split("-");
+
+      let leftValColor = "#ffffff";
+      let rightValColor = "#ffffff";
+      if (item.isHomeGoal) {
+        leftValColor = item.isSpirit ? "#4ade80" : "#f87171";
+      } else {
+        rightValColor = item.isSpirit ? "#4ade80" : "#f87171";
       }
+
+      ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      const prefixText = `${item.min}'  ⚽ ${item.scorer}${assistTxt}  `;
+      ctx.fillText(prefixText, 32, y);
+
+      let cursorX = 32 + ctx.measureText(prefixText).width;
+      ctx.fillStyle = leftValColor;
+      ctx.fillText(homePart, cursorX, y);
+      cursorX += ctx.measureText(homePart).width;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(" - ", cursorX, y);
+      cursorX += ctx.measureText(" - ").width;
+
+      ctx.fillStyle = rightValColor;
+      ctx.fillText(awayPart, cursorX, y);
+
+      y += 42;
+    });
+  }
+
+  // Playing Time
+  y += 24;
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("PLAYING TIME", 32, y);
+  y += 40;
+
+  presentPlayers.forEach(name => {
+    const mins = state.minutes[name] || 0;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(name, 32, y);
+    ctx.fillStyle = "#4ade80";
+    ctx.textAlign = "right";
+    ctx.fillText(`${mins}'`, width - 32, y);
+    y += 46;
+  });
+
+  await shareCanvasAsImage(
+    canvas,
+    `MatchStats_${leftName}_vs_${rightName}.png`,
+    `Match Overview • ${leftName} ${leftScore}-${rightScore} ${rightName}`,
+    `${leftName} ${leftScore} - ${rightScore} ${rightName}`
+  );
+}
+
+ //old
+
+function initMinutes() {
+  state.players.forEach(p => { if (typeof state.minutes[p] !== "number") state.minutes[p] = 0; });
+}
+
+function getSportFormatOptions(sportKey) {
+  const sportCfg = SPORTS_CONFIG[sportKey];
+  if (!sportCfg) return [];
+  if (sportCfg.hasCategories && Array.isArray(sportCfg.categories)) {
+    return sportCfg.categories;
+  }
+  const names = Object.values(sportCfg.formations || {}).map(f => f.name);
+  return names;
+}
+
+function syncActiveField() {
+  const neededCount = POSITIONS.length;
+  const available = state.players.filter(p => !state.absent.includes(p));
+  state.activeField = state.activeField.filter(p => available.includes(p));
+  while (state.activeField.length < neededCount && state.activeField.length < available.length) {
+    const next = available.find(p => !state.activeField.includes(p));
+    if (next) state.activeField.push(next); else break;
+  }
+  if (state.activeField.length > neededCount) {
+    state.activeField.length = neededCount;
+  }
+  if (state.activeBlock === 0 && (!LINEUPS[0] || LINEUPS[0].length === 0)) {
+    LINEUPS[0] = [...state.activeField];
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem("spirit_coach_state_v6", JSON.stringify({ state, LINEUPS })); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("spirit_coach_state_v6") || localStorage.getItem("spirit_jo16_2_state_v2") || localStorage.getItem("spirit_jo16_2_state_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.state) {
+        state = { ...state, ...parsed.state };
+       state.clubName = typeof state.clubName === "string" ? state.clubName : "";
+state.oppClub = typeof state.oppClub === "string" ? state.oppClub : "";
+state.oppTeam = typeof state.oppTeam === "string" ? state.oppTeam : "";
+        if (parsed.LINEUPS) LINEUPS = parsed.LINEUPS;
+      } else {
+        state = { ...state, ...parsed };
+      }
+      if (state.status === "Klaar") state.status = "Ready";
+      if (state.status === "Lopend") state.status = "Live";
+      if (state.status === "Pauze") state.status = "Paused";
+      if (state.status === "Einde") state.status = "Full Time";
+      if (!state.teamName || state.teamName === "Mijn Team") state.teamName = "My Team";
+      if (!state.customLogo || state.customLogo === "IMG_0119.jpeg") state.customLogo = "app-icon.png";
+    }
+  } catch(e) {}
+
+  applyStoredFormation();
+  initMinutes();
+  syncActiveField();
+}
+
+function applyStoredFormation() {
+  if (!state.sport || !SPORTS_CONFIG[state.sport]) {
+    state.sport = "football";
+  }
+  const sportCfg = SPORTS_CONFIG[state.sport];
+  if (!sportCfg.formations[state.formationType]) {
+    state.formationType = sportCfg.defaultFormation;
+  }
+  const formCfg = sportCfg.formations[state.formationType];
+  POSITIONS = formCfg.positions;
+  state.formationCategory = sportCfg.hasCategories
+    ? (formCfg.category || (sportCfg.categories && sportCfg.categories[sportCfg.categories.length - 1]) || null)
+    : formCfg.name;
+
+  const pitchWrapper = document.getElementById("pitchWrapper");
+  const pitchLines = document.getElementById("pitchLines");
+  if (pitchWrapper) {
+    pitchWrapper.style.backgroundColor = sportCfg.bgColor;
+  }
+  if (pitchLines && sportCfg.renderSvg) {
+    pitchLines.innerHTML = sportCfg.renderSvg();
+  }
+}
+
+function formatTimeMMSS(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function getLogoHTML() {
+  const logoSrc = state.customLogo || "app-icon.png";
+  return `<img src="${logoSrc}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23facc15%27/%3E%3C/svg%3E';" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+}
+
+function getDisplayTeamLabel(club, team, fallback) {
+  const cleanClub = (club || "").trim();
+  const cleanTeam = (team || "").trim();
+  const combined = `${cleanClub} ${cleanTeam}`.trim();
+  return combined || fallback;
+}
+
+ 
+function renderHeader() {
+  const cardEl = document.getElementById("headerCard");
+  if (!cardEl) return;
+
+  const isFormatie =
+    (typeof activeTab !== "undefined" && activeTab === "formatie") ||
+    document.getElementById("tab-formatie")?.style.display === "block";
+
+  if (!isFormatie) {
+    cardEl.innerHTML = `
+      <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0;">
+        <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
+          Da <span style="color:#4ade80;">Pitch</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const timeFormatted = formatTimeMMSS(state.elapsedSec);
+  const statusClass = state.status === "Live" ? "running" : (state.status === "Full Time" ? "ended" : "");
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+
+  const homeLines = `<div class="team-label">${state.clubName || state.teamName || "My Team"}</div>`
+    + (state.clubName && state.teamName ? `<div class="team-label" style="color:#a1a1aa;">${state.teamName}</div>` : "");
+
+  const oppLines = `<div class="team-label">${state.oppClub || state.oppTeam || "Opponent"}</div>`
+    + (state.oppClub && state.oppTeam ? `<div class="team-label" style="color:#a1a1aa;">${state.oppTeam}</div>` : "");
+
+  const leftCol = `
+    <div class="team-col" onclick="${state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${state.isHome ? '' : 'cursor:default;'}">
+      <div class="${state.isHome ? 'spirit-badge' : 'opp-badge'}">${state.isHome ? getLogoHTML() : ''}</div>
+      ${state.isHome ? homeLines : oppLines}
+    </div>`;
+
+  const rightCol = `
+    <div class="team-col" onclick="${!state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${!state.isHome ? '' : 'cursor:default;'}">
+      <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
+      ${!state.isHome ? homeLines : oppLines}
+    </div>`;
+  
+ 
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const leftClick = state.isHome ? "openSpiritGoalModal()" : "openOppGoalModal()";
+  const rightClick = state.isHome ? "openOppGoalModal()" : "openSpiritGoalModal()";
+
+
+cardEl.innerHTML = `
+    ${leftCol}
+    <div class="score-pill">
+      <div class="score-circle" onclick="${leftClick}">${leftScore}</div>
+      <div class="time-center">
+        <div class="time-display">${timeFormatted}</div>
+        <div class="status-pill ${statusClass}">${state.status}</div>
+      </div>
+      <div class="score-circle" onclick="${rightClick}">${rightScore}</div>
+    </div>
+    ${rightCol}
+  `;
+ 
+
+  document.getElementById("goalModalTitle").textContent = `Goal ${teamLabel}`;
+  document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
+}
+ 
+
+ 
+function renderSubControlBar() {
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const formCfg = sportCfg.formations[state.formationType];
+  const formLabel = formCfg ? formCfg.name : "";
+
+  const playSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
+  const pauseSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+  const endSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
+  const resetSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
+
+  let clockButtonsHtml = "";
+  if (state.status === "Live") {
+    clockButtonsHtml = `
+      <button class="round-icon-btn pause" onclick="pauseTimer()" aria-label="Pause">${pauseSvg}</button>
+    `;
+  } else if (state.status === "Paused") {
+    clockButtonsHtml = `
+      <button class="round-icon-btn start" onclick="startTimer()" aria-label="Start">${playSvg}</button>
+      <button class="round-icon-btn end" onclick="endMatch()" aria-label="End">${endSvg}</button>
+      <button class="round-icon-btn reset" onclick="resetMatch()" aria-label="Reset">${resetSvg}</button>
+    `;
+  } else {
+    clockButtonsHtml = `
+      <button class="round-icon-btn start" onclick="startTimer()" aria-label="Start">${playSvg}</button>
+    `;
+  }
+
+  document.getElementById("subControlBar").innerHTML = `
+    <button class="formation-pill-btn" onclick="openQuickFormationModal()">${formLabel}</button>
+    <div class="clock-controls-center">${clockButtonsHtml}</div>
+    <div class="sport-badge-label">${sportCfg.name}</div>
+  `;
+}
+
+function renderBlocks() {
+  const bar = document.getElementById("blocksBar");
+  const keys = Object.keys(LINEUPS).map(Number).sort((a, b) => a - b);
+  const blockButtons = keys.map(min => {
+    let cls = "block-btn";
+    const isPreview = state.previewBlock === min;
+    const isActive = state.activeBlock === min && state.previewBlock === null;
+    if (isPreview) cls += " preview";
+    else if (isActive) cls += " active";
+    const label = isPreview ? `${min}′ 👁` : `${min}′`;
+    return `<button type="button" class="${cls}" title="${isPreview ? 'Tap again to set active' : 'Block minute ' + min}" onclick="handleBlockClick(${min})">${label}</button>`;
+  }).join("");
+
+  bar.innerHTML = `
+    <div class="blocks-scroll">${blockButtons}</div>
+    <div class="block-adj-group">
+      <button class="block-adj-btn" onclick="openAddLineupModal()" aria-label="Add block">+</button>
+      <button class="block-adj-btn" onclick="openEditLineupModal()" aria-label="Remove block">−</button>
+    </div>
+  `;
+}
+
+function handleBlockClick(min) {
+  state.selectedPlayer = null;
+  const neededCount = POSITIONS.length;
+  if (state.previewBlock === min) {
+    const lineup = (LINEUPS[min] || []).filter(p => !state.absent.includes(p));
+    const available = state.players.filter(p => !state.absent.includes(p));
+    while (lineup.length < neededCount && lineup.length < available.length) {
+      const next = available.find(p => !lineup.includes(p));
+      if (next) lineup.push(next); else break;
+    }
+    state.activeField = lineup;
+    state.activeBlock = min;
+    state.previewBlock = null;
+  } else {
+    state.previewBlock = min;
+  }
+  saveState();
+  renderAll();
+}
+
+function getDisplayedField() {
+  const neededCount = POSITIONS.length;
+  if (state.previewBlock !== null) {
+    const lineup = (LINEUPS[state.previewBlock] || []).filter(p => !state.absent.includes(p));
+    const available = state.players.filter(p => !state.absent.includes(p));
+    while (lineup.length < neededCount && lineup.length < available.length) {
+      const next = available.find(p => !lineup.includes(p));
+      if (next) lineup.push(next); else break;
+    }
+    return lineup;
+  }
+  syncActiveField();
+  return [...state.activeField];
+ }
+
+function getFieldBadgeText(pos, playerName) {
+  if (pos && pos.code) return String(pos.code).trim().toUpperCase();
+  return playerName ? String(playerName).trim().charAt(0).toUpperCase() : "";
+}
+ 
+function renderPitchAndBench() {
+  const fieldPlayers = getDisplayedField();
+  const pitchEl = document.getElementById("pitchPlayers");
+
+  pitchEl.innerHTML = fieldPlayers.map((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const isGk = Boolean(pos.isGk);
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const badgeLabel = getFieldBadgeText(pos, name);
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+      <div class="player-node" style="left:${pos.x}%;top:${pos.y}%;" onclick="handlePlayerTap('${safeName}')">
+        <div class="ball ${isGk ? 'gk' : 'field'} ${isSel ? 'selected' : ''}">
+          ${badgeLabel}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+
+  const benchPlayers = state.players
+    .filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p))
+    .sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+
+  const benchEl = document.getElementById("benchBar");
+  benchEl.innerHTML = benchPlayers.map(name => {
+    const isSel = state.selectedPlayer === name;
+    const min = state.minutes[name] || 0;
+    const initial = name ? name.charAt(0).toUpperCase() : "";
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+      <div class="bench-slot" onclick="handlePlayerTap('${safeName}')">
+        <div class="ball bench ${isSel ? 'selected' : ''}">
+          ${initial}
+          <div class="min-badge">${min}</div>
+        </div>
+        <div class="player-name">${name}</div>
+      </div>`;
+  }).join("");
+}
+
+function cancelPlayerSelection() {
+  state.selectedPlayer = null;
+  saveState();
+  renderAll();
+}
+ 
+function handlePlayerTap(name) {
+  if (goalPickMode) {
+    if (goalPickMode === "scorer") {
+      tempScorer = tempScorer === name ? null : name;
+      if (tempAssist === tempScorer) tempAssist = "None";
+    } else if (goalPickMode === "assist") {
+      if (name === tempScorer) {
+        return;
+      }
+      tempAssist = tempAssist === name ? "None" : name;
+    }
+    goalPickMode = null;
+    renderPitchAndBench();
+    updateGoalModalUI();
+    const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+    if (modalBox) modalBox.scrollTop = 0;
+    document.getElementById("spiritGoalModal").classList.add("open");
+    return;
+  }
+
+  if (state.previewBlock !== null) {
+    state.previewBlock = null;
+  }
+  syncActiveField();
+  if (!state.selectedPlayer) {
+    state.selectedPlayer = name;
+  } else if (state.selectedPlayer === name) {
+    state.selectedPlayer = null;
+  } else {
+    const p1 = state.selectedPlayer;
+    const p2 = name;
+    const idx1 = state.activeField.indexOf(p1);
+    const idx2 = state.activeField.indexOf(p2);
+    if (idx1 !== -1 && idx2 !== -1) {
+      state.activeField[idx1] = p2;
+      state.activeField[idx2] = p1;
+    } else if (idx1 !== -1 && idx2 === -1) {
+      state.activeField[idx1] = p2;
+    } else if (idx1 === -1 && idx2 !== -1) {
+      state.activeField[idx2] = p1;
+    }
+    if (state.activeBlock === 0) {
+      LINEUPS[0] = [...state.activeField];
+    }
+    state.selectedPlayer = null;
+  }
+  saveState();
+  renderAll();
+}
+
+function renderSetupTab() {
+  if (typeof SPORTS_CONFIG === "undefined") return;
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const formCfg = sportCfg.formations ? sportCfg.formations[state.formationType] : null;
+  const sportsHtml = Object.keys(SPORTS_CONFIG).map(key => `
+    <button type="button" class="choice-chip ${state.sport === key ? 'active' : ''}" onclick="setupSelectSport('${key}')">${SPORTS_CONFIG[key].name}</button>
+  `).join("");
+
+  const matchingFormations = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+
+  const formationsHtml = matchingFormations.map(([id, item]) => `
+    <button type="button" class="choice-chip ${state.formationType === id ? 'active' : ''}" onclick="setupSelectFormation('${id}')">${item.name}</button>
+  `).join("");
+
+  const activeFormName = formCfg ? formCfg.name : "";
+  const summaryParts = [
+    sportCfg.name,
+    sportCfg.hasCategories ? state.formationCategory : null,
+    activeFormName
+  ].filter(Boolean).join(" · ");
+
+  const sportAndFormationCardHtml = `
+    <div class="setup-card">
+      <button type="button" class="collapse-toggle" onclick="toggleMatchSettings()">
+        <div>
+          <div class="setup-step-label" style="margin-bottom:2px;">1. Sport &amp; Formation</div>
+          <div class="collapse-summary">${summaryParts}</div>
+        </div>
+        <span class="collapse-chevron">${matchSettingsOpen ? "▴" : "▾"}</span>
+      </button>
+      ${matchSettingsOpen ? `
+        <div class="collapse-body">
+          <div>
+            <div class="setup-step-label">Sport</div>
+            <div class="chip-grid">${sportsHtml}</div>
+          </div>
+          ${sportCfg.hasCategories && Array.isArray(sportCfg.categories) ? `
+            <div>
+              <div class="setup-step-label">Format</div>
+              <div class="chip-grid-3">
+                ${sportCfg.categories.map(cat => `
+                  <button type="button" class="choice-chip ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div>
+            <div class="setup-step-label">Formation</div>
+            <div class="chip-grid">${formationsHtml}</div>
+          </div>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  const present = state.players
+    .filter(p => !state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const absent = state.players
+    .filter(p => state.absent.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+  const presentHtml = present.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="dot-green"></div>
+        <div class="row-name">${name}</div>
+      </div>
+      <button type="button" class="circle-action btn-red" onclick="setAbsent('${safeName}', true)">−</button>
+    </div>`;
+  }).join("");
+
+  const absentHtml = absent.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+    <div class="list-row">
+      <div class="row-left">
+        <div class="row-name" style="color:#a1a1aa;">${name}</div>
+      </div>
+      <button type="button" class="circle-action btn-green" onclick="setAbsent('${safeName}', false)">+</button>
+    </div>`;
+  }).join("");
+
+  const sortedAll = [...state.players].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const chipsHtml = sortedAll.map(name => {
+    const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<button type="button" class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
+  }).join("");
+
+  document.getElementById("tab-setup").innerHTML = `
+    ${sportAndFormationCardHtml}
+
+    <div class="setup-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div class="setup-step-label" style="margin-bottom:0;">2. Club &amp; Team</div>
+        <button type="button" class="choice-chip active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+      </div>
+
+      <div class="stacked-fields">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Club</div>
+          <input type="text" id="setupClubName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.clubName || "").replace(/"/g, '&quot;')}" placeholder="Club..." onchange="updateMatchMetaFields()">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Team</div>
+          <input type="text" id="setupTeamName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.teamName || "").replace(/"/g, '&quot;')}" placeholder="Team..." onchange="updateMatchMetaFields()">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Club (optional)</div>
+          <input type="text" id="setupOppClub" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppClub || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Team (optional)</div>
+          <input type="text" id="setupOppTeam" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppTeam || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+        </div>
+      </div>
+    </div>
+
+  <div class="setup-card">
+      <div class="setup-step-label">3. Squad &amp; Availability</div>
+      <div class="setup-step-label" style="text-transform:none;margin-top:10px;">Available (${present.length})</div>
+      ${presentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No available players</div>'}
+      <div class="setup-step-label" style="text-transform:none;margin-top:12px;">Absent (${absent.length})</div>
+      ${absentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No players absent</div>'}
+      <div class="team-manage">
+        <div class="add-form" style="margin-bottom:0;">
+          <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
+          <button type="button" class="add-btn" onclick="addPlayer()">Add</button>
+        </div>
+        <button type="button" class="choice-chip ${squadManageOpen ? 'active' : ''}" style="width:100%;margin-top:10px;" onclick="toggleSquadManage()">
+          Manage Squad
+        </button>
+        ${squadManageOpen ? `<div class="del-chip-wrap" style="margin-top:10px;">${chipsHtml}</div>` : ""}
+      </div>
+    </div>
+    
+    <div class="setup-card">
+      <div class="setup-step-label">Simulation Speed</div>
+      <button type="button" class="choice-chip ${state.simSpeed === 30 ? 'active' : ''}" style="width:100%;" onclick="toggleSimSpeed()">
+        ⚡ 30x Speed: ${state.simSpeed === 30 ? 'ON' : 'OFF'}
+      </button>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Help</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="choice-chip" style="width:100%;" onclick="openSupportModal()">💬 Support</button>
+        <a href="https://danielvs69.github.io/dvs/" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🌐 Da Pitch Website</a>
+        <a href="https://danielvs69.github.io/dvs/privacy.html" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🔒 Privacy Statement</a>
+        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip gold active" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">⭐ Leave a Review</a>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-step-label">Info</div>
+      <div style="text-align:center;">
+        <div style="font-size:16px;font-weight:900;color:#ffffff;margin-bottom:10px;">About Da <span style="color:#4ade80;">Pitch</span></div>
+        <img src="app-icon.png" alt="Daniel van Soest" style="width:108px;height:108px;border-radius:50%;object-fit:cover;border:2px solid #4ade80;margin:0 auto 10px;display:block;">
+        <div style="font-size:14px;font-weight:800;color:#ffffff;margin-bottom:4px;">Developed by Daniel van Soest</div>
+        <div style="font-size:13px;font-weight:800;color:#a1a1aa;margin-bottom:12px;" id="setupVersionText">Version 2026.12.40</div>
+      </div>
+
+      <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 12px;">
+        <div style="font-size:12px;font-weight:900;color:#facc15;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">What's New</div>
+        <ul style="padding-left:16px;font-size:13px;font-weight:700;color:#e4e4e7;line-height:1.5;margin:0;">
+          <li>Starts directly on Setup for quick match prep</li>
+          <li>Match layout updated</li>
+          <li>Stats layout updated and save matches into season</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+ 
+function setupSelectSport(sportKey) {
+  state.sport = sportKey;
+  const sportCfg = SPORTS_CONFIG[sportKey];
+  if (sportCfg.hasCategories && Array.isArray(sportCfg.categories)) {
+    state.formationCategory = sportCfg.categories[sportCfg.categories.length - 1];
+  } else {
+    state.formationCategory = null;
+  }
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+  state.formationType = matching.length > 0 ? matching[0][0] : sportCfg.defaultFormation;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function setupSelectFormat(category) {
+  state.formationCategory = category;
+  const sportCfg = SPORTS_CONFIG[state.sport];
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => item.category === category);
+  if (matching.length > 0) {
+    state.formationType = matching[0][0];
+  }
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function setupSelectFormation(formationId) {
+  state.formationType = formationId;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function openQuickFormationModal() {
+  if (typeof SPORTS_CONFIG === "undefined") return;
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const matching = Object.entries(sportCfg.formations || {}).filter(([id, item]) => {
+    if (!sportCfg.hasCategories) return true;
+    return item.category === state.formationCategory;
+  });
+
+  document.getElementById("quickFormationTitle").textContent = `${sportCfg.name}${state.formationCategory ? ' · ' + state.formationCategory : ''}`;
+  document.getElementById("quickFormationList").innerHTML = matching.map(([id, item]) => `
+    <button class="modal-btn ${state.formationType === id ? 'green' : ''}" style="margin-bottom:0;" onclick="applyFormation('${id}')">${item.name}</button>
+  `).join("");
+  document.getElementById("quickFormationModal").classList.add("open");
+}
+
+function applyFormation(type) {
+  state.formationType = type;
+  applyStoredFormation();
+  syncActiveField();
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function setAbsent(name, makeAbsent) {
+  if (makeAbsent) {
+    if (!state.absent.includes(name)) state.absent.push(name);
+    const fIdx = state.activeField.indexOf(name);
+    if (fIdx !== -1) {
+      const replacement = state.players.find(p => !state.absent.includes(p) && !state.activeField.includes(p));
+      if (replacement) state.activeField[fIdx] = replacement;
+      else state.activeField.splice(fIdx, 1);
+    }
+  } else {
+    state.absent = state.absent.filter(p => p !== name);
+  }
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function addPlayer() {
+  const inp = document.getElementById("newPlayerInput");
+  const val = (inp.value || "").trim();
+  if (!val || state.players.includes(val)) return;
+  state.players.push(val);
+  state.minutes[val] = 0;
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function deletePlayer(name) {
+  state.players = state.players.filter(p => p !== name);
+  state.absent = state.absent.filter(p => p !== name);
+  state.activeField = state.activeField.filter(p => p !== name);
+  delete state.minutes[name];
+  syncActiveField();
+  saveState();
+  renderAll();
+}
+
+function renderSpeeltijdTab() {
+  const present = state.players.filter(p => !state.absent.includes(p));
+  const sorted = present.sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
+
+  const shareSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const btnHtml = `<button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;" onclick="shareSpeeltijdSummary()">${shareSvg}<span>Share Playing Time</span></button>`;
+
+  const listHtml = sorted.map(name => {
+    const mins = state.minutes[name] || 0;
+    const pct = (mins / matchMin) * 100;
+
+    let colorClass = 'min-red';
+    if (pct >= 75) colorClass = 'min-blue';
+    else if (pct >= 50) colorClass = 'min-green';
+    else if (pct >= 25) colorClass = 'min-yellow';
+
+    const barWidth = Math.min(100, Math.max(4, (mins / matchMin) * 100));
+
+    return `
+      <div class="speeltijd-card">
+        <div class="st-top-row">
+          <div class="st-name">${name}</div>
+          <div class="st-min ${colorClass}">${mins}'</div>
+        </div>
+        <div class="st-bar-bg">
+          <div class="st-bar-fill" style="width: ${barWidth}%;"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("tab-speeltijd").innerHTML = btnHtml + listHtml;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById("tab-formatie").style.display = tab === "formatie" ? "flex" : "none";
+  document.getElementById("tab-setup").classList.toggle("active", tab === "setup");
+  document.getElementById("tab-speeltijd").classList.toggle("active", tab === "speeltijd");
+  ["setup", "formatie", "speeltijd"].forEach(t => {
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  renderAll();
+}
+
+setInterval(() => {
+  if (state.status === "Live" && state.lastTick) {
+    const now = Date.now();
+    const realDiffSec = Math.floor((now - state.lastTick) / 1000);
+    const speed = state.simSpeed || 1;
+    if (realDiffSec >= 1) {
+      state.lastTick += realDiffSec * 1000;
+      const oldMin = Math.floor(state.elapsedSec / 60);
+      state.elapsedSec += (realDiffSec * speed);
+      const newMin = Math.floor(state.elapsedSec / 60);
+      const addedMins = newMin - oldMin;
+      if (addedMins > 0) {
+        state.activeField.forEach(p => {
+          if (p) state.minutes[p] = (state.minutes[p] || 0) + addedMins;
+        });
+        renderPitchAndBench();
+        renderStatsTab();
+      }
+     
+      saveState();
+      renderHeader();
     }
   }
-};
+}, 1000);
+
+function startTimer() { state.status = "Live"; state.lastTick = Date.now(); saveState(); renderAll(); }
+function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveState(); renderAll(); }
+function endMatch() {
+  state.status = "Full Time";
+  state.lastTick = null;
+  saveState();
+  renderAll();
+}
+ function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
+
+
+function updateMatchMetaFields() {
+  const clubEl = document.getElementById("setupClubName");
+  const teamEl = document.getElementById("setupTeamName");
+  const oppClubEl = document.getElementById("setupOppClub");
+  const oppTeamEl = document.getElementById("setupOppTeam");
+
+  if (clubEl) state.clubName = clubEl.value.trim();
+  if (teamEl) state.teamName = teamEl.value.trim() || "My Team";
+  if (oppClubEl) state.oppClub = oppClubEl.value.trim();
+  if (oppTeamEl) state.oppTeam = oppTeamEl.value.trim();
+
+  saveState();
+  renderHeader();
+}
+
+
+ 
+function resetMatch() {
+  state.status = "Ready";
+  state.elapsedSec = 0;
+  state.lastTick = null;
+  state.spiritScore = 0;
+  state.oppScore = 0;
+  state.goals = [];
+  state.simSpeed = 1;
+  state.previewBlock = null;
+  state.selectedPlayer = null;
+  state.players.forEach(p => { state.minutes[p] = 0; });
+  const firstKey = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b)[0] || 0;
+  state.activeBlock = firstKey;
+  const neededCount = POSITIONS.length;
+  const lineup = (LINEUPS[firstKey] || []).filter(p => !state.absent.includes(p));
+  const available = state.players.filter(p => !state.absent.includes(p));
+  while (lineup.length < neededCount && lineup.length < available.length) {
+    const next = available.find(p => !lineup.includes(p));
+    if (next) lineup.push(next); else break;
+  }
+  state.activeField = lineup;
+  saveState();
+  renderAll();
+}
+
+function toggleSimSpeed() {
+  state.simSpeed = state.simSpeed === 30 ? 1 : 30;
+  saveState();
+  renderSetupTab();
+}
+
+function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
+function openTeamModal() {
+  document.getElementById("teamNameInput").value = state.teamName || "My Team";
+  document.getElementById("modalLogoPreview").innerHTML = getLogoHTML();
+  document.getElementById("teamModal").classList.add("open");
+}
+function saveTeamSettings() {
+  const nameInp = document.getElementById("teamNameInput").value.trim();
+  if (nameInp) state.teamName = nameInp;
+  saveState(); closeModals(); renderAll();
+}
+
+function openAddLineupModal() { document.getElementById("addLineupModal").classList.add("open"); }
+function confirmAddLineup() {
+  const min = parseInt(document.getElementById("lineupMinRange").value, 10);
+  LINEUPS[min] = [...state.activeField];
+  state.activeBlock = min;
+  state.previewBlock = null;
+  saveState(); closeModals(); renderAll();
+}
+
+let selectedEditMin = null;
+function openEditLineupModal() {
+  const keys = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+  if (keys.length > 0 && selectedEditMin === null) selectedEditMin = keys[0];
+  document.getElementById("lineupSelectList").innerHTML = keys.map(min => `
+    <button class="pick-btn ${selectedEditMin === min ? 'chosen' : ''}" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;" onclick="selectLineupToDelete(${min})">
+      <span>Minute ${min}</span>
+      <span style="font-size:12px;color:${selectedEditMin === min ? '#facc15' : '#a1a1aa'};">${(LINEUPS[min] || []).length} players</span>
+    </button>
+  `).join("");
+  document.getElementById("editLineupModal").classList.add("open");
+}
+function selectLineupToDelete(min) { selectedEditMin = min; openEditLineupModal(); }
+function executeDeleteLineupSelected() {
+  if (selectedEditMin !== null && Object.keys(LINEUPS).length > 1) {
+    if (confirm(`Are you sure you want to delete the line-up at minute ${selectedEditMin}?`)) {
+      delete LINEUPS[selectedEditMin];
+      const remaining = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b);
+      selectedEditMin = remaining[0];
+      state.activeBlock = remaining[0];
+      state.activeField = [...LINEUPS[state.activeBlock]];
+      syncActiveField();
+      saveState(); closeModals(); renderAll();
+    }
+  } else {
+    alert("You must keep at least 1 line-up block.");
+  }
+}
+
+let tempScorer = null;
+let tempAssist = "None";
+
+
+let selectedBballPoints = 2;
+
+function isBasketball() {
+  return (state.sport || "").toLowerCase() === "basketball";
+}
+
+function getScorePoints(entry) {
+  return isBasketball() ? (Number(entry && entry.points) || 1) : 1;
+}
+
+function selectBballPoints(pts) {
+  selectedBballPoints = pts;
+  const saveBtn = document.getElementById("bballSaveGoalBtn");
+  if (saveBtn) saveBtn.textContent = `+${pts} Save Points`;
+
+  document.querySelectorAll("#bballPointsGrid [data-pts]").forEach(btn => {
+    const active = Number(btn.dataset.pts) === pts;
+    btn.style.outline = active ? "3px solid #ffffff" : "none";
+    btn.style.opacity = active ? "1" : "0.75";
+  });
+}
+
+function syncBballScoreUI() {
+  const bball = isBasketball();
+  const teamSection = document.getElementById("bballPointsSection");
+  const oppBballGrid = document.getElementById("bballOppPointsGrid");
+  const oppDefaultBtns = document.getElementById("defaultOppScoreBtns");
+  const bballSaveBtn = document.getElementById("bballSaveGoalBtn");
+  const defaultSaveBtn = document.getElementById("defaultSaveGoalBtn");
+
+  if (teamSection) teamSection.style.display = bball ? "block" : "none";
+  if (oppBballGrid) oppBballGrid.style.display = bball ? "grid" : "none";
+  if (oppDefaultBtns) oppDefaultBtns.style.display = bball ? "none" : "block";
+  if (bballSaveBtn) bballSaveBtn.style.display = bball ? "block" : "none";
+  if (defaultSaveBtn) defaultSaveBtn.style.display = bball ? "none" : "block";
+
+  if (bball) {
+    selectBballPoints(selectedBballPoints || 2);
+  }
+}
+
+
+ 
+function openSpiritGoalModal() {
+  goalPickMode = null;
+  tempScorer = null;
+  tempAssist = "None";
+  selectedBballPoints = 2;
+  syncBballScoreUI();
+  updateGoalModalUI();
+  const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+  if (modalBox) modalBox.scrollTop = 0;
+  document.getElementById("spiritGoalModal").classList.add("open");
+}
+
+function selectScorer(p) {
+  tempScorer = p;
+  if (tempAssist === p) tempAssist = "None";
+  renderGoalPickers();
+}
+
+function selectAssist(p) {
+  tempAssist = p;
+  renderGoalPickers();
+}
+
+function renderGoalPickers() {
+  const scorerGrid = document.getElementById("scorerGrid");
+  const assistGrid = document.getElementById("assistGrid");
+  const goalLogEl = document.getElementById("goalLog");
+  if (!scorerGrid || !assistGrid) return;
+
+  const available = (state.players || []).filter(p => !state.absent.includes(p));
+  const pool = (state.activeField && state.activeField.length > 0) ? state.activeField : available;
+
+  scorerGrid.innerHTML = "";
+  pool.forEach(p => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pick-btn ${tempScorer === p ? "chosen" : ""}`;
+    btn.textContent = p;
+    btn.addEventListener("click", () => {
+      selectScorer(p);
+    });
+    scorerGrid.appendChild(btn);
+  });
+
+  const assistOpts = ["None", ...pool.filter(p => p !== tempScorer)];
+  assistGrid.innerHTML = "";
+  assistOpts.forEach(p => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pick-btn ${tempAssist === p ? "chosen" : ""}`;
+    btn.textContent = p;
+    btn.addEventListener("click", () => {
+      selectAssist(p);
+    });
+    assistGrid.appendChild(btn);
+  });
+
+  if (goalLogEl) {
+    const spiritGoals = state.goals.filter(g => !g.team || g.team === "spirit");
+    goalLogEl.innerHTML = spiritGoals.length
+      ? spiritGoals.map(g => {
+          const ptsLabel = isBasketball() ? ` (+${getScorePoints(g)})` : "";
+          return `${g.min}' ⚽ ${g.scorer}${ptsLabel}${g.assist && g.assist !== "None" && g.assist !== "Geen" ? " (assist: " + g.assist + ")" : ""}`;
+        }).join("<br>")
+      : "No goals recorded yet";
+  }
+}
+
+function confirmSpiritGoal() {
+  const pts = isBasketball() ? (Number(selectedBballPoints) || 2) : 1;
+  state.spiritScore += pts;
+  const min = Math.floor(state.elapsedSec / 60);
+  state.goals.push({
+    team: "spirit",
+    min,
+    scorer: tempScorer || state.teamName,
+    assist: tempAssist,
+    points: pts
+  });
+  saveState();
+  closeModals();
+  renderHeader();
+}
+
+function removeSpiritGoal() {
+  if (state.spiritScore > 0) {
+    let removedPts = 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (!state.goals[i].team || state.goals[i].team === "spirit") {
+        removedPts = isBasketball() ? (Number(state.goals[i].points) || 1) : 1;
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+    state.spiritScore = Math.max(0, state.spiritScore - removedPts);
+    saveState();
+  }
+  closeModals();
+  renderHeader();
+}
+
+function openOppGoalModal() {
+  syncBballScoreUI();
+  document.getElementById("oppGoalModal").classList.add("open");
+}
+
+function changeOppScore(delta) {
+  if (delta > 0) {
+    const pts = isBasketball() ? delta : 1;
+    state.oppScore += pts;
+    const min = Math.floor(state.elapsedSec / 60);
+    state.goals.push({ team: "opp", min, scorer: "Opponent", assist: "None", points: pts });
+  } else if (delta < 0 && state.oppScore > 0) {
+    let removedPts = 1;
+    for (let i = state.goals.length - 1; i >= 0; i--) {
+      if (state.goals[i].team === "opp") {
+        removedPts = isBasketball() ? (Number(state.goals[i].points) || 1) : 1;
+        state.goals.splice(i, 1);
+        break;
+      }
+    }
+    state.oppScore = Math.max(0, state.oppScore - removedPts);
+  }
+  saveState();
+  closeModals();
+  renderHeader();
+}
+ 
+
+function closeModals(e) {
+  if (!e || e.target.classList.contains("modal-backdrop")) {
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  }
+}
+
+let goalPickMode = null; // 'scorer' | 'assist' | null
+
+function updateGoalModalUI() {
+  const scorerBtn = document.getElementById("btnSelectScorer");
+  const assistBtn = document.getElementById("btnSelectAssist");
+  const statusEl = document.getElementById("goalPickerStatus");
+
+  if (scorerBtn) {
+    scorerBtn.style.borderColor = tempScorer ? "#4ade80" : "#3f3f46";
+    scorerBtn.style.background = tempScorer ? "#052e16" : "#27272a";
+  }
+  if (assistBtn) {
+    assistBtn.style.borderColor = (tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
+    assistBtn.style.background = (tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
+  }
+  if (statusEl) {
+    const assistLabel = (!tempAssist || tempAssist === "None") ? "None" : tempAssist;
+    statusEl.textContent = `Scorer: ${tempScorer || "—"} · Assist: ${assistLabel}`;
+  }
+}
+
+function startGoalFieldPick(mode) {
+  goalPickMode = mode;
+  state.selectedPlayer = null;
+  const modalEl = document.getElementById("spiritGoalModal");
+  if (modalEl) modalEl.classList.remove("open");
+  renderPitchAndBench();
+}
+
+function closeGoalModalReset() {
+  goalPickMode = null;
+  tempScorer = null;
+  tempAssist = "None";
+  closeModals();
+  renderPitchAndBench();
+}
+
+
+ 
+function renderAll() {
+  renderHeader();
+  renderSubControlBar();
+  renderBlocks();
+  renderPitchAndBench();
+  renderSetupTab();
+  renderStatsTab();
+}
+
+function openSupportModal() {
+  const modal = document.getElementById("supportModal");
+  if (modal) modal.classList.add("open");
+}
+
+function closeSupportModal() {
+  const modal = document.getElementById("supportModal");
+  if (modal) modal.classList.remove("open");
+}
+
+ 
+function buildTimelineData() {
+  let homeS = 0, awayS = 0;
+  return state.goals.map(g => {
+    const isSpirit = !g.team || g.team === "spirit";
+    const isHomeGoal = (state.isHome && isSpirit) || (!state.isHome && !isSpirit);
+    const pts = isBasketball() ? getScorePoints(g) : 1;
+    if (isHomeGoal) homeS += pts; else awayS += pts;
+    const scorerLabel = (g.scorer === "Tegenstander") ? "Opponent" : g.scorer;
+    return { ...g, scorer: scorerLabel, isSpirit, isHomeGoal, points: pts, scoreStr: `${homeS}-${awayS}` };
+  });
+}
+
+function openSummaryModal() {
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const timeline = buildTimelineData();
+  let timelineHtml = timeline.length === 0
+    ? '<div style="text-align:center;color:#71717a;font-size:14px;font-weight:800;padding:12px 0;">No goals recorded yet</div>'
+    : timeline.map(item => {
+        const assistTxt = (item.isSpirit && item.assist && item.assist !== 'None' && item.assist !== 'Geen') ? `<span class="tl-assist">(${item.assist})</span>` : '';
+        const pillClass = item.isSpirit ? 'team' : 'opp';
+        return item.isHomeGoal
+          ? `<div class="tl-row left" style="font-size:15px;padding:4px 0;"><span class="tl-min" style="font-size:15px;">${item.min}'</span><span>⚽</span><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span></div>`
+          : `<div class="tl-row right" style="font-size:15px;padding:4px 0;"><span style="font-weight:900;">${item.scorer} ${assistTxt}</span><span class="tl-pill ${pillClass}" style="font-size:13px;padding:3px 10px;">${item.scoreStr}</span><span>⚽</span><span class="tl-min" style="font-size:15px;">${item.min}'</span></div>`;
+      }).join("");
+
+  document.getElementById("summaryContent").innerHTML = `
+    <div class="summary-header-score" style="padding:18px;">
+      <div class="summary-teams" style="font-size:15px;margin-bottom:6px;">${leftName} - ${rightName}</div>
+      <div class="summary-big-score" style="font-size:38px;">${leftScore} - ${rightScore}</div>
+    </div>
+    <div class="summary-sub-title" style="font-size:14px;margin-bottom:8px;">Score Progression</div>
+    <div class="timeline-card" style="padding:14px;gap:12px;">${timelineHtml}</div>
+  `;
+  document.getElementById("summaryModal").classList.add("open");
+}
+
+async function shareCanvasAsImage(canvas, filename, title, fallbackText) {
+  return new Promise((resolve) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob) { alert(fallbackText); resolve(); return; }
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.share) {
+        try {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title });
+            resolve();
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') { resolve(); return; }
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    }, "image/png");
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+ 
+async function shareLineup() {
+  const teamLabel = state.teamName || "My Team";
+  const blockMin = state.previewBlock !== null ? state.previewBlock : state.activeBlock;
+  const fieldPlayers = getDisplayedField();
+  const benchPlayers = state.players.filter(p => !state.absent.includes(p) && !fieldPlayers.includes(p)).sort((a, b) => (state.minutes[a] || 0) - (state.minutes[b] || 0));
+  const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
+  const formObj = sportCfg.formations[state.formationType];
+  const formLabel = formObj ? `${sportCfg.name} • ${formObj.name}` : sportCfg.name;
+  const benchRows = Math.max(1, Math.ceil(benchPlayers.length / 6));
+  const width = 900, headerH = 120, pitchSize = 860, pitchX = 20, pitchY = headerH + 10;
+  const benchY = pitchY + pitchSize + 20, benchH = 70 + benchRows * 115, height = benchY + benchH + 55;
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 20, 16, width - 40, 96, 20); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 34px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left"; ctx.fillText(teamLabel, 44, 62);
+  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.fillText(`Line-Up • Minute ${blockMin}'${formLabel ? ' (' + formLabel + ')' : ''}`, 44, 94);
+  ctx.fillStyle = sportCfg.bgColor || "#16a34a"; drawRoundedRect(ctx, pitchX, pitchY, pitchSize, pitchSize, 22); ctx.fill();
+  sportCfg.drawCanvas(ctx, pitchX + 22, pitchY + 22, pitchSize - 44, pitchSize - 44);
+  fieldPlayers.forEach((name, idx) => {
+    const pos = POSITIONS[idx] || { x: 50, y: 50 };
+    const cx = pitchX + (pos.x / 100) * pitchSize, cy = pitchY + (pos.y / 100) * pitchSize;
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = pos.isGk ? "#ea580c" : "#facc15"; ctx.fill();
+   
+   const badgeLabel = getFieldBadgeText(pos, name);
+    ctx.fillStyle = pos.isGk ? "#ffffff" : "#000000";
+    ctx.font = `900 ${badgeLabel.length >= 3 ? 20 : 24}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(badgeLabel, cx, cy + 1);
+    ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#ffffff"; ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(name, cx, cy + 62);
+  });
+  await shareCanvasAsImage(canvas, `LineUp_${teamLabel.replace(/\s+/g, '_')}_${blockMin}min.png`, `Line-Up ${teamLabel}`, `Line-Up ${teamLabel}`);
+}
+
+async function shareMatchSummary() {
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const leftName = state.isHome ? teamLabel : oppLabel;
+  const rightName = state.isHome ? oppLabel : teamLabel;
+  const leftScore = state.isHome ? state.spiritScore : state.oppScore;
+  const rightScore = state.isHome ? state.oppScore : state.spiritScore;
+  const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = 360;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, 900, 360);
+  ctx.fillStyle = "#1c1c1e"; drawRoundedRect(ctx, 24, 24, 852, 312, 26); ctx.fill();
+  ctx.fillStyle = "#a1a1aa"; ctx.font = "800 22px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`${leftName}  vs  ${rightName}`, 450, 125);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 54px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${leftScore}  -  ${rightScore}`, 450, 215);
+  await shareCanvasAsImage(canvas, `MatchOverview_${leftName}_vs_${rightName}.png`, `Match Overview`, `${leftName} ${leftScore} - ${rightScore} ${rightName}`);
+}
+
+async function shareSpeeltijdSummary() {
+  const teamLabel = state.teamName || "My Team";
+  const presentPlayers = state.players.filter(p => !state.absent.includes(p)).sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
+  const canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = Math.max(240, 140 + presentPlayers.length * 64);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111113"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`Playing Time • ${teamLabel}`, 40, 65);
+  presentPlayers.forEach((name, i) => {
+    ctx.fillText(`${name}: ${state.minutes[name] || 0}'`, 40, 125 + i * 56);
+  });
+  await shareCanvasAsImage(canvas, `PlayingTime_${teamLabel.replace(/\s+/g, '_')}.png`, `Playing Time`, `Playing Time ${teamLabel}`);
+}
+
+async function checkSilentUpdate() {
+  try {
+    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version) {
+        const versionEl = document.getElementById('setupVersionText');
+        if (versionEl) versionEl.textContent = 'Version ' + data.version;
+        const localVersion = localStorage.getItem('dapitch_current_version');
+        if (!localVersion) localStorage.setItem('dapitch_current_version', data.version);
+        else if (localVersion !== data.version) {
+          localStorage.setItem('dapitch_current_version', data.version);
+          window.location.reload(true);
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+window.addEventListener('load', checkSilentUpdate);
+function initApp() {
+  loadState();
+  renderAll();
+  switchTab("setup");
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+ 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
