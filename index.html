@@ -625,7 +625,89 @@
     border-left: 3px solid #facc15;
   }
 
-
+/* Language picker in Setup header */
+.setup-header-bar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lang-picker-wrap {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+}
+.lang-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #52525b;
+  background: #27272a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+}
+.lang-circle-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lang-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 176px;
+  background: #141416;
+  border: 1px solid #3f3f46;
+  border-radius: 14px;
+  padding: 6px 0;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  z-index: 70;
+}
+.lang-option-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+.lang-option-btn:hover,
+.lang-option-btn.active {
+  background: #27272a;
+}
+.lang-option-flag {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lang-option-flag svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
  
 </style>
@@ -815,6 +897,8 @@
   </div>
  
 <script src="sports-config.js"></script>
+ <script src="language.js"></script>
+ 
 <script>
 let POSITIONS = [];
 let LINEUPS = { 0: [] };
@@ -962,15 +1046,15 @@ function renderThisMatchView() {
   const container = document.getElementById("statsMatchView");
   if (!container) return;
 
-  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
-  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const fallbackTeam = t("defaultTeamName");
+  const fallbackOpp = t("defaultOpponentName");
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, fallbackTeam);
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, fallbackOpp);
   const leftName = state.isHome ? teamLabel : oppLabel;
   const rightName = state.isHome ? oppLabel : teamLabel;
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
   const rightScore = state.isHome ? state.oppScore : state.spiritScore;
 
-  const leftIsOwn = state.isHome;
-  const rightIsOwn = !state.isHome;
   const leftColor = "#ffffff";
   const rightColor = "#ffffff";
 
@@ -1008,7 +1092,7 @@ function renderThisMatchView() {
             </div>
           </div>`;
       }).join("")
-    : `<div style="color:#71717a;font-weight:800;font-size:13px;">No goals logged yet</div>`;
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noGoalsYet")}</div>`;
 
   const presentPlayers = (state.players || [])
     .filter(p => !state.absent.includes(p))
@@ -1038,10 +1122,11 @@ function renderThisMatchView() {
   }).join("");
 
   const shareSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
+  const statusLabel = typeof getStatusLabel === "function" ? getStatusLabel(state.status) : state.status;
 
   container.innerHTML = `
     <div class="setup-card">
-      <div class="setup-step-label">Match Overview</div>
+      <div class="setup-step-label">${t("matchOverview")}</div>
       <div class="match-score-split">
         <div class="match-team-box">
           <div class="match-team-name">${leftName}</div>
@@ -1053,31 +1138,30 @@ function renderThisMatchView() {
           <div class="match-big-num" style="color:${rightColor};">${rightScore}</div>
         </div>
       </div>
-      <div class="stats-meta-time">Clock: ${formatTimeMMSS(state.elapsedSec || 0)} · ${state.status}</div>
+      <div class="stats-meta-time">${t("clockLine", { time: formatTimeMMSS(state.elapsedSec || 0), status: statusLabel })}</div>
       <div class="stats-action-row">
         <button type="button" class="choice-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
-          ${shareSvg}<span>Share Overview</span>
+          ${shareSvg}<span>${t("shareOverview")}</span>
         </button>
         <button type="button" id="saveMatchBtn" class="choice-chip" onclick="handleSaveMatchClick()">
-          Save Match
+          ${t("saveMatch")}
         </button>
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Score Progression</div>
+      <div class="setup-step-label">${t("scoreProgression")}</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         ${goalsHtml}
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Playing Time</div>
-      ${playTimeHtml || '<div style="color:#71717a;font-weight:800;font-size:13px;">No players</div>'}
+      <div class="setup-step-label">${t("playingTime")}</div>
+      ${playTimeHtml || `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noPlayers")}</div>`}
     </div>
   `;
 }
- 
  
 function renderSeasonView() {
   const container = document.getElementById("statsSeasonView");
@@ -1531,11 +1615,34 @@ function renderHeader() {
     document.getElementById("tab-formatie")?.style.display === "block";
 
   if (!isFormatie) {
+    const showLangPicker =
+      typeof activeTab !== "undefined" &&
+      activeTab === "setup" &&
+      typeof SUPPORTED_LANGUAGES !== "undefined" &&
+      typeof getFlagSvg === "function";
+
+    const optionsHtml = showLangPicker
+      ? SUPPORTED_LANGUAGES.map(item => `
+          <button type="button" class="lang-option-btn ${currentLang === item.code ? 'active' : ''}" onclick="setLanguage('${item.code}')">
+            <span>${item.label}</span>
+            <span class="lang-option-flag">${getFlagSvg(item.code)}</span>
+          </button>
+        `).join("")
+      : "";
+
     cardEl.innerHTML = `
-      <div style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0;">
+      <div class="setup-header-bar">
         <div style="font-size:22px;font-weight:900;letter-spacing:0.3px;color:#ffffff;">
           Da <span style="color:#4ade80;">Pitch</span>
         </div>
+        ${showLangPicker ? `
+          <div class="lang-picker-wrap" onclick="event.stopPropagation()">
+            <button type="button" class="lang-circle-btn" onclick="toggleLangMenu(event)" aria-label="Language">
+              ${getFlagSvg(currentLang)}
+            </button>
+            ${langMenuOpen ? `<div class="lang-dropdown-menu">${optionsHtml}</div>` : ""}
+          </div>
+        ` : ""}
       </div>
     `;
     return;
@@ -1543,13 +1650,16 @@ function renderHeader() {
 
   const timeFormatted = formatTimeMMSS(state.elapsedSec);
   const statusClass = state.status === "Live" ? "running" : (state.status === "Full Time" ? "ended" : "");
-  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, "My Team");
-  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, "Opponent");
+  const statusText = typeof getStatusLabel === "function" ? getStatusLabel(state.status) : state.status;
+  const fallbackTeam = typeof t === "function" ? t("defaultTeamName") : "My Team";
+  const fallbackOpp = typeof t === "function" ? t("defaultOpponentName") : "Opponent";
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, fallbackTeam);
+  const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, fallbackOpp);
 
-  const homeLines = `<div class="team-label">${state.clubName || state.teamName || "My Team"}</div>`
+  const homeLines = `<div class="team-label">${state.clubName || state.teamName || fallbackTeam}</div>`
     + (state.clubName && state.teamName ? `<div class="team-label" style="color:#a1a1aa;">${state.teamName}</div>` : "");
 
-  const oppLines = `<div class="team-label">${state.oppClub || state.oppTeam || "Opponent"}</div>`
+  const oppLines = `<div class="team-label">${state.oppClub || state.oppTeam || fallbackOpp}</div>`
     + (state.oppClub && state.oppTeam ? `<div class="team-label" style="color:#a1a1aa;">${state.oppTeam}</div>` : "");
 
   const leftCol = `
@@ -1563,31 +1673,34 @@ function renderHeader() {
       <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
       ${!state.isHome ? homeLines : oppLines}
     </div>`;
-  
- 
+
   const leftScore = state.isHome ? state.spiritScore : state.oppScore;
   const rightScore = state.isHome ? state.oppScore : state.spiritScore;
   const leftClick = state.isHome ? "openSpiritGoalModal()" : "openOppGoalModal()";
   const rightClick = state.isHome ? "openOppGoalModal()" : "openSpiritGoalModal()";
 
-
-cardEl.innerHTML = `
+  cardEl.innerHTML = `
     ${leftCol}
     <div class="score-pill">
       <div class="score-circle" onclick="${leftClick}">${leftScore}</div>
       <div class="time-center">
         <div class="time-display">${timeFormatted}</div>
-        <div class="status-pill ${statusClass}">${state.status}</div>
+        <div class="status-pill ${statusClass}">${statusText}</div>
       </div>
       <div class="score-circle" onclick="${rightClick}">${rightScore}</div>
     </div>
     ${rightCol}
   `;
- 
 
-  document.getElementById("goalModalTitle").textContent = `Goal ${teamLabel}`;
+  const goalTitleEl = document.getElementById("goalModalTitle");
+  if (goalTitleEl) {
+    goalTitleEl.textContent = typeof t === "function"
+      ? t("goalModalTitle", { team: teamLabel })
+      : `Goal ${teamLabel}`;
+  }
   document.getElementById("app-meta-title").textContent = `Da Pitch — ${teamLabel}`;
 }
+ 
  
 
  
@@ -1813,7 +1926,7 @@ function renderSetupTab() {
     <div class="setup-card">
       <button type="button" class="collapse-toggle" onclick="toggleMatchSettings()">
         <div>
-          <div class="setup-step-label" style="margin-bottom:2px;">1. Sport &amp; Formation</div>
+          <div class="setup-step-label" style="margin-bottom:2px;">${t("setupSectionSportFormation")}</div>
           <div class="collapse-summary">${summaryParts}</div>
         </div>
         <span class="collapse-chevron">${matchSettingsOpen ? "▴" : "▾"}</span>
@@ -1821,12 +1934,12 @@ function renderSetupTab() {
       ${matchSettingsOpen ? `
         <div class="collapse-body">
           <div>
-            <div class="setup-step-label">Sport</div>
+            <div class="setup-step-label">${t("setupSportLabel")}</div>
             <div class="chip-grid">${sportsHtml}</div>
           </div>
           ${sportCfg.hasCategories && Array.isArray(sportCfg.categories) ? `
             <div>
-              <div class="setup-step-label">Format</div>
+              <div class="setup-step-label">${t("setupFormatLabel")}</div>
               <div class="chip-grid-3">
                 ${sportCfg.categories.map(cat => `
                   <button type="button" class="choice-chip ${state.formationCategory === cat ? 'active' : ''}" onclick="setupSelectFormat('${cat}')">${cat}</button>
@@ -1835,7 +1948,7 @@ function renderSetupTab() {
             </div>
           ` : ""}
           <div>
-            <div class="setup-step-label">Formation</div>
+            <div class="setup-step-label">${t("setupFormationLabel")}</div>
             <div class="chip-grid">${formationsHtml}</div>
           </div>
         </div>
@@ -1879,81 +1992,83 @@ function renderSetupTab() {
     return `<button type="button" class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
   }).join("");
 
+  const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
+
   document.getElementById("tab-setup").innerHTML = `
     ${sportAndFormationCardHtml}
 
     <div class="setup-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-        <div class="setup-step-label" style="margin-bottom:0;">2. Club &amp; Team</div>
-        <button type="button" class="choice-chip active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? 'Home' : 'Away'}</button>
+        <div class="setup-step-label" style="margin-bottom:0;">${t("setupSectionClubTeam")}</div>
+        <button type="button" class="choice-chip active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? t("homeLabel") : t("awayLabel")}</button>
       </div>
 
       <div class="stacked-fields">
         <div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Club</div>
-          <input type="text" id="setupClubName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.clubName || "").replace(/"/g, '&quot;')}" placeholder="Club..." onchange="updateMatchMetaFields()">
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("clubLabel")}</div>
+          <input type="text" id="setupClubName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.clubName || "").replace(/"/g, '&quot;')}" placeholder="${t("clubLabel")}..." onchange="updateMatchMetaFields()">
         </div>
         <div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Team</div>
-          <input type="text" id="setupTeamName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.teamName || "").replace(/"/g, '&quot;')}" placeholder="Team..." onchange="updateMatchMetaFields()">
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("teamLabel")}</div>
+          <input type="text" id="setupTeamName" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.teamName || "").replace(/"/g, '&quot;')}" placeholder="${t("teamLabel")}..." onchange="updateMatchMetaFields()">
         </div>
         <div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Club (optional)</div>
-          <input type="text" id="setupOppClub" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppClub || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("oppClubLabel")}</div>
+          <input type="text" id="setupOppClub" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppClub || "").replace(/"/g, '&quot;')}" placeholder="${t("optionalPlaceholder")}" onchange="updateMatchMetaFields()">
         </div>
         <div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">Opponent Team (optional)</div>
-          <input type="text" id="setupOppTeam" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppTeam || "").replace(/"/g, '&quot;')}" placeholder="Optional" onchange="updateMatchMetaFields()">
+          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("oppTeamLabel")}</div>
+          <input type="text" id="setupOppTeam" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppTeam || "").replace(/"/g, '&quot;')}" placeholder="${t("optionalPlaceholder")}" onchange="updateMatchMetaFields()">
         </div>
       </div>
     </div>
 
-  <div class="setup-card">
-      <div class="setup-step-label">3. Squad &amp; Availability</div>
-      <div class="setup-step-label" style="text-transform:none;margin-top:10px;">Available (${present.length})</div>
-      ${presentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No available players</div>'}
-      <div class="setup-step-label" style="text-transform:none;margin-top:12px;">Absent (${absent.length})</div>
-      ${absentHtml || '<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">No players absent</div>'}
+    <div class="setup-card">
+      <div class="setup-step-label">${t("setupSectionSquad")}</div>
+      <div class="setup-step-label" style="text-transform:none;margin-top:10px;">${t("availableLabel")} (${present.length})</div>
+      ${presentHtml || `<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">${t("noAvailablePlayers")}</div>`}
+      <div class="setup-step-label" style="text-transform:none;margin-top:12px;">${t("absentLabel")} (${absent.length})</div>
+      ${absentHtml || `<div style="color:#71717a;font-weight:800;font-size:14px;margin-bottom:8px;">${t("noAbsentPlayers")}</div>`}
       <div class="team-manage">
         <div class="add-form" style="margin-bottom:0;">
-          <input type="text" id="newPlayerInput" class="add-input" placeholder="New player name..." onkeypress="if(event.key==='Enter') addPlayer()">
-          <button type="button" class="add-btn" onclick="addPlayer()">Add</button>
+          <input type="text" id="newPlayerInput" class="add-input" placeholder="${t("newPlayerPlaceholder")}" onkeypress="if(event.key==='Enter') addPlayer()">
+          <button type="button" class="add-btn" onclick="addPlayer()">${t("addBtn")}</button>
         </div>
         <button type="button" class="choice-chip ${squadManageOpen ? 'active' : ''}" style="width:100%;margin-top:10px;" onclick="toggleSquadManage()">
-          Manage Squad
+          ${t("manageSquadBtn")}
         </button>
         ${squadManageOpen ? `<div class="del-chip-wrap" style="margin-top:10px;">${chipsHtml}</div>` : ""}
       </div>
     </div>
-    
+
     <div class="setup-card">
-      <div class="setup-step-label">Simulation Speed</div>
+      <div class="setup-step-label">${t("simSpeedTitle")}</div>
       <button type="button" class="choice-chip ${state.simSpeed === 30 ? 'active' : ''}" style="width:100%;" onclick="toggleSimSpeed()">
-        ⚡ 30x Speed: ${state.simSpeed === 30 ? 'ON' : 'OFF'}
+        ${t("simSpeedBtn", { state: speedStateText })}
       </button>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Help</div>
+      <div class="setup-step-label">${t("helpTitle")}</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" class="choice-chip" style="width:100%;" onclick="openSupportModal()">💬 Support</button>
-        <a href="https://danielvs69.github.io/dvs/" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🌐 Da Pitch Website</a>
-        <a href="https://danielvs69.github.io/dvs/privacy.html" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">🔒 Privacy Statement</a>
-        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip gold active" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">⭐ Leave a Review</a>
+        <button type="button" class="choice-chip" style="width:100%;" onclick="openSupportModal()">${t("supportBtn")}</button>
+        <a href="https://danielvs69.github.io/dvs/" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">${t("websiteBtn")}</a>
+        <a href="https://danielvs69.github.io/dvs/privacy.html" target="_blank" rel="noopener" class="choice-chip" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">${t("privacyBtn")}</a>
+        <a href="https://play.google.com/store/apps/details?id=app.dapitch.twa" target="_blank" rel="noopener" class="choice-chip gold active" style="width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;">${t("reviewBtn")}</a>
       </div>
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">Info</div>
+      <div class="setup-step-label">${t("infoTitle")}</div>
       <div style="text-align:center;">
-        <div style="font-size:16px;font-weight:900;color:#ffffff;margin-bottom:10px;">About Da <span style="color:#4ade80;">Pitch</span></div>
+        <div style="font-size:16px;font-weight:900;color:#ffffff;margin-bottom:10px;">${t("aboutTitlePrefix")} Da <span style="color:#4ade80;">Pitch</span></div>
         <img src="app-icon.png" alt="Daniel van Soest" style="width:108px;height:108px;border-radius:50%;object-fit:cover;border:2px solid #4ade80;margin:0 auto 10px;display:block;">
-        <div style="font-size:14px;font-weight:800;color:#ffffff;margin-bottom:4px;">Developed by Daniel van Soest</div>
-        <div style="font-size:13px;font-weight:800;color:#a1a1aa;margin-bottom:12px;" id="setupVersionText">Version 2026.12.40</div>
+        <div style="font-size:14px;font-weight:800;color:#ffffff;margin-bottom:4px;">${t("developedBy")}</div>
+        <div style="font-size:13px;font-weight:800;color:#a1a1aa;margin-bottom:12px;" id="setupVersionText">${t("versionPrefix", { version: "2026.12.40" })}</div>
       </div>
 
       <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px 12px;">
-        <div style="font-size:12px;font-weight:900;color:#facc15;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">What's New</div>
+        <div style="font-size:12px;font-weight:900;color:#facc15;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">${t("whatsNewTitle")}</div>
         <ul style="padding-left:16px;font-size:13px;font-weight:700;color:#e4e4e7;line-height:1.5;margin:0;">
           <li>Starts directly on Setup for quick match prep</li>
           <li>Match layout updated</li>
@@ -2102,6 +2217,7 @@ function renderSpeeltijdTab() {
 }
 
 function switchTab(tab) {
+  if (typeof langMenuOpen !== "undefined") langMenuOpen = false;
   activeTab = tab;
   document.getElementById("tab-formatie").style.display = tab === "formatie" ? "flex" : "none";
   document.getElementById("tab-setup").classList.toggle("active", tab === "setup");
@@ -2465,9 +2581,24 @@ function closeGoalModalReset() {
   renderPitchAndBench();
 }
 
+function syncStaticTranslations() {
+  if (typeof t !== "function") return;
 
+  const navSetupSpan = document.querySelector("#nav-setup span");
+  const navMatchSpan = document.querySelector("#nav-formatie span");
+  const navStatsSpan = document.querySelector("#nav-speeltijd span");
+  if (navSetupSpan) navSetupSpan.textContent = t("navSetup");
+  if (navMatchSpan) navMatchSpan.textContent = t("navMatch");
+  if (navStatsSpan) navStatsSpan.textContent = t("navStats");
+
+  const subMatch = document.getElementById("subtab-this-match");
+  const subSeason = document.getElementById("subtab-season");
+  if (subMatch) subMatch.textContent = t("subtabThisMatch");
+  if (subSeason) subSeason.textContent = t("subtabSeason");
+}
  
 function renderAll() {
+  if (typeof syncStaticTranslations === "function") syncStaticTranslations();
   renderHeader();
   renderSubControlBar();
   renderBlocks();
@@ -2652,11 +2783,18 @@ async function checkSilentUpdate() {
 }
 
 window.addEventListener('load', checkSilentUpdate);
+
+ 
 function initApp() {
+  if (typeof loadLanguage === "function") loadLanguage();
   loadState();
   renderAll();
   switchTab("setup");
 }
+
+document.addEventListener("click", () => {
+  if (typeof closeLangMenu === "function") closeLangMenu();
+});
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initApp);
