@@ -177,8 +177,8 @@ const TRANSLATIONS = {
     privacyBtn: "🔒 Privacyverklaring",
     reviewBtn: "⭐ Laat een review achter",
     infoTitle: "Info",
-    aboutTitlePrefix: "Over Da",
-    developedBy: "Ontwikkeld door Daniel van Soest",
+    aboutTitlePrefix: "Over",
+    developedBy: "Ontwikkelt door Daniel van Soest",
     versionPrefix: "Versie {version}",
     whatsNewTitle: "Nieuw",
 
