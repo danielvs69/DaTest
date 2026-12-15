@@ -638,10 +638,7 @@
   <div id="tab-formatie">
     <div class="sub-control-bar" id="subControlBar"></div>
     <div class="blocks-bar" id="blocksBar"></div>
-    <div id="swapBanner" style="display:none;background:#422006;border-bottom:1px solid #facc15;padding:7px 12px;font-size:13px;font-weight:900;color:#facc15;align-items:center;justify-content:space-between;gap:8px;">
-      <span id="swapBannerText"></span>
-      <button type="button" onclick="cancelPlayerSelection()" style="background:#27272a;color:#ffffff;border:1px solid #facc15;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:900;cursor:pointer;">Cancel</button>
-    </div>
+   
     <div class="pitch-wrapper" id="pitchWrapper"> 
       <div class="pitch-lines" id="pitchLines"></div>
       <div id="pitchPlayers"></div>
@@ -964,12 +961,8 @@ function renderThisMatchView() {
 
   const leftIsOwn = state.isHome;
   const rightIsOwn = !state.isHome;
-  const leftColor = leftIsOwn
-    ? (leftScore >= rightScore ? "#4ade80" : "#ffffff")
-    : (leftScore > rightScore ? "#f87171" : "#ffffff");
-  const rightColor = rightIsOwn
-    ? (rightScore >= leftScore ? "#4ade80" : "#ffffff")
-    : (rightScore > leftScore ? "#f87171" : "#ffffff");
+  const leftColor = "#ffffff";
+  const rightColor = "#ffffff";
 
   const timeline = typeof buildTimelineData === "function" ? buildTimelineData() : [];
   const goalsHtml = timeline.length
@@ -1680,17 +1673,7 @@ function getDisplayedField() {
  }
 
 function renderPitchAndBench() {
-  const swapBanner = document.getElementById("swapBanner");
-  const swapText = document.getElementById("swapBannerText");
-  if (swapBanner && swapText) {
-    if (state.selectedPlayer) {
-      swapText.textContent = `Swap "${state.selectedPlayer}" — tap a target player`;
-      swapBanner.style.display = "flex";
-    } else {
-      swapBanner.style.display = "none";
-    }
-  }
-
+ 
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
 
