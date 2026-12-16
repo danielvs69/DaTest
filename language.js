@@ -4,11 +4,13 @@ const SUPPORTED_LANGUAGES = [
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
   { code: "pt", label: "Português" },
+   { code: "fr", label: "Français" },
+   { code: "it", label: "Italiano" },
   { code: "de", label: "Deutsch" },
   { code: "nl", label: "Nederlands" },
-  { code: "fr", label: "Français" },
+ 
   { code: "id", label: "Bahasa Indonesia" },
-  { code: "it", label: "Italiano" }
+ 
 ];
 
 const TRANSLATIONS = {
