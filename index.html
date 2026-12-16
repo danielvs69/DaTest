@@ -1117,7 +1117,8 @@ let state = {
   sport: "football",
   formationType: "11v11_433",
   formationCategory: "11v11",
-  simSpeed: 1
+  simSpeed: 1,
+ celebration: true
 };
 
 
@@ -2217,7 +2218,10 @@ function renderSetupTab() {
   }).join("");
 
   const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
+const celebrationOn = state.celebration !== false;
+  const celebrationStateText = celebrationOn ? t("onLabel") : t("offLabel");
 
+ 
   document.getElementById("tab-setup").innerHTML = `
     ${sportAndFormationCardHtml}
 
@@ -2269,6 +2273,13 @@ function renderSetupTab() {
       <div class="setup-step-label">${t("simSpeedTitle")}</div>
       <button type="button" class="choice-chip ${state.simSpeed === 30 ? 'active' : ''}" style="width:100%;" onclick="toggleSimSpeed()">
         ${t("simSpeedBtn", { state: speedStateText })}
+      </button>
+    </div>
+
+<div class="setup-card">
+      <div class="setup-step-label">${t("celebrationTitle")}</div>
+      <button type="button" class="choice-chip ${celebrationOn ? 'active' : ''}" style="width:100%;" onclick="toggleCelebration()">
+        ${t("celebrationBtn", { state: celebrationStateText })}
       </button>
     </div>
 
@@ -2539,6 +2550,13 @@ function toggleSimSpeed() {
   renderSetupTab();
 }
 
+function toggleCelebration() {
+  state.celebration = state.celebration === false ? true : false;
+  saveState();
+  renderSetupTab();
+}
+
+ 
 function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
 function openTeamModal() {
   document.getElementById("teamNameInput").value = state.teamName || "My Team";
@@ -2723,7 +2741,7 @@ function confirmSpiritGoal() {
   renderPitchAndBench();
   renderSubControlBar();
   renderHeader();
-  if (typeof triggerGoalSweep === "function") triggerGoalSweep();
+ if (state.celebration !== false && typeof triggerGoalSweep === "function") triggerGoalSweep();
 }
 
 function removeSpiritGoal() {
