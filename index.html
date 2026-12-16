@@ -1799,18 +1799,10 @@ function renderSubControlBar() {
   barEl.classList.toggle("goal-active", goalActive);
 
   if (goalActive) {
-    const info = getGoalStepText();
-    const midLabel = goalPickMode === "scorer"
-      ? "Kies maker"
-      : goalPickMode === "assist"
-        ? "Kies assist"
-        : "Doelpunt invoer";
-
+    const min = Math.floor((Number(state.elapsedSec) || 0) / 60);
     barEl.innerHTML = `
-      <span class="goal-bar-badge">${info.badge}</span>
-      <div style="font-size:13px;font-weight:900;color:#ffffff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        ${midLabel}
-      </div>
+      <span class="goal-bar-badge">GOAL · ${min}'</span>
+      <div></div>
       <button type="button" class="goal-bar-cancel" onclick="cancelGoalFlow()">Annuleren</button>
     `;
     return;
@@ -1851,7 +1843,6 @@ function renderSubControlBar() {
     <div class="sport-badge-label">${sportLabel}</div>
   `;
 }
-
  
 function renderBlocks() {
   const bar = document.getElementById("blocksBar");
@@ -1979,6 +1970,7 @@ function handlePlayerTap(name) {
     }
     goalPickMode = null;
     renderPitchAndBench();
+    renderSubControlBar();
     updateGoalModalUI();
     const modalBox = document.querySelector("#spiritGoalModal .modal-box");
     if (modalBox) modalBox.scrollTop = 0;
@@ -2015,7 +2007,7 @@ function handlePlayerTap(name) {
   saveState();
   renderAll();
 }
-
+ 
 function renderSetupTab() {
   if (typeof SPORTS_CONFIG === "undefined") return;
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
@@ -2711,28 +2703,7 @@ function closeModals(e) {
 let goalPickMode = null; // 'scorer' | 'assist' | null
 
 function updateGoalModalUI() {
-  const modalBox = document.querySelector("#spiritGoalModal .modal-box");
-  if (modalBox && typeof getGoalStepText === "function") {
-    let banner = document.getElementById("goalStepBanner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "goalStepBanner";
-      banner.className = "goal-step-banner";
-      const titleEl = document.getElementById("goalModalTitle");
-      if (titleEl && titleEl.nextSibling) {
-        modalBox.insertBefore(banner, titleEl.nextSibling);
-      } else {
-        modalBox.prepend(banner);
-      }
-    }
-    const info = getGoalStepText();
-    banner.innerHTML = `
-      <div>
-        <div class="goal-step-title">${info.step}</div>
-        <div class="goal-step-sub">${info.detail}</div>
-      </div>
-    `;
-  }
+  document.getElementById("goalStepBanner")?.remove();
 
   const scorerBtn = document.getElementById("btnSelectScorer");
   const assistBtn = document.getElementById("btnSelectAssist");
@@ -2754,6 +2725,7 @@ function updateGoalModalUI() {
     });
   }
 }
+ 
 
 function startGoalFieldPick(mode) {
   goalPickMode = mode;
@@ -2761,6 +2733,7 @@ function startGoalFieldPick(mode) {
   const modalEl = document.getElementById("spiritGoalModal");
   if (modalEl) modalEl.classList.remove("open");
   renderPitchAndBench();
+  renderSubControlBar();
 }
 
 function closeGoalModalReset() {
