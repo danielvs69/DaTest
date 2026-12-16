@@ -299,9 +299,7 @@
   z-index: 4;
 }
 
-.pitch-wrapper.goal-picking .ball.gk {
-  box-shadow: 0 0 0 3px #fed7aa;
-}
+
 
 #btnSelectAssist:disabled {
   opacity: 0.4;
@@ -310,6 +308,78 @@
   background: #18181b !important;
   color: #71717a !important;
 }
+
+/* Eenmalige GOAL-sweep met confetti */
+.goal-sweep-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+
+@keyframes goalSweepAcross {
+  0% {
+    transform: translateX(-115%) rotate(-3deg) scale(0.95);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(115%) rotate(-2deg) scale(1.04);
+    opacity: 0;
+  }
+}
+
+.goal-sweep-banner {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: goalSweepAcross 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.goal-sweep-text {
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16a34a, #facc15, #16a34a);
+  color: #09090b;
+  border: 3px solid #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), var(--dy, 180px), 0) rotate(var(--rot, 240deg)) scale(0.75);
+    opacity: 0;
+  }
+}
+
+.goal-confetti-piece {
+  position: absolute;
+  top: 32%;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation: confettiBurst 1.15s ease-out forwards;
+}
+ 
 
  
 .goal-step-banner {
@@ -1808,22 +1878,43 @@ function renderHeader() {
 }
  
  
+function triggerGoalSweep() {
+  document.querySelector(".goal-sweep-layer")?.remove();
+
+  const layer = document.createElement("div");
+  layer.className = "goal-sweep-layer";
+
+  const banner = document.createElement("div");
+  banner.className = "goal-sweep-banner";
+  banner.innerHTML = `<div class="goal-sweep-text">GGGGOOOAALLL!!!</div>`;
+  layer.appendChild(banner);
+
+  const colors = ["#facc15", "#4ade80", "#38bdf8", "#f472b6", "#fb923c", "#ffffff"];
+  for (let i = 0; i < 26; i++) {
+    const piece = document.createElement("span");
+    piece.className = "goal-confetti-piece";
+    const leftPct = 15 + ((i * 29) % 70);
+    const dx = ((i % 2 === 0 ? 1 : -1) * (25 + ((i * 19) % 95))) + "px";
+    const dy = (90 + ((i * 23) % 170)) + "px";
+    const rot = ((i % 2 === 0 ? 1 : -1) * (140 + ((i * 37) % 260))) + "deg";
+    piece.style.left = leftPct + "%";
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty("--dx", dx);
+    piece.style.setProperty("--dy", dy);
+    piece.style.setProperty("--rot", rot);
+    piece.style.animationDelay = ((i % 6) * 0.04) + "s";
+    layer.appendChild(piece);
+  }
+
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1450);
+}
+
 function renderSubControlBar() {
   const barEl = document.getElementById("subControlBar");
   if (!barEl) return;
 
-  const goalActive = typeof isGoalFlowActive === "function" && isGoalFlowActive();
-  barEl.classList.toggle("goal-active", goalActive);
-
-  if (goalActive) {
-    const min = Math.floor((Number(state.elapsedSec) || 0) / 60);
-    barEl.innerHTML = `
-      <span class="goal-bar-badge">GOAL · ${min}'</span>
-      <div></div>
-      <button type="button" class="goal-bar-cancel" onclick="cancelGoalFlow()">Annuleren</button>
-    `;
-    return;
-  }
+  barEl.classList.remove("goal-active");
 
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
   const formCfg = sportCfg.formations[state.formationType];
@@ -2626,9 +2717,13 @@ function confirmSpiritGoal() {
     assist: tempAssist,
     points: pts
   });
+  goalPickMode = null;
   saveState();
   closeModals();
+  renderPitchAndBench();
+  renderSubControlBar();
   renderHeader();
+  if (typeof triggerGoalSweep === "function") triggerGoalSweep();
 }
 
 function removeSpiritGoal() {
