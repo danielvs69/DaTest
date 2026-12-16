@@ -135,7 +135,10 @@ sportNetball: "Netball",
     shareMatchFilePrefix: "MatchStats",
     sharePlayingTimeTitle: "Playing Time • {team}",
     sharePlayingTimeFilePrefix: "PlayingTime",
-  
+
+celebrationTitle: "Goal Celebration",
+  celebrationBtn: "Celebration: {state}",
+    
   },
 
   nl: {
@@ -267,6 +270,10 @@ sportNetball: "Netbal",
     shareMatchFilePrefix: "WedstrijdStats",
     sharePlayingTimeTitle: "Speeltijd • {team}",
     sharePlayingTimeFilePrefix: "Speeltijd",
+
+celebrationTitle: "Doelpuntviering",
+  celebrationBtn: "Celebration: {state}",
+    
   }
 };
 
