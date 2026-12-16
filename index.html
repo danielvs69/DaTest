@@ -318,34 +318,40 @@
   overflow: hidden;
 }
 
-@keyframes goalSweepAcross {
+@keyframes goalPopCenter {
   0% {
-    transform: translateX(-115%) rotate(-3deg) scale(0.95);
+    transform: scale(0.78);
     opacity: 0;
   }
   18% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  28% {
+    transform: scale(1);
     opacity: 1;
   }
   82% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateX(115%) rotate(-2deg) scale(1.04);
+    transform: scale(0.96);
     opacity: 0;
   }
 }
 
 .goal-sweep-banner {
-  position: absolute;
-  top: 34%;
-  left: 0;
-  width: 100%;
+  position: fixed;
+  inset: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  animation: goalSweepAcross 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  padding: 0 16px;
+  pointer-events: none;
+  animation: goalPopCenter 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-
+ 
 .goal-sweep-text {
   padding: 12px 26px;
   border-radius: 999px;
