@@ -235,6 +235,91 @@
     flex-direction: column;
     width: 100%;
   }
+
+/* GOAL-modus in tijdbalk & gedimd veld */
+@keyframes goalBadgePulse {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.sub-control-bar.goal-active {
+  background: #052e16;
+  border-bottom-color: #4ade80;
+}
+
+.goal-bar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #16a34a;
+  border: 1.5px solid #4ade80;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  animation: goalBadgePulse 0.65s ease-out 1;
+}
+
+.goal-bar-cancel {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #71717a;
+  background: #27272a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.goal-bar-cancel:active {
+  transform: scale(0.95);
+  border-color: #facc15;
+}
+
+.pitch-wrapper.goal-picking::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.42);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.15s ease;
+}
+
+.pitch-wrapper.goal-picking .player-node {
+  z-index: 4;
+}
+
+.goal-step-banner {
+  background: #052e16;
+  border: 1.5px solid #4ade80;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goal-step-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #4ade80;
+}
+
+.goal-step-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #e4e4e7;
+  margin-top: 2px;
+}
+
  
   /* Tabs: Setup & Playing Time */
   .tab-view { display: none; padding: 12px; flex: 1; }
@@ -2529,6 +2614,43 @@ function openOppGoalModal() {
   document.getElementById("oppGoalModal").classList.add("open");
 }
 
+function isGoalFlowActive() {
+  const modalOpen = Boolean(document.getElementById("spiritGoalModal")?.classList.contains("open"));
+  return Boolean(goalPickMode) || modalOpen;
+}
+
+function getGoalStepText() {
+  const min = Math.floor((Number(state.elapsedSec) || 0) / 60);
+  if (goalPickMode === "scorer") {
+    return {
+      badge: `GOAL · ${min}'`,
+      step: "Stap 1/2: Kies doelpuntenmaker op het veld",
+      detail: "Tik een speler aan om terug te keren"
+    };
+  }
+  if (goalPickMode === "assist") {
+    return {
+      badge: `GOAL · ${min}'`,
+      step: "Stap 2/2: Kies assist op het veld",
+      detail: "Of sluit en kies Geen assist"
+    };
+  }
+  return {
+    badge: `GOAL · ${min}'`,
+    step: tempScorer ? "Stap 2/2: Assist optioneel of opslaan" : "Stap 1/2: Maker kiezen of direct opslaan",
+    detail: `Maker: ${tempScorer || "—"} · Assist: ${(!tempAssist || tempAssist === "None") ? "Geen" : tempAssist}`
+  };
+}
+
+function cancelGoalFlow() {
+  goalPickMode = null;
+  tempScorer = null;
+  tempAssist = "None";
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  renderAll();
+}
+
+ 
 function changeOppScore(delta) {
   if (delta > 0) {
     const pts = isBasketball() ? delta : 1;
