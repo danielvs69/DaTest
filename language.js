@@ -138,6 +138,12 @@ sportNetball: "Netball",
 
 celebrationTitle: "Goal Celebration",
   celebrationBtn: "Celebration: {state}",
+
+   demoPlayers: [
+    "Liam", "Noah", "Oliver", "Lucas", "Leo",
+    "Ethan", "Mason", "Jack", "Henry", "Owen",
+    "Samuel", "Daniel", "Caleb", "Ryan", "Nathan"
+  ],
     
   },
 
@@ -273,6 +279,13 @@ sportNetball: "Netbal",
 
 celebrationTitle: "Doelpuntviering",
   celebrationBtn: "Doelpuntviering: {state}",
+
+demoPlayers: [
+    "Noah", "Sem", "Lucas", "Liam", "Finn",
+    "Levi", "Luuk", "Daan", "Bram", "Jesse",
+    "Milan", "Sam", "Max", "Thijs", "Stijn"
+  ],
+
     
   }
 };
@@ -352,6 +365,15 @@ function getSportName(sportKey) {
   if (!i18nKey) return fallbackName;
   const translated = t(i18nKey);
   return translated === i18nKey ? fallbackName : translated;
+}
+
+function getDemoPlayers(langCode) {
+  const active = langCode || (typeof currentLang !== "undefined" ? currentLang : "en");
+  const dict = (typeof TRANSLATIONS !== "undefined" && TRANSLATIONS[active]) || {};
+  if (Array.isArray(dict.demoPlayers) && dict.demoPlayers.length > 0) {
+    return [...dict.demoPlayers];
+  }
+  return [...((TRANSLATIONS && TRANSLATIONS.en && TRANSLATIONS.en.demoPlayers) || [])];
 }
 
 
