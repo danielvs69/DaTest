@@ -1886,6 +1886,7 @@ function renderHeader() {
  
  
 function triggerGoalSweep() {
+  if (state.celebration === false) return;
   document.querySelector(".goal-sweep-layer")?.remove();
 
   const layer = document.createElement("div");
@@ -1897,19 +1898,19 @@ function triggerGoalSweep() {
   layer.appendChild(banner);
 
   const colors = ["#facc15", "#4ade80", "#38bdf8", "#f472b6", "#fb923c", "#ffffff"];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 50; i++) {
     const piece = document.createElement("span");
     piece.className = "goal-confetti-piece";
-    const leftPct = 15 + ((i * 29) % 70);
-    const dx = ((i % 2 === 0 ? 1 : -1) * (25 + ((i * 19) % 95))) + "px";
-    const dy = (90 + ((i * 23) % 170)) + "px";
-    const rot = ((i % 2 === 0 ? 1 : -1) * (140 + ((i * 37) % 260))) + "deg";
+    const leftPct = 6 + ((i * 19) % 88);
+    const dx = ((i % 2 === 0 ? 1 : -1) * (20 + ((i * 23) % 110))) + "px";
+    const dy = (85 + ((i * 29) % 195)) + "px";
+    const rot = ((i % 2 === 0 ? 1 : -1) * (150 + ((i * 41) % 280))) + "deg";
     piece.style.left = leftPct + "%";
     piece.style.background = colors[i % colors.length];
     piece.style.setProperty("--dx", dx);
     piece.style.setProperty("--dy", dy);
     piece.style.setProperty("--rot", rot);
-    piece.style.animationDelay = ((i % 6) * 0.04) + "s";
+    piece.style.animationDelay = ((i % 8) * 0.035) + "s";
     layer.appendChild(piece);
   }
 
