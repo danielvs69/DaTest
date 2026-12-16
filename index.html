@@ -281,20 +281,37 @@
   border-color: #facc15;
 }
 
+.pitch-wrapper.goal-picking {
+  background-color: #3b0764 !important;
+  box-shadow: inset 0 0 0 3px #c084fc, 0 0 24px rgba(168, 85, 247, 0.55);
+}
+
 .pitch-wrapper.goal-picking::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(9, 9, 11, 0.42);
+  background: rgba(24, 6, 46, 0.35);
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.15s ease;
 }
 
 .pitch-wrapper.goal-picking .player-node {
   z-index: 4;
 }
 
+.pitch-wrapper.goal-picking .ball.gk {
+  box-shadow: 0 0 0 3px #fed7aa;
+}
+
+#btnSelectAssist:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #27272a !important;
+  background: #18181b !important;
+  color: #71717a !important;
+}
+
+ 
 .goal-step-banner {
   background: #052e16;
   border: 1.5px solid #4ade80;
@@ -1907,12 +1924,14 @@ function getFieldBadgeText(pos, playerName) {
 }
  
 function renderPitchAndBench() {
+  const pitchWrapper = document.getElementById("pitchWrapper");
+  if (pitchWrapper) {
+    pitchWrapper.classList.toggle("goal-picking", Boolean(goalPickMode));
+  }
+
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
-const pitchWrapper = document.getElementById("pitchWrapper");
-if (pitchWrapper) {
-  pitchWrapper.classList.toggle("goal-picking", Boolean(goalPickMode));
-}
+
   pitchEl.innerHTML = fieldPlayers.map((name, idx) => {
     const pos = POSITIONS[idx] || { x: 50, y: 50 };
     const isGk = Boolean(pos.isGk);
@@ -2708,14 +2727,20 @@ function updateGoalModalUI() {
   const scorerBtn = document.getElementById("btnSelectScorer");
   const assistBtn = document.getElementById("btnSelectAssist");
   const statusEl = document.getElementById("goalPickerStatus");
+  const hasScorer = Boolean(tempScorer);
+
+  if (!hasScorer && tempAssist && tempAssist !== "None") {
+    tempAssist = "None";
+  }
 
   if (scorerBtn) {
-    scorerBtn.style.borderColor = tempScorer ? "#4ade80" : "#3f3f46";
-    scorerBtn.style.background = tempScorer ? "#052e16" : "#27272a";
+    scorerBtn.style.borderColor = hasScorer ? "#4ade80" : "#3f3f46";
+    scorerBtn.style.background = hasScorer ? "#052e16" : "#27272a";
   }
   if (assistBtn) {
-    assistBtn.style.borderColor = (tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
-    assistBtn.style.background = (tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
+    assistBtn.disabled = !hasScorer;
+    assistBtn.style.borderColor = (hasScorer && tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
+    assistBtn.style.background = (hasScorer && tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
   }
   if (statusEl) {
     const assistLabel = (!tempAssist || tempAssist === "None") ? t("assistNone") : tempAssist;
@@ -2728,6 +2753,7 @@ function updateGoalModalUI() {
  
 
 function startGoalFieldPick(mode) {
+  if (mode === "assist" && !tempScorer) return;
   goalPickMode = mode;
   state.selectedPlayer = null;
   const modalEl = document.getElementById("spiritGoalModal");
