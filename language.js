@@ -2,6 +2,9 @@ const LANG_STORAGE_KEY = "daPitchLangV1";
 
 const SUPPORTED_LANGUAGES = [
   { code: "en", label: "English" },
+  { code: "es", label: "Español" },
+  { code: "pt", label: "Português" },
+  { code: "de", label: "Deutsch" },
   { code: "nl", label: "Nederlands" }
 ];
 
@@ -358,8 +361,17 @@ function getSportName(sportKey) {
 
 
 function getFlagSvg(code) {
-  if (code === "nl") {
-    return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="8" y="0" fill="#ae1c28"/><rect width="24" height="8" y="8" fill="#ffffff"/><rect width="24" height="8" y="16" fill="#21468b"/></svg>`;
+  switch (code) {
+    case "es":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="6" y="0" fill="#aa151b"/><rect width="24" height="12" y="6" fill="#f1bf00"/><rect width="24" height="6" y="18" fill="#aa151b"/></svg>`;
+    case "pt":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="9" height="24" x="0" fill="#006600"/><rect width="15" height="24" x="9" fill="#ff0000"/><circle cx="9" cy="12" r="4.5" fill="#ffcc00"/></svg>`;
+    case "de":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" y="0" fill="#000000"/><rect width="24" height="8" y="8" fill="#dd0000"/><rect width="24" height="8" y="16" fill="#ffce00"/></svg>`;
+    case "nl":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" y="0" fill="#ae1c28"/><rect width="24" height="8" y="8" fill="#ffffff"/><rect width="24" height="8" y="16" fill="#21468b"/></svg>`;
+    case "en":
+    default:
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#ffffff" stroke-width="4"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#c8102e" stroke-width="2"/><path d="M12,0 V24 M0,12 H24" stroke="#ffffff" stroke-width="6"/><path d="M12,0 V24 M0,12 H24" stroke="#c8102e" stroke-width="3.5"/></svg>`;
   }
-  return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0 0 L24 24 M24 0 L0 24" stroke="#ffffff" stroke-width="4"/><path d="M0 0 L24 24 M24 0 L0 24" stroke="#c8102e" stroke-width="2"/><path d="M12 0 V24 M0 12 H24" stroke="#ffffff" stroke-width="6.5"/><path d="M12 0 V24 M0 12 H24" stroke="#c8102e" stroke-width="3.8"/></svg>`;
 }
