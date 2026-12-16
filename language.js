@@ -672,7 +672,7 @@ const TRANSLATIONS = {
     shareMatchFilePrefix: "WedstrijdStatistieken",
     sharePlayingTimeTitle: "Speeltijd • {team}",
     sharePlayingTimeFilePrefix: "Speeltijd"
-  }
+  },
 
 fr: {
     sportFootball: "Football",
@@ -1088,18 +1088,15 @@ function getFlagSvg(code) {
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" y="0" fill="#000000"/><rect width="24" height="8" y="8" fill="#dd0000"/><rect width="24" height="8" y="16" fill="#ffce00"/></svg>`;
     case "nl":
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" y="0" fill="#ae1c28"/><rect width="24" height="8" y="8" fill="#ffffff"/><rect width="24" height="8" y="16" fill="#21468b"/></svg>`;
-    case "en":
-    default:
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#ffffff" stroke-width="4"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#c8102e" stroke-width="2"/><path d="M12,0 V24 M0,12 H24" stroke="#ffffff" stroke-width="6"/><path d="M12,0 V24 M0,12 H24" stroke="#c8102e" stroke-width="3.5"/></svg>`;
- 
-  case "fr":
+    case "fr":
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="24" x="0" fill="#0055a4"/><rect width="8" height="24" x="8" fill="#ffffff"/><rect width="8" height="24" x="16" fill="#ef4135"/></svg>`;
     case "id":
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" y="0" fill="#ce1126"/><rect width="24" height="12" y="12" fill="#ffffff"/></svg>`;
     case "it":
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="24" x="0" fill="#009246"/><rect width="8" height="24" x="8" fill="#ffffff"/><rect width="8" height="24" x="16" fill="#ce2b37"/></svg>`;
-  
-  
+    case "en":
+    default:
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#ffffff" stroke-width="4"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#c8102e" stroke-width="2"/><path d="M12,0 V24 M0,12 H24" stroke="#ffffff" stroke-width="6"/><path d="M12,0 V24 M0,12 H24" stroke="#c8102e" stroke-width="3.5"/></svg>`;
   }
 }
 
