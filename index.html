@@ -1792,6 +1792,30 @@ function renderHeader() {
  
  
 function renderSubControlBar() {
+  const barEl = document.getElementById("subControlBar");
+  if (!barEl) return;
+
+  const goalActive = typeof isGoalFlowActive === "function" && isGoalFlowActive();
+  barEl.classList.toggle("goal-active", goalActive);
+
+  if (goalActive) {
+    const info = getGoalStepText();
+    const midLabel = goalPickMode === "scorer"
+      ? "Kies maker"
+      : goalPickMode === "assist"
+        ? "Kies assist"
+        : "Doelpunt invoer";
+
+    barEl.innerHTML = `
+      <span class="goal-bar-badge">${info.badge}</span>
+      <div style="font-size:13px;font-weight:900;color:#ffffff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        ${midLabel}
+      </div>
+      <button type="button" class="goal-bar-cancel" onclick="cancelGoalFlow()">Annuleren</button>
+    `;
+    return;
+  }
+
   const sportCfg = SPORTS_CONFIG[state.sport] || SPORTS_CONFIG.football;
   const formCfg = sportCfg.formations[state.formationType];
   const formLabel = formCfg ? formCfg.name : "";
@@ -1821,13 +1845,14 @@ function renderSubControlBar() {
     `;
   }
 
-  document.getElementById("subControlBar").innerHTML = `
+  barEl.innerHTML = `
     <button class="formation-pill-btn" onclick="openQuickFormationModal()">${formLabel}</button>
     <div class="clock-controls-center">${clockButtonsHtml}</div>
     <div class="sport-badge-label">${sportLabel}</div>
   `;
 }
 
+ 
 function renderBlocks() {
   const bar = document.getElementById("blocksBar");
   const keys = Object.keys(LINEUPS).map(Number).sort((a, b) => a - b);
@@ -1893,7 +1918,10 @@ function getFieldBadgeText(pos, playerName) {
 function renderPitchAndBench() {
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
-
+const pitchWrapper = document.getElementById("pitchWrapper");
+if (pitchWrapper) {
+  pitchWrapper.classList.toggle("goal-picking", Boolean(goalPickMode));
+}
   pitchEl.innerHTML = fieldPlayers.map((name, idx) => {
     const pos = POSITIONS[idx] || { x: 50, y: 50 };
     const isGk = Boolean(pos.isGk);
@@ -2683,6 +2711,29 @@ function closeModals(e) {
 let goalPickMode = null; // 'scorer' | 'assist' | null
 
 function updateGoalModalUI() {
+  const modalBox = document.querySelector("#spiritGoalModal .modal-box");
+  if (modalBox && typeof getGoalStepText === "function") {
+    let banner = document.getElementById("goalStepBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "goalStepBanner";
+      banner.className = "goal-step-banner";
+      const titleEl = document.getElementById("goalModalTitle");
+      if (titleEl && titleEl.nextSibling) {
+        modalBox.insertBefore(banner, titleEl.nextSibling);
+      } else {
+        modalBox.prepend(banner);
+      }
+    }
+    const info = getGoalStepText();
+    banner.innerHTML = `
+      <div>
+        <div class="goal-step-title">${info.step}</div>
+        <div class="goal-step-sub">${info.detail}</div>
+      </div>
+    `;
+  }
+
   const scorerBtn = document.getElementById("btnSelectScorer");
   const assistBtn = document.getElementById("btnSelectAssist");
   const statusEl = document.getElementById("goalPickerStatus");
@@ -2695,13 +2746,13 @@ function updateGoalModalUI() {
     assistBtn.style.borderColor = (tempAssist && tempAssist !== "None") ? "#4ade80" : "#3f3f46";
     assistBtn.style.background = (tempAssist && tempAssist !== "None") ? "#052e16" : "#27272a";
   }
- if (statusEl) {
-  const assistLabel = (!tempAssist || tempAssist === "None") ? t("assistNone") : tempAssist;
-  statusEl.textContent = t("goalPickerStatus", {
-    scorer: tempScorer || "—",
-    assist: assistLabel
-  });
-}
+  if (statusEl) {
+    const assistLabel = (!tempAssist || tempAssist === "None") ? t("assistNone") : tempAssist;
+    statusEl.textContent = t("goalPickerStatus", {
+      scorer: tempScorer || "—",
+      assist: assistLabel
+    });
+  }
 }
 
 function startGoalFieldPick(mode) {
