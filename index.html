@@ -2223,10 +2223,10 @@ function renderSetupTab() {
     return `<button type="button" class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
   }).join("");
 
-  conconst speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
+ const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
   const celebrationOn = state.celebration !== false;
-  const celebrationStateText = celebrationOn ? t("onLabel") : t("offLabel");st speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
-
+  const celebrationStateText = celebrationOn ? t("onLabel") : t("offLabel");
+ 
   document.getElementById("tab-setup").innerHTML = `
     ${sportAndFormationCardHtml}
 
