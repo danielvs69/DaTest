@@ -272,7 +272,7 @@ sportNetball: "Netbal",
     sharePlayingTimeFilePrefix: "Speeltijd",
 
 celebrationTitle: "Doelpuntviering",
-  celebrationBtn: "Celebration: {state}",
+  celebrationBtn: "Doelpuntviering: {state}",
     
   }
 };
