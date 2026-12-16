@@ -318,36 +318,32 @@
   overflow: hidden;
 }
 
-@keyframes goalPopCenter {
+@keyframes goalSweepAcross {
   0% {
-    transform: scale(0.72);
+    transform: translateX(-115%) rotate(-3deg) scale(0.95);
     opacity: 0;
   }
   18% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
-  30% {
-    transform: scale(1);
     opacity: 1;
   }
   82% {
-    transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: scale(0.95);
+    transform: translateX(115%) rotate(-2deg) scale(1.04);
     opacity: 0;
   }
 }
 
 .goal-sweep-banner {
   position: absolute;
-  inset: 0;
+  top: 34%;
+  left: 0;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  animation: goalPopCenter 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: goalSweepAcross 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .goal-sweep-text {
@@ -1121,8 +1117,7 @@ let state = {
   sport: "football",
   formationType: "11v11_433",
   formationCategory: "11v11",
-  simSpeed: 1,
- celebration: true
+  simSpeed: 1
 };
 
 
@@ -1884,8 +1879,6 @@ function renderHeader() {
  
  
 function triggerGoalSweep() {
- if (state.celebration === false) return;
-  document.querySelector(".goal-sweep-layer")?.remove();
   document.querySelector(".goal-sweep-layer")?.remove();
 
   const layer = document.createElement("div");
@@ -2223,10 +2216,8 @@ function renderSetupTab() {
     return `<button type="button" class="del-chip" onclick="deletePlayer('${safeName}')">✕ ${name}</button>`;
   }).join("");
 
- const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
-  const celebrationOn = state.celebration !== false;
-  const celebrationStateText = celebrationOn ? t("onLabel") : t("offLabel");
- 
+  const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
+
   document.getElementById("tab-setup").innerHTML = `
     ${sportAndFormationCardHtml}
 
@@ -2281,14 +2272,6 @@ function renderSetupTab() {
       </button>
     </div>
 
-<div class="setup-card">
-      <div class="setup-step-label">Celebration</div>
-      <button type="button" class="choice-chip ${celebrationOn ? 'active' : ''}" style="width:100%;" onclick="toggleCelebration()">
-        Celebration: ${celebrationStateText}
-      </button>
-    </div>
-
-    
     <div class="setup-card">
       <div class="setup-step-label">${t("helpTitle")}</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -2555,14 +2538,7 @@ function toggleSimSpeed() {
   saveState();
   renderSetupTab();
 }
- 
-function toggleCelebration() {
-  state.celebration = state.celebration === false ? true : false;
-  saveState();
-  renderSetupTab();
-}
 
- 
 function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
 function openTeamModal() {
   document.getElementById("teamNameInput").value = state.teamName || "My Team";
