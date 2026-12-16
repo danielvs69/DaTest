@@ -150,9 +150,9 @@ const TRANSLATIONS = {
     sportNetball: "Netball",
 
     // Navigation & subtabs
-    navSetup: "Config.",
+    navSetup: "Setup",
     navMatch: "Partido",
-    navStats: "Estad.",
+    navStats: "Stats",
     subtabThisMatch: "Este partido",
     subtabSeason: "Temporada",
 
@@ -282,9 +282,9 @@ const TRANSLATIONS = {
     sportNetball: "Netball",
 
     // Navigation & subtabs
-    navSetup: "Config.",
+    navSetup: "Setup",
     navMatch: "Jogo",
-    navStats: "Estat.",
+    navStats: "Stats",
     subtabThisMatch: "Este jogo",
     subtabSeason: "Época",
 
@@ -416,7 +416,7 @@ const TRANSLATIONS = {
     // Navigation & subtabs
     navSetup: "Setup",
     navMatch: "Spiel",
-    navStats: "Statistik",
+    navStats: "Stats",
     subtabThisMatch: "Dieses Spiel",
     subtabSeason: "Saison",
 
