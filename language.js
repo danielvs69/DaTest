@@ -300,7 +300,7 @@ const TRANSLATIONS = {
     statusReady: "Pronto",
     statusLive: "A decorrer",
     statusPaused: "Em pausa",
-    statusFullTime: "Fim de jogo",
+    statusFullTime: "Fim",
     defaultTeamName: "Minha Equipa",
     defaultOpponentName: "Adversário",
 
@@ -699,7 +699,7 @@ fr: {
     statusReady: "Prêt",
     statusLive: "En direct",
     statusPaused: "En pause",
-    statusFullTime: "Fin du match",
+    statusFullTime: "Fin",
     defaultTeamName: "Mon équipe",
     defaultOpponentName: "Adversaire",
 
@@ -965,7 +965,7 @@ fr: {
     statusReady: "Pronto",
     statusLive: "Live",
     statusPaused: "In pausa",
-    statusFullTime: "Fine partita",
+    statusFullTime: "Fine",
     defaultTeamName: "La mia squadra",
     defaultOpponentName: "Avversario",
 
@@ -1231,7 +1231,7 @@ pl: {
     statusReady: "Gotowy",
     statusLive: "Na żywo",
     statusPaused: "Wstrzymany",
-    statusFullTime: "Koniec meczu",
+    statusFullTime: "Koniec",
     defaultTeamName: "Moja drużyna",
     defaultOpponentName: "Przeciwnik",
 
@@ -1363,8 +1363,8 @@ ar: {
     // Match clock & status
     statusReady: "جاهز",
     statusLive: "مباشر",
-    statusPaused: "متوقف مؤقتاً",
-    statusFullTime: "نهاية المباراة",
+    statusPaused: "متوقف",
+    statusFullTime: "انتهت",
     defaultTeamName: "فريقي",
     defaultOpponentName: "المنافس",
 
