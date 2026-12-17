@@ -2745,7 +2745,8 @@ function confirmSpiritGoal() {
   state.goals.push({
     team: "spirit",
     min,
-   scorer: tempScorer || state.clubName || state.teamName || "My Team",
+
+   scorer: tempScorer || getDisplayTeamLabel(state.clubName, state.teamName, t("defaultTeamName")),
     assist: tempAssist,
     points: pts
   });
@@ -2819,6 +2820,7 @@ function cancelGoalFlow() {
  
 function changeOppScore(delta) {
   if (delta > 0) {
+   scorer: getDisplayTeamLabel(state.oppClub, state.oppTeam, t("defaultOpponentName"));
     const pts = isBasketball() ? delta : 1;
     state.oppScore += pts;
     const min = Math.floor(state.elapsedSec / 60);
