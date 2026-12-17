@@ -8,9 +8,9 @@ const SUPPORTED_LANGUAGES = [
    { code: "it", label: "Italiano" },
   { code: "de", label: "Deutsch" },
   { code: "nl", label: "Nederlands" },
- 
   { code: "id", label: "Bahasa Indonesia" },
- 
+ { code: "tr", label: "Türkçe" },
+  { code: "pl", label: "Polski" },
 ];
 
 const TRANSLATIONS = {
@@ -1076,10 +1076,273 @@ fr: {
     shareMatchFilePrefix: "StatistichePartita",
     sharePlayingTimeTitle: "Minuti giocati • {team}",
     sharePlayingTimeFilePrefix: "MinutiGiocati"
-  }
+  },
+    
+tr: {
+    sportFootball: "Futbol",
+    sportFutsal: "Futsal",
+    sportHockey: "Hokey",
+    sportBasketball: "Basketbol",
+    sportHandball: "Hentbol",
+    sportNetball: "Netbol",
 
+    // Navigation & subtabs
+    navSetup: "Setup",
+    navMatch: "Maç",
+    navStats: "Stats",
+    subtabThisMatch: "Bu maç",
+    subtabSeason: "Sezon",
 
+    // Match clock & status
+    statusReady: "Hazır",
+    statusLive: "Canlı",
+    statusPaused: "Duraklatıldı",
+    statusFullTime: "Maç sonu",
+    defaultTeamName: "Takımım",
+    defaultOpponentName: "Rakip",
 
+    // Setup tab
+    setupSectionSportFormation: "1. Spor ve diziliş",
+    setupSportLabel: "Spor",
+    setupFormatLabel: "Format",
+    setupFormationLabel: "Diziliş",
+    setupSectionClubTeam: "2. Kulüp ve takım",
+    homeLabel: "Ev sahibi",
+    awayLabel: "Deplasman",
+    clubLabel: "Kulüp",
+    teamLabel: "Takım",
+    oppClubLabel: "Rakip kulüp (isteğe bağlı)",
+    oppTeamLabel: "Rakip takım (isteğe bağlı)",
+    optionalPlaceholder: "İsteğe bağlı",
+    setupSectionSquad: "3. Kadro ve uygunluk",
+    availableLabel: "Müsait",
+    absentLabel: "Yok",
+    noAvailablePlayers: "Müsait oyuncu yok",
+    noAbsentPlayers: "Eksik oyuncu yok",
+    newPlayerPlaceholder: "Yeni oyuncu adı...",
+    addBtn: "Ekle",
+    manageSquadBtn: "Kadroyu yönet",
+    simSpeedTitle: "Simülasyon hızı",
+    simSpeedBtn: "⚡ 30x Hız: {state}",
+    celebrationTitle: "Gol sevinci",
+    celebrationBtn: "Gol sevinci: {state}",
+    onLabel: "AÇIK",
+    offLabel: "KAPALI",
+    helpTitle: "Yardım",
+    supportBtn: "💬 Destek",
+    websiteBtn: "🌐 Da Pitch Web Sitesi",
+    privacyBtn: "🔒 Gizlilik Politikası",
+   privacyUrl: "https://danielvs69.github.io/dvs/privacy-tr.html",
+    reviewBtn: "⭐ Değerlendirme bırak",
+    infoTitle: "Bilgi",
+    aboutTitlePrefix: "Hakkında",
+    developedBy: "Daniel van Soest tarafından geliştirildi",
+    versionPrefix: "Sürüm {version}",
+    whatsNewTitle: "Yenilikler",
+
+    // Match & Stats
+    matchOverview: "Maç özeti",
+    scoreProgression: "Skor gelişimi",
+    playingTime: "Oynama süresi",
+    shareOverview: "Özeti paylaş",
+    saveMatch: "Maçı kaydet",
+    savedCheck: "Kaydedildi ✓",
+    noGoalsYet: "Henüz gol kaydedilmedi",
+    noPlayers: "Oyuncu yok",
+    clockLine: "Saat: {time} · {status}",
+
+    // Season stats
+    seasonResultsTitle: "1. Sonuçlar ({count} {matchWord})",
+    matchSingular: "Maç",
+    matchPlural: "Maç",
+    wonLabel: "Galibiyet",
+    drawLabel: "Beraberlik",
+    lostLabel: "Mağlubiyet",
+    seasonTotalGoalsTitle: "2. Sezon başına toplam gol",
+    seasonAvgGoalsTitle: "3. Maç başına gol ortalaması",
+    scoredLabel: "Atılan",
+    concededLabel: "Yenilen",
+    diffSuffix: "Averaj: {val}",
+    netAverageLabel: "Net ortalama",
+    perMatchSuffix: "Maç başına {val}",
+    top5ScorersTitle: "4. En iyi 5 golcü",
+    top5AssistsTitle: "5. En iyi 5 asistçi",
+    noAssistsYet: "Henüz asist kaydedilmedi",
+    totalPlayingTimeTitle: "6. Toplam oynama süresi",
+    noSavedMinutesYet: "Henüz kayıtlı maç dakikası yok",
+    savedMatchesTitle: "7. Kaydedilen maçlar",
+    noSavedMatchesYet: "Henüz kaydedilen maç yok",
+
+    // Modals & prompts
+    selectFormationTitle: "Diziliş seç",
+    closeBtn: "Kapat",
+    saveBtn: "Kaydet",
+    goalModalTitle: "Gol {team}",
+    opponentScoreTitle: "Rakip skoru",
+    selectScorerBtn: "Golcüyü seç",
+    selectAssistBtn: "Asisti seç",
+    assistNone: "Yok",
+    goalPickerStatus: "Golcü: {scorer} · Asist: {assist}",
+    saveGoalBtn: "Golü kaydet",
+    savePointsBtn: "+{pts} Puan kaydet",
+    removeLastGoalBtn: "Son golü kaldır",
+    addOppGoalBtn: "+1 Rakip golü",
+    addLineupBlockTitle: "+ Kadro bloğu ekle",
+    selectMinuteForLineup: "Bu kadro için dakikayı seçin:",
+    minuteValue: "{min} dk",
+    addLineupBlockBtn: "Blok ekle",
+    removeLineupBlockTitle: "Kadro bloğunu kaldır",
+    deleteSelectedBlockBtn: "Seçili bloğu sil",
+    minuteLabel: "Dakika {min}",
+    playersCount: "{count} oyuncu",
+    supportModalTitle: "Destek",
+    supportMessage: "Sorunuz, geri bildiriminiz mi var veya iletişime mi geçmek istiyorsunuz?",
+    confirmDeleteMatch: "Bu kayıtlı maç sezon istatistiklerinden silinsin mi?",
+    confirmDeleteAllMatches: "Sezon istatistiklerindeki tüm kayıtlı maçlar silinsin mi?",
+    confirmDeleteLineup: "{min}. dakikadaki kadroyu silmek istediğinize emin misiniz?",
+    alertKeepOneLineup: "En az 1 kadro bloğu tutmalısınız.",
+
+    // Share
+    shareLineupSubtitle: "Kadro • Dakika {min}'",
+    shareLineupFilePrefix: "Kadro",
+    shareMatchTitle: "Maç özeti",
+    shareMatchFilePrefix: "MacIstatistikleri",
+    sharePlayingTimeTitle: "Oynama süresi • {team}",
+    sharePlayingTimeFilePrefix: "OynamaSuresi"
+  },
+
+pl: {
+    sportFootball: "Piłka nożna",
+    sportFutsal: "Futsal",
+    sportHockey: "Hokej",
+    sportBasketball: "Koszykówka",
+    sportHandball: "Piłka ręczna",
+    sportNetball: "Netball",
+
+    // Navigation & subtabs
+    navSetup: "Setup",
+    navMatch: "Mecz",
+    navStats: "Stats",
+    subtabThisMatch: "Ten mecz",
+    subtabSeason: "Sezon",
+
+    // Match clock & status
+    statusReady: "Gotowy",
+    statusLive: "Na żywo",
+    statusPaused: "Wstrzymany",
+    statusFullTime: "Koniec meczu",
+    defaultTeamName: "Moja drużyna",
+    defaultOpponentName: "Przeciwnik",
+
+    // Setup tab
+    setupSectionSportFormation: "1. Sport i ustawienie",
+    setupSportLabel: "Sport",
+    setupFormatLabel: "Format",
+    setupFormationLabel: "Ustawienie",
+    setupSectionClubTeam: "2. Klub i drużyna",
+    homeLabel: "Gospodarze",
+    awayLabel: "Goście",
+    clubLabel: "Klub",
+    teamLabel: "Drużyna",
+    oppClubLabel: "Klub przeciwnika (opcjonalnie)",
+    oppTeamLabel: "Drużyna przeciwnika (opcjonalnie)",
+    optionalPlaceholder: "Opcjonalnie",
+    setupSectionSquad: "3. Skład i dostępność",
+    availableLabel: "Dostępni",
+    absentLabel: "Nieobecni",
+    noAvailablePlayers: "Brak dostępnych zawodników",
+    noAbsentPlayers: "Brak nieobecnych zawodników",
+    newPlayerPlaceholder: "Imię nowego zawodnika...",
+    addBtn: "Dodaj",
+    manageSquadBtn: "Zarządzaj składem",
+    simSpeedTitle: "Szybkość symulacji",
+    simSpeedBtn: "⚡ Szybkość 30x: {state}",
+    celebrationTitle: "Cieszynka po golu",
+    celebrationBtn: "Cieszynka: {state}",
+    onLabel: "WŁ.",
+    offLabel: "WYŁ.",
+    helpTitle: "Pomoc",
+    supportBtn: "💬 Wsparcie",
+    websiteBtn: "🌐 Strona Da Pitch",
+    privacyBtn: "🔒 Polityka prywatności",
+   privacyUrl: "https://danielvs69.github.io/dvs/privacy-pl.html",
+    reviewBtn: "⭐ Zostaw opinię",
+    infoTitle: "Info",
+    aboutTitlePrefix: "O aplikacji",
+    developedBy: "Opracował Daniel van Soest",
+    versionPrefix: "Wersja {version}",
+    whatsNewTitle: "Co nowego",
+
+    // Match & Stats
+    matchOverview: "Przegląd meczu",
+    scoreProgression: "Przebieg wyniku",
+    playingTime: "Czas gry",
+    shareOverview: "Udostępnij przegląd",
+    saveMatch: "Zapisz mecz",
+    savedCheck: "Zapisano ✓",
+    noGoalsYet: "Nie zapisano jeszcze żadnych goli",
+    noPlayers: "Brak zawodników",
+    clockLine: "Zegar: {time} · {status}",
+
+    // Season stats
+    seasonResultsTitle: "1. Wyniki ({count} {matchWord})",
+    matchSingular: "Mecz",
+    matchPlural: "Mecze",
+    wonLabel: "Wygrane",
+    drawLabel: "Remisy",
+    lostLabel: "Przegrane",
+    seasonTotalGoalsTitle: "2. Łączna liczba goli w sezonie",
+    seasonAvgGoalsTitle: "3. Średnia goli na mecz",
+    scoredLabel: "Strzelone",
+    concededLabel: "Stracone",
+    diffSuffix: "Bilans: {val}",
+    netAverageLabel: "Średnia netto",
+    perMatchSuffix: "{val} na mecz",
+    top5ScorersTitle: "4. Top 5 strzelców",
+    top5AssistsTitle: "5. Top 5 asystujących",
+    noAssistsYet: "Nie zapisano jeszcze żadnych asyst",
+    totalPlayingTimeTitle: "6. Łączny czas gry",
+    noSavedMinutesYet: "Brak zapisanych minut meczowych",
+    savedMatchesTitle: "7. Zapisane mecze",
+    noSavedMatchesYet: "Brak zapisanych meczów",
+
+    // Modals & prompts
+    selectFormationTitle: "Wybierz ustawienie",
+    closeBtn: "Zamknij",
+    saveBtn: "Zapisz",
+    goalModalTitle: "Gol {team}",
+    opponentScoreTitle: "Wynik przeciwnika",
+    selectScorerBtn: "Wybierz strzelca",
+    selectAssistBtn: "Wybierz asystującego",
+    assistNone: "Brak",
+    goalPickerStatus: "Strzelec: {scorer} · Asysta: {assist}",
+    saveGoalBtn: "Zapisz gola",
+    savePointsBtn: "+{pts} Zapisz punkty",
+    removeLastGoalBtn: "Usuń ostatniego gola",
+    addOppGoalBtn: "+1 Gol przeciwnika",
+    addLineupBlockTitle: "+ Dodaj blok składu",
+    selectMinuteForLineup: "Wybierz minutę dla tego składu:",
+    minuteValue: "{min} min",
+    addLineupBlockBtn: "Dodaj blok",
+    removeLineupBlockTitle: "Usuń blok składu",
+    deleteSelectedBlockBtn: "Usuń zaznaczony blok",
+    minuteLabel: "Minuta {min}",
+    playersCount: "{count} zawodników",
+    supportModalTitle: "Wsparcie",
+    supportMessage: "Masz pytanie, opinię lub chcesz się skontaktować?",
+    confirmDeleteMatch: "Usunąć ten zapisany mecz ze statystyk sezonu?",
+    confirmDeleteAllMatches: "Usunąć wszystkie zapisane mecze ze statystyk sezonu?",
+    confirmDeleteLineup: "Czy na pewno chcesz usunąć skład w {min}. minucie?",
+    alertKeepOneLineup: "Musisz zachować co najmniej 1 blok składu.",
+
+    // Share
+    shareLineupSubtitle: "Skład • Minuta {min}'",
+    shareLineupFilePrefix: "Sklad",
+    shareMatchTitle: "Przegląd meczu",
+    shareMatchFilePrefix: "StatystykiMeczu",
+    sharePlayingTimeTitle: "Czas gry • {team}",
+    sharePlayingTimeFilePrefix: "CzasGry"
+  },
   
 };
 
@@ -1105,6 +1368,15 @@ function getFlagSvg(code) {
     case "en":
     default:
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#ffffff" stroke-width="4"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#c8102e" stroke-width="2"/><path d="M12,0 V24 M0,12 H24" stroke="#ffffff" stroke-width="6"/><path d="M12,0 V24 M0,12 H24" stroke="#c8102e" stroke-width="3.5"/></svg>`;
+
+  case "tr":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#e30a17"/><circle cx="10" cy="12" r="5" fill="#ffffff"/><circle cx="11.5" cy="12" r="4" fill="#e30a17"/><polygon points="15.5,12 13.4,12.7 14.7,10.9 14.7,13.1 13.4,11.3" fill="#ffffff"/></svg>`;
+    case "pl":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" y="0" fill="#ffffff"/><rect width="24" height="12" y="12" fill="#dc143c"/></svg>`;
+  
+  
+  
+  
   }
 }
 
