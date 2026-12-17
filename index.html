@@ -1429,25 +1429,32 @@ function renderSeasonView() {
         </div>`).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMinutesYet")}</div>`;
 
+  const fallbackTeam = t("defaultTeamName");
   const fallbackOpp = t("defaultOpponentName");
   const savedListHtml = matches.length
     ? matches.map(m => {
         const ownS = Number(m.ownScore) || 0;
         const oppS = Number(m.oppScore) || 0;
+        const ownName = [m.ownClub, m.ownTeam].filter(Boolean).join(" ").trim() || fallbackTeam;
         const oppName = [m.oppClub, m.oppTeam].filter(Boolean).join(" ").trim() || fallbackOpp;
+        const isHome = m.isHome !== false;
+        const leftName = isHome ? ownName : oppName;
+        const rightName = isHome ? oppName : ownName;
+        const leftScore = isHome ? ownS : oppS;
+        const rightScore = isHome ? oppS : ownS;
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
         const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
         return `
           <div class="goal-row ${resClass}">
             <div style="min-width:0;">
-              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${oppName} · ${ownS} - ${oppS}</div>
+              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${leftName} - ${rightName} · ${leftScore} - ${rightScore}</div>
               <div style="font-size:11px;color:#a1a1aa;">${dateStr}</div>
             </div>
             <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
           </div>`;
       }).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMatchesYet")}</div>`;
-
+ 
   const matchWord = totalMatches === 1 ? t("matchSingular") : t("matchPlural");
 
   container.innerHTML = `
