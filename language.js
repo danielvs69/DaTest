@@ -11,6 +11,7 @@ const SUPPORTED_LANGUAGES = [
   { code: "id", label: "Bahasa Indonesia" },
  { code: "tr", label: "Türkçe" },
   { code: "pl", label: "Polski" },
+  { code: "ar", label: "العربية" },
 ];
 
 const TRANSLATIONS = {
@@ -1343,6 +1344,141 @@ pl: {
     sharePlayingTimeTitle: "Czas gry • {team}",
     sharePlayingTimeFilePrefix: "CzasGry"
   },
+
+ar: {
+    sportFootball: "كرة القدم",
+    sportFutsal: "كرة الصالات",
+    sportHockey: "الهوكي",
+    sportBasketball: "كرة السلة",
+    sportHandball: "كرة اليد",
+    sportNetball: "كرة الشبكة",
+
+    // Navigation & subtabs
+    navSetup: "الإعداد",
+    navMatch: "المباراة",
+    navStats: "الإحصائيات",
+    subtabThisMatch: "هذه المباراة",
+    subtabSeason: "الموسم",
+
+    // Match clock & status
+    statusReady: "جاهز",
+    statusLive: "مباشر",
+    statusPaused: "متوقف مؤقتاً",
+    statusFullTime: "نهاية المباراة",
+    defaultTeamName: "فريقي",
+    defaultOpponentName: "المنافس",
+
+    // Setup tab
+    setupSectionSportFormation: "١. الرياضة والتشكيل",
+    setupSportLabel: "الرياضة",
+    setupFormatLabel: "النظام",
+    setupFormationLabel: "التشكيل",
+    setupSectionClubTeam: "٢. النادي والفريق",
+    homeLabel: "الأرض",
+    awayLabel: "خارج الأرض",
+    clubLabel: "النادي",
+    teamLabel: "الفريق",
+    oppClubLabel: "نادي المنافس (اختياري)",
+    oppTeamLabel: "فريق المنافس (اختياري)",
+    optionalPlaceholder: "اختياري",
+    setupSectionSquad: "٣. القائمة والجاهزية",
+    availableLabel: "متاح",
+    absentLabel: "غائب",
+    noAvailablePlayers: "لا يوجد لاعبون متاحون",
+    noAbsentPlayers: "لا يوجد لاعبون غائبون",
+    newPlayerPlaceholder: "اسم لاعب جديد...",
+    addBtn: "إضافة",
+    manageSquadBtn: "إدارة القائمة",
+    simSpeedTitle: "سرعة المحاكاة",
+    simSpeedBtn: "⚡ سرعة 30x: {state}",
+    celebrationTitle: "احتفال الهدف",
+    celebrationBtn: "الاحتفال: {state}",
+    onLabel: "تشغيل",
+    offLabel: "إيقاف",
+    helpTitle: "المساعدة",
+    supportBtn: "💬 الدعم",
+    websiteBtn: "🌐 موقع Da Pitch",
+    privacyBtn: "🔒 سياسة الخصوصية",
+    privacyUrl: "https://danielvs69.github.io/dvs/privacy-ar.html",
+    reviewBtn: "⭐ اترك تقييماً",
+    infoTitle: "معلومات",
+    aboutTitlePrefix: "حول",
+    developedBy: "تطوير Daniel van Soest",
+    versionPrefix: "الإصدار {version}",
+    whatsNewTitle: "ما الجديد",
+
+    // Match & Stats
+    matchOverview: "ملخص المباراة",
+    scoreProgression: "تطور النتيجة",
+    playingTime: "وقت اللعب",
+    shareOverview: "مشاركة الملخص",
+    saveMatch: "حفظ المباراة",
+    savedCheck: "تم الحفظ ✓",
+    noGoalsYet: "لم يتم تسجيل أهداف بعد",
+    noPlayers: "لا يوجد لاعبون",
+    clockLine: "الوقت: {time} · {status}",
+
+    // Season stats
+    seasonResultsTitle: "١. النتائج ({count} {matchWord})",
+    matchSingular: "مباراة",
+    matchPlural: "مباريات",
+    wonLabel: "فوز",
+    drawLabel: "تعادل",
+    lostLabel: "خسارة",
+    seasonTotalGoalsTitle: "٢. إجمالي الأهداف في الموسم",
+    seasonAvgGoalsTitle: "٣. متوسط الأهداف لكل مباراة",
+    scoredLabel: "له",
+    concededLabel: "عليه",
+    diffSuffix: "الفارق: {val}",
+    netAverageLabel: "الصافي المتوسط",
+    perMatchSuffix: "{val} لكل مباراة",
+    top5ScorersTitle: "٤. أفضل ٥ هدافين",
+    top5AssistsTitle: "٥. أفضل ٥ صناع لعب",
+    noAssistsYet: "لم يتم تسجيل تمريرات حاسمة بعد",
+    totalPlayingTimeTitle: "٦. إجمالي وقت اللعب",
+    noSavedMinutesYet: "لا توجد دقائق محفوظة بعد",
+    savedMatchesTitle: "٧. المباريات المحفوظة",
+    noSavedMatchesYet: "لا توجد مباريات محفوظة بعد",
+
+    // Modals & prompts
+    selectFormationTitle: "اختر التشكيل",
+    closeBtn: "إغلاق",
+    saveBtn: "حفظ",
+    goalModalTitle: "هدف {team}",
+    opponentScoreTitle: "نتيجة المنافس",
+    selectScorerBtn: "اختر المسجل",
+    selectAssistBtn: "اختر صانع الهدف",
+    assistNone: "لا يوجد",
+    goalPickerStatus: "المسجل: {scorer} · التمريرة: {assist}",
+    saveGoalBtn: "حفظ الهدف",
+    savePointsBtn: "+{pts} حفظ النقاط",
+    removeLastGoalBtn: "إزالة آخر هدف",
+    addOppGoalBtn: "+١ هدف للمنافس",
+    addLineupBlockTitle: "+ إضافة فترة تشكيلة",
+    selectMinuteForLineup: "اختر الدقيقة لهذه التشكيلة:",
+    minuteValue: "{min} د",
+    addLineupBlockBtn: "إضافة الفترة",
+    removeLineupBlockTitle: "إزالة فترة تشكيلة",
+    deleteSelectedBlockBtn: "حذف الفترة المحددة",
+    minuteLabel: "الدقيقة {min}",
+    playersCount: "{count} لاعبون",
+    supportModalTitle: "الدعم",
+    supportMessage: "هل لديك سؤال أو ملاحظات أو ترغب في التواصل معنا؟",
+    confirmDeleteMatch: "هل تريد حذف هذه المباراة المحفوظة من إحصائيات الموسم؟",
+    confirmDeleteAllMatches: "هل تريد حذف جميع المباريات المحفوظة من إحصائيات الموسم؟",
+    confirmDeleteLineup: "هل أنت متأكد من حذف تشكيلة الدقيقة {min}؟",
+    alertKeepOneLineup: "يجب الإبقاء على فترة تشكيلة واحدة على الأقل.",
+
+    // Share
+    shareLineupSubtitle: "التشكيلة • الدقيقة {min}'",
+    shareLineupFilePrefix: "LineUp",
+    shareMatchTitle: "ملخص المباراة",
+    shareMatchFilePrefix: "MatchStats",
+    sharePlayingTimeTitle: "وقت اللعب • {team}",
+    sharePlayingTimeFilePrefix: "PlayingTime"
+  },
+
+  
   
 };
 
@@ -1374,7 +1510,8 @@ function getFlagSvg(code) {
     case "pl":
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" y="0" fill="#ffffff"/><rect width="24" height="12" y="12" fill="#dc143c"/></svg>`;
   
-  
+  case "ar":
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" y="0" fill="#006c35"/><rect width="24" height="8" y="8" fill="#ffffff"/><rect width="24" height="8" y="16" fill="#111827"/></svg>`;
   
   
   }
@@ -1389,12 +1526,14 @@ function loadLanguage() {
     currentLang = "en";
   }
   document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
 }
 
 function setLanguage(langCode) {
   const valid = SUPPORTED_LANGUAGES.some(l => l.code === langCode);
   currentLang = valid ? langCode : "en";
   document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
   langMenuOpen = false;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, currentLang);
