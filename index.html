@@ -2738,7 +2738,7 @@ function confirmSpiritGoal() {
   state.goals.push({
     team: "spirit",
     min,
-    scorer: tempScorer || state.teamName,
+   scorer: tempScorer || state.clubName || state.teamName || "My Team",
     assist: tempAssist,
     points: pts
   });
