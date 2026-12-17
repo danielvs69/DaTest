@@ -1281,10 +1281,14 @@ function renderThisMatchView() {
   const maxPlayerMin = Math.max(1, ...presentPlayers.map(p => Number(state.minutes[p]) || 0));
 
   const playTimeHtml = presentPlayers.map(name => {
-    const mins = Number(state.minutes[name]) || 0;
+   const mins = Number(state.minutes[name]) || 0;
     const barPct = Math.min(100, Math.round((mins / maxPlayerMin) * 100));
     const sharePct = Math.min(100, Math.round((mins / matchMin) * 100));
-    const color = sharePct >= 75 ? "#4ade80" : sharePct >= 40 ? "#facc15" : "#60a5fa";
+
+    let color = "#ef4444"; // 0-25% rood
+    if (sharePct >= 76) color = "#4ade80";      // 76-100% groen
+    else if (sharePct >= 51) color = "#60a5fa"; // 51-75% blauw
+    else if (sharePct >= 26) color = "#facc15"; // 26-50% geel
     return `
       <div style="margin-bottom:10px;">
         <div class="match-player-row">
