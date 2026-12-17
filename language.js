@@ -74,6 +74,7 @@ const TRANSLATIONS = {
     infoTitle: "Info",
     aboutTitlePrefix: "About",
     developedBy: "Developed by Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. All rights reserved.",
     versionPrefix: "Version {version}",
     whatsNewTitle: "What's New",
 
@@ -207,6 +208,7 @@ const TRANSLATIONS = {
     infoTitle: "Info",
     aboutTitlePrefix: "Acerca de",
     developedBy: "Desarrollado por Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Todos los derechos reservados.",
     versionPrefix: "Versión {version}",
     whatsNewTitle: "Novedades",
 
@@ -340,6 +342,7 @@ const TRANSLATIONS = {
     infoTitle: "Info",
     aboutTitlePrefix: "Sobre",
     developedBy: "Desenvolvido por Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Todos os direitos reservados.",
     versionPrefix: "Versão {version}",
     whatsNewTitle: "Novidades",
 
@@ -473,6 +476,7 @@ const TRANSLATIONS = {
     infoTitle: "Info",
     aboutTitlePrefix: "Über",
     developedBy: "Entwickelt von Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Alle Rechte vorbehalten.",
     versionPrefix: "Version {version}",
     whatsNewTitle: "Neuigkeiten",
 
@@ -605,7 +609,8 @@ const TRANSLATIONS = {
     reviewBtn: "⭐ Laat een review achter",
     infoTitle: "Info",
     aboutTitlePrefix: "Over",
-    developedBy: "Ontwikkeld door Daniel van Soest",
+    developedBy: "Ontwikkelt door Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Alle rechten voorbehouden.",
     versionPrefix: "Versie {version}",
     whatsNewTitle: "Nieuw",
 
@@ -739,6 +744,7 @@ fr: {
     infoTitle: "Infos",
     aboutTitlePrefix: "À propos",
     developedBy: "Développé par Daniel van Soest",
+  copyright: "© 2026 Daniel van Soest. Tous droits réservés.",
     versionPrefix: "Version {version}",
     whatsNewTitle: "Nouveautés",
 
@@ -872,6 +878,7 @@ fr: {
     infoTitle: "Info",
     aboutTitlePrefix: "Tentang",
     developedBy: "Dikembangkan oleh Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Hak cipta dilindungi undang-undang.",
     versionPrefix: "Versi {version}",
     whatsNewTitle: "Yang baru",
 
@@ -1005,6 +1012,7 @@ fr: {
     infoTitle: "Info",
     aboutTitlePrefix: "Informazioni",
     developedBy: "Sviluppato da Daniel van Soest",
+    copyright: "© 2026 Daniel van Soest. Tutti i diritti riservati.",
     versionPrefix: "Versione {version}",
     whatsNewTitle: "Novità",
 
@@ -1138,6 +1146,7 @@ tr: {
     infoTitle: "Bilgi",
     aboutTitlePrefix: "Hakkında",
     developedBy: "Daniel van Soest tarafından geliştirildi",
+  copyright: "© 2026 Daniel van Soest. Tüm hakları saklıdır.",
     versionPrefix: "Sürüm {version}",
     whatsNewTitle: "Yenilikler",
 
@@ -1271,6 +1280,7 @@ pl: {
     infoTitle: "Info",
     aboutTitlePrefix: "O aplikacji",
     developedBy: "Opracował Daniel van Soest",
+  copyright: "© 2026 Daniel van Soest. Wszelkie prawa zastrzeżone.",
     versionPrefix: "Wersja {version}",
     whatsNewTitle: "Co nowego",
 
@@ -1404,6 +1414,7 @@ ar: {
     infoTitle: "معلومات",
     aboutTitlePrefix: "حول",
     developedBy: "تطوير Daniel van Soest",
+  copyright: "© 2026 Daniel van Soest. جميع الحقوق محفوظة.",
     versionPrefix: "الإصدار {version}",
     whatsNewTitle: "ما الجديد",
 
