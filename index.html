@@ -1085,7 +1085,8 @@ let LINEUPS = { 0: [] };
 let activeTab = "setup";
 let matchSettingsOpen = false;
 
-
+const showBanner = true; // zet op true bij kerst, nieuwjaar, etc.
+ 
 let squadManageOpen = false;
 
 function toggleSquadManage() {
@@ -2238,10 +2239,20 @@ function renderSetupTab() {
   const speedStateText = state.simSpeed === 30 ? t("onLabel") : t("offLabel");
 const celebrationOn = state.celebration !== false;
   const celebrationStateText = celebrationOn ? t("onLabel") : t("offLabel");
-
+const bannerHtml = showBanner ? ;
  
   document.getElementById("tab-setup").innerHTML = `
+  ${bannerHtml}
     ${sportAndFormationCardHtml}
+
+
+
+  <div class="setup-card" style="display:flex;align-items:center;gap:12px;">
+    <img src="app-icon.png" alt="Da Pitch" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #facc15;flex-shrink:0;">
+    <div style="font-size:15px;font-weight:800;color:#ffffff;line-height:1.4;">${t("bannerMessage")}</div>
+  </div>
+
+
 
     <div class="setup-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
