@@ -40,6 +40,7 @@ const TRANSLATIONS = {
 
     // Setup tab
     bannerMessage: "Merry Christmas from Da Pitch!",
+    //bannerMessage: "Happy New Year 2027 from Da Pitch!",
     setupSectionSportFormation: "1. Sport & Formation",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -176,6 +177,7 @@ const TRANSLATIONS = {
 
     // Setup tab
     bannerMessage: "¡Feliz Navidad de parte de Da Pitch!",
+    //bannerMessage: "¡Feliz Año Nuevo 2027 de parte de Da Pitch!",
     setupSectionSportFormation: "1. Deporte y formación",
     setupSportLabel: "Deporte",
     setupFormatLabel: "Formato",
@@ -312,6 +314,7 @@ const TRANSLATIONS = {
 
     // Setup tab
     bannerMessage: "Feliz Natal da equipa Da Pitch!",
+    //bannerMessage: "Feliz Ano Novo de 2027 da equipa Da Pitch!",
     setupSectionSportFormation: "1. Modalidade e formação",
     setupSportLabel: "Modalidade",
     setupFormatLabel: "Formato",
@@ -448,6 +451,7 @@ const TRANSLATIONS = {
 
     // Setup tab
     bannerMessage: "Frohe Weihnachten von Da Pitch!",
+    //bannerMessage: "Frohes neues Jahr 2027 von Da Pitch!",
     setupSectionSportFormation: "1. Sportart & Formation",
     setupSportLabel: "Sportart",
     setupFormatLabel: "Format",
@@ -584,6 +588,7 @@ const TRANSLATIONS = {
 
     // Setup tab
     bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
+    //bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
     setupSectionSportFormation: "1. Sport & Formatie",
     setupSportLabel: "Sport",
     setupFormatLabel: "Vorm",
@@ -720,6 +725,7 @@ fr: {
 
     // Setup tab
   bannerMessage: "Joyeux Noël de la part de Da Pitch !",
+  //bannerMessage: "Bonne année 2027 de la part de Da Pitch !",
     setupSectionSportFormation: "1. Sport et formation",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -856,6 +862,7 @@ fr: {
 
     // Setup tab
     bannerMessage: "Selamat Natal dari Da Pitch!",
+    //bannerMessage: "Selamat Tahun Baru 2027 dari Da Pitch!",
     setupSectionSportFormation: "1. Olahraga & Formasi",
     setupSportLabel: "Olahraga",
     setupFormatLabel: "Format",
@@ -992,6 +999,7 @@ fr: {
 
     // Setup tab
     bannerMessage: "Buon Natale da Da Pitch!",
+    //bannerMessage: "Buon anno 2027 da Da Pitch!",
     setupSectionSportFormation: "1. Sport e formazione",
     setupSportLabel: "Sport",
     setupFormatLabel: "Formato",
@@ -1128,6 +1136,7 @@ tr: {
 
     // Setup tab
   bannerMessage: "Da Pitch'ten mutlu Noeller!",
+  //bannerMessage: "Da Pitch'ten mutlu yıllar 2027!",
     setupSectionSportFormation: "1. Spor ve diziliş",
     setupSportLabel: "Spor",
     setupFormatLabel: "Format",
@@ -1264,6 +1273,7 @@ pl: {
 
     // Setup tab
   bannerMessage: "Wesołych Świąt od zespołu Da Pitch!",
+  //bannerMessage: "Szczęśliwego Nowego Roku 2027 od zespołu Da Pitch!",
     setupSectionSportFormation: "1. Sport i ustawienie",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -1400,6 +1410,7 @@ ar: {
 
     // Setup tab
   bannerMessage: "عيد ميلاد مجيد من Da Pitch!",
+  //bannerMessage: "عام جديد سعيد 2027 من Da Pitch!",
     setupSectionSportFormation: "١. الرياضة والتشكيل",
     setupSportLabel: "الرياضة",
     setupFormatLabel: "النظام",
