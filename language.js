@@ -175,7 +175,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Rival",
 
     // Setup tab
-    
+    bannerMessage: "¡Feliz Navidad de parte de Da Pitch!",
     setupSectionSportFormation: "1. Deporte y formación",
     setupSportLabel: "Deporte",
     setupFormatLabel: "Formato",
@@ -311,6 +311,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Adversário",
 
     // Setup tab
+    bannerMessage: "Feliz Natal da equipa Da Pitch!",
     setupSectionSportFormation: "1. Modalidade e formação",
     setupSportLabel: "Modalidade",
     setupFormatLabel: "Formato",
@@ -446,6 +447,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Gegner",
 
     // Setup tab
+    bannerMessage: "Frohe Weihnachten von Da Pitch!",
     setupSectionSportFormation: "1. Sportart & Formation",
     setupSportLabel: "Sportart",
     setupFormatLabel: "Format",
@@ -717,6 +719,7 @@ fr: {
     defaultOpponentName: "Adversaire",
 
     // Setup tab
+  bannerMessage: "Joyeux Noël de la part de Da Pitch !",
     setupSectionSportFormation: "1. Sport et formation",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -852,6 +855,7 @@ fr: {
     defaultOpponentName: "Lawan",
 
     // Setup tab
+    bannerMessage: "Selamat Natal dari Da Pitch!",
     setupSectionSportFormation: "1. Olahraga & Formasi",
     setupSportLabel: "Olahraga",
     setupFormatLabel: "Format",
@@ -987,6 +991,7 @@ fr: {
     defaultOpponentName: "Avversario",
 
     // Setup tab
+    bannerMessage: "Buon Natale da Da Pitch!",
     setupSectionSportFormation: "1. Sport e formazione",
     setupSportLabel: "Sport",
     setupFormatLabel: "Formato",
@@ -1122,6 +1127,7 @@ tr: {
     defaultOpponentName: "Rakip",
 
     // Setup tab
+  bannerMessage: "Da Pitch'ten mutlu Noeller!",
     setupSectionSportFormation: "1. Spor ve diziliş",
     setupSportLabel: "Spor",
     setupFormatLabel: "Format",
@@ -1257,6 +1263,7 @@ pl: {
     defaultOpponentName: "Przeciwnik",
 
     // Setup tab
+  bannerMessage: "Wesołych Świąt od zespołu Da Pitch!",
     setupSectionSportFormation: "1. Sport i ustawienie",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -1392,6 +1399,7 @@ ar: {
     defaultOpponentName: "المنافس",
 
     // Setup tab
+  bannerMessage: "عيد ميلاد مجيد من Da Pitch!",
     setupSectionSportFormation: "١. الرياضة والتشكيل",
     setupSportLabel: "الرياضة",
     setupFormatLabel: "النظام",
