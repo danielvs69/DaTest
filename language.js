@@ -39,6 +39,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Opponent",
 
     // Setup tab
+    bannerMessage: "Merry Christmas from Da Pitch!",
     setupSectionSportFormation: "1. Sport & Formation",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -174,6 +175,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Rival",
 
     // Setup tab
+    
     setupSectionSportFormation: "1. Deporte y formación",
     setupSportLabel: "Deporte",
     setupFormatLabel: "Formato",
@@ -579,6 +581,7 @@ const TRANSLATIONS = {
     defaultOpponentName: "Tegenstander",
 
     // Setup tab
+    bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
     setupSectionSportFormation: "1. Sport & Formatie",
     setupSportLabel: "Sport",
     setupFormatLabel: "Vorm",
