@@ -2266,21 +2266,20 @@ const bannerHtml = showBanner ? `
     ${sportAndFormationCardHtml}
 
    <div class="setup-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-        <div class="setup-step-label" style="margin-bottom:0;">${t("setupSectionNewGame")}</div>
-        <button type="button" class="choice-chip active" style="padding:7px 14px;" onclick="toggleHomeAway()">${state.isHome ? t("homeLabel") : t("awayLabel")}</button>
-      </div>
+      <div class="setup-step-label">${t("setupSectionNewGame")}</div>
 
       <div class="stacked-fields">
-        <div>
-          <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("matchDateLabel")}</div>
-          <input type="date" id="setupMatchDate" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${state.matchDate || new Date().toISOString().slice(0, 10)}" onchange="updateMatchMetaFields()">
-        </div>
         <div>
           <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("matchTypeLabel")}</div>
           <div class="chip-grid">
             <button type="button" class="choice-chip ${state.matchType !== 'friendly' ? 'active' : ''}" onclick="setMatchType('league')">${t("matchTypeLeague")}</button>
             <button type="button" class="choice-chip ${state.matchType === 'friendly' ? 'active' : ''}" onclick="setMatchType('friendly')">${t("matchTypeFriendly")}</button>
+          </div>
+        </div>
+        <div>
+          <div class="chip-grid">
+            <button type="button" class="choice-chip ${state.isHome ? 'active' : ''}" onclick="setHomeAway(true)">${t("homeLabel")}</button>
+            <button type="button" class="choice-chip ${!state.isHome ? 'active' : ''}" onclick="setHomeAway(false)">${t("awayLabel")}</button>
           </div>
         </div>
         <div>
@@ -2291,9 +2290,12 @@ const bannerHtml = showBanner ? `
           <div style="font-size:11px;font-weight:800;color:#a1a1aa;margin-bottom:4px;">${t("oppTeamLabel")}</div>
           <input type="text" id="setupOppTeam" class="add-input" style="width:100%;padding:8px 10px;font-size:14px;" value="${(state.oppTeam || "").replace(/"/g, '&quot;')}" placeholder="${t("optionalPlaceholder")}" onchange="updateMatchMetaFields()">
         </div>
+        <button type="button" class="choice-chip" style="width:100%;margin-top:4px;border-color:#dc2626;background:#450a0a;color:#fca5a5;" onclick="confirmNewGame()">
+          ${t("newGameBtn")}
+        </button>
       </div>
     </div>
-
+    
     
     <div class="setup-card">
       <div class="setup-step-label">${t("setupSectionSquad")}</div>
@@ -2542,23 +2544,34 @@ function endMatch() {
  function toggleHomeAway() { state.isHome = !state.isHome; saveState(); renderAll(); }
 
 
+function setHomeAway(isHome) {
+  state.isHome = Boolean(isHome);
+  saveState();
+  renderAll();
+}
+
 function updateMatchMetaFields() {
   const clubEl = document.getElementById("setupClubName");
   const teamEl = document.getElementById("setupTeamName");
   const oppClubEl = document.getElementById("setupOppClub");
   const oppTeamEl = document.getElementById("setupOppTeam");
-  const dateEl = document.getElementById("setupMatchDate");
 
   if (clubEl) state.clubName = clubEl.value.trim();
   if (teamEl) state.teamName = teamEl.value.trim() || t("defaultTeamName");
   if (oppClubEl) state.oppClub = oppClubEl.value.trim();
   if (oppTeamEl) state.oppTeam = oppTeamEl.value.trim();
-  if (dateEl && dateEl.value) state.matchDate = dateEl.value;
 
   saveState();
   renderAll();
 }
 
+function confirmNewGame() {
+  const msg = t("confirmNewGame");
+  if (!confirm(msg)) return;
+  resetMatch();
+}
+
+ 
 function setMatchType(type) {
   state.matchType = type === "friendly" ? "friendly" : "league";
   saveState();
