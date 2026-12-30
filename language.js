@@ -39,8 +39,8 @@ const TRANSLATIONS = {
     defaultOpponentName: "Opponent",
 
     // Setup tab
-    bannerMessage: "Merry Christmas from Da Pitch!",
-    //bannerMessage: "Happy New Year 2027 from Da Pitch!",
+   // bannerMessage: "Merry Christmas from Da Pitch!",
+    bannerMessage: "Happy New Year 2027 from Da Pitch!",
     setupSectionTeamSport: "1. Team & Sport",
     setupSectionNewGame: "2. New Game",
     matchTypeLeague: "League",
@@ -182,8 +182,8 @@ const TRANSLATIONS = {
     defaultOpponentName: "Rival",
 
     // Setup tab
-    bannerMessage: "¡Feliz Navidad de parte de Da Pitch!",
-    //bannerMessage: "¡Feliz Año Nuevo 2027 de parte de Da Pitch!",
+   // bannerMessage: "¡Feliz Navidad de parte de Da Pitch!",
+    bannerMessage: "¡Feliz Año Nuevo 2027 de parte de Da Pitch!",
     setupSectionTeamSport: "1. Equipo y deporte",
     setupSectionNewGame: "2. Nuevo partido",
     matchTypeLeague: "Liga",
@@ -324,8 +324,8 @@ const TRANSLATIONS = {
     defaultOpponentName: "Adversário",
 
     // Setup tab
-    bannerMessage: "Feliz Natal da equipa Da Pitch!",
-    //bannerMessage: "Feliz Ano Novo de 2027 da equipa Da Pitch!",
+   // bannerMessage: "Feliz Natal da equipa Da Pitch!",
+    bannerMessage: "Feliz Ano Novo de 2027 da equipa Da Pitch!",
    setupSectionTeamSport: "1. Equipa e desporto",
     setupSectionNewGame: "2. Novo jogo",
     matchTypeLeague: "Liga",
@@ -466,8 +466,8 @@ const TRANSLATIONS = {
     defaultOpponentName: "Gegner",
 
     // Setup tab
-    bannerMessage: "Frohe Weihnachten von Da Pitch!",
-    //bannerMessage: "Frohes neues Jahr 2027 von Da Pitch!",
+    //bannerMessage: "Frohe Weihnachten von Da Pitch!",
+    bannerMessage: "Frohes neues Jahr 2027 von Da Pitch!",
     setupSectionTeamSport: "1. Team & Sport",
     setupSectionNewGame: "2. Neues Spiel",
     matchTypeLeague: "Liga",
@@ -608,8 +608,8 @@ const TRANSLATIONS = {
     defaultOpponentName: "Tegenstander",
 
     // Setup tab
-    bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
-    //bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
+   // bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
+    bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
 
     newGameBtn: "Nieuwe wedstrijd",
     confirmNewGame: "Nieuwe wedstrijd starten?\n\nAlle speeltijden, doelpunten, score en de klok van de huidige wedstrijd worden gewist. Sla de huidige wedstrijd eerst op bij Stats als je die wilt bewaren.",
@@ -755,8 +755,8 @@ fr: {
     defaultOpponentName: "Adversaire",
 
     // Setup tab
-  bannerMessage: "Joyeux Noël de la part de Da Pitch !",
-  //bannerMessage: "Bonne année 2027 de la part de Da Pitch !",
+  //bannerMessage: "Joyeux Noël de la part de Da Pitch !",
+  bannerMessage: "Bonne année 2027 de la part de Da Pitch !",
     setupSectionTeamSport: "1. Équipe & sport",
     setupSectionNewGame: "2. Nouveau match",
     matchTypeLeague: "Championnat",
@@ -897,8 +897,8 @@ fr: {
     defaultOpponentName: "Lawan",
 
     // Setup tab
-    bannerMessage: "Selamat Natal dari Da Pitch!",
-    //bannerMessage: "Selamat Tahun Baru 2027 dari Da Pitch!",
+    //bannerMessage: "Selamat Natal dari Da Pitch!",
+    bannerMessage: "Selamat Tahun Baru 2027 dari Da Pitch!",
    setupSectionTeamSport: "1. Tim & Olahraga",
     setupSectionNewGame: "2. Laga Baru",
     matchTypeLeague: "Liga",
@@ -1039,8 +1039,8 @@ fr: {
     defaultOpponentName: "Avversario",
 
     // Setup tab
-    bannerMessage: "Buon Natale da Da Pitch!",
-    //bannerMessage: "Buon anno 2027 da Da Pitch!",
+    //bannerMessage: "Buon Natale da Da Pitch!",
+    bannerMessage: "Buon anno 2027 da Da Pitch!",
    setupSectionTeamSport: "1. Squadra e sport",
     setupSectionNewGame: "2. Nuova partita",
     matchTypeLeague: "Campionato",
@@ -1181,8 +1181,8 @@ tr: {
     defaultOpponentName: "Rakip",
 
     // Setup tab
-  bannerMessage: "Da Pitch'ten mutlu Noeller!",
-  //bannerMessage: "Da Pitch'ten mutlu yıllar 2027!",
+  //bannerMessage: "Da Pitch'ten mutlu Noeller!",
+  bannerMessage: "Da Pitch'ten mutlu yıllar 2027!",
     setupSectionTeamSport: "1. Takım ve Spor",
     setupSectionNewGame: "2. Yeni Maç",
     matchTypeLeague: "Lig",
@@ -1323,8 +1323,8 @@ pl: {
     defaultOpponentName: "Przeciwnik",
 
     // Setup tab
-  bannerMessage: "Wesołych Świąt od zespołu Da Pitch!",
-  //bannerMessage: "Szczęśliwego Nowego Roku 2027 od zespołu Da Pitch!",
+  //bannerMessage: "Wesołych Świąt od zespołu Da Pitch!",
+  bannerMessage: "Szczęśliwego Nowego Roku 2027 od zespołu Da Pitch!",
     setupSectionTeamSport: "1. Drużyna i sport",
     setupSectionNewGame: "2. Nowy mecz",
     matchTypeLeague: "Liga",
@@ -1465,8 +1465,8 @@ ar: {
     defaultOpponentName: "المنافس",
 
     // Setup tab
-  bannerMessage: "عيد ميلاد مجيد من Da Pitch!",
-  //bannerMessage: "عام جديد سعيد 2027 من Da Pitch!",
+  //bannerMessage: "عيد ميلاد مجيد من Da Pitch!",
+  bannerMessage: "عام جديد سعيد 2027 من Da Pitch!",
     setupSectionTeamSport: "1. الفريق والرياضة",
     setupSectionNewGame: "2. مباراة جديدة",
     matchTypeLeague: "دوري",
