@@ -641,7 +641,7 @@ const TRANSLATIONS = {
     reviewBtn: "⭐ Laat een review achter",
     infoTitle: "Info",
     aboutTitlePrefix: "Over",
-    developedBy: "Ontwikkelt door Daniel van Soest",
+    developedBy: "Ontwikkeld door Daniel van Soest",
     copyright: "© 2026 Daniel van Soest. Alle rechten voorbehouden.",
     versionPrefix: "Versie {version}",
     whatsNewTitle: "Nieuw",
