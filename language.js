@@ -41,7 +41,8 @@ const TRANSLATIONS = {
     // Setup tab
     bannerMessage: "Merry Christmas from Da Pitch!",
     //bannerMessage: "Happy New Year 2027 from Da Pitch!",
- 
+ newGameBtn: "New Game",
+    confirmNewGame: "Start a new game?\n\nThis will clear all playing time, goals, score and clock of the current match. Make sure to save the current match in Stats first if you want to keep it.",
     setupSectionTeamSport: "1. Team & Sport",
     setupSectionNewGame: "2. New Game",
     matchDateLabel: "Date",
@@ -596,7 +597,9 @@ const TRANSLATIONS = {
     // Setup tab
     bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
     //bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
-    
+
+    newGameBtn: "Nieuwe wedstrijd",
+    confirmNewGame: "Nieuwe wedstrijd starten?\n\nAlle speeltijden, doelpunten, score en de klok van de huidige wedstrijd worden gewist. Sla de huidige wedstrijd eerst op bij Stats als je die wilt bewaren.",
     setupSectionTeamSport: "1. Team & Sport",
     setupSectionNewGame: "2. Nieuwe wedstrijd",
     matchDateLabel: "Datum",
