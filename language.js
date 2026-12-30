@@ -41,6 +41,13 @@ const TRANSLATIONS = {
     // Setup tab
     bannerMessage: "Merry Christmas from Da Pitch!",
     //bannerMessage: "Happy New Year 2027 from Da Pitch!",
+ 
+    setupSectionTeamSport: "1. Team & Sport",
+    setupSectionNewGame: "2. New Game",
+    matchDateLabel: "Date",
+    matchTypeLabel: "Type",
+    matchTypeLeague: "League",
+    matchTypeFriendly: "Friendly",    
     setupSectionSportFormation: "1. Sport & Formation",
     setupSportLabel: "Sport",
     setupFormatLabel: "Format",
@@ -589,6 +596,14 @@ const TRANSLATIONS = {
     // Setup tab
     bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
     //bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
+    
+    setupSectionTeamSport: "1. Team & Sport",
+    setupSectionNewGame: "2. Nieuwe wedstrijd",
+    matchDateLabel: "Datum",
+    matchTypeLabel: "Type",
+    matchTypeLeague: "Competitie",
+    matchTypeFriendly: "Oefen",
+    
     setupSectionSportFormation: "1. Sport & Formatie",
     setupSportLabel: "Sport",
     setupFormatLabel: "Vorm",
