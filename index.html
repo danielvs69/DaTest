@@ -1775,7 +1775,11 @@ const avgRedCards = totalMatches ? (redCardsTotal / totalMatches).toFixed(1) : "
       <div class="setup-step-label">${t("top5AssistsTitle")}</div>
       ${renderTop5(assistCounts, t("noAssistsYet"), "#facc15")}
     </div>
-
+    
+<div class="setup-card">
+      <div class="setup-step-label">${t("cardsSectionTitle")}</div>
+      ${seasonCardsHtml}
+    </div>
 
 const isHockeySeason = state.sport === "hockey";
 const seasonCardsHtml = isHockeySeason
@@ -1837,7 +1841,7 @@ const seasonCardsHtml = isHockeySeason
             ${t("avgPerMatchShort", { val: avgRedCards })}
           </div>
         </div>
-      </div>
+    </div>`;
 
     <div class="setup-card">
       <div class="setup-step-label">${t("totalPlayingTimeTitle")}</div>
