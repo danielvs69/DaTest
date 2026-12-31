@@ -1596,8 +1596,8 @@ let yellowCardsTotal = 0;
       else if (c && c.type === "yellow") yellowCardsTotal += 1;
     });
   });
-  const avgYellowCards = totalMatches ? (yellowCardsTotal / totalMatches).toFixed(2) : "0.00";
-  const avgRedCards = totalMatches ? (redCardsTotal / totalMatches).toFixed(2) : "0.00";
+ const avgYellowCards = totalMatches ? (yellowCardsTotal / totalMatches).toFixed(1) : "0.0";
+  const avgRedCards = totalMatches ? (redCardsTotal / totalMatches).toFixed(1) : "0.0";
  
   const seasonTimeEntries = Object.entries(seasonMins).sort((a, b) => b[1] - a[1]);
   const maxSeasonMin = Math.max(1, ...seasonTimeEntries.map(([, m]) => m));
