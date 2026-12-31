@@ -60,14 +60,14 @@
     border-color: #facc15;
   }
 
-  .team-col {
+ .team-col {
     display: flex;
     flex-direction: column;
     align-items: center;
     flex: 0 0 74px;
     max-width: 78px;
     gap: 3px;
-    cursor: pointer;
+    cursor: default;
   }
   
     .team-label {
@@ -1031,19 +1031,6 @@
     </div>
   </div>
 
- 
- <!-- Team Settings Modal -->
-  <div class="modal-backdrop" id="teamModal" onclick="closeModals(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title">Team Name</div>
-      <label style="font-size:12px;color:#a1a1aa;margin-bottom:4px;display:block;">Team name:</label>
-      <input type="text" id="teamNameInput" class="add-input" style="width:100%;margin-bottom:14px;">
-
-      <button class="modal-btn green" onclick="saveTeamSettings()">Save</button>
-      <button class="modal-btn" onclick="closeModals()">Close</button>
-    </div>
-  </div>
- 
   <!-- Add Line-Up Block Modal -->
   <div class="modal-backdrop" id="addLineupModal" onclick="closeModals(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -2109,14 +2096,14 @@ const fallbackOpp = t("defaultOpponentName");
   const oppLines = `<div class="team-label">${state.oppClub || state.oppTeam || fallbackOpp}</div>`
     + (state.oppClub && state.oppTeam ? `<div class="team-label" style="color:#a1a1aa;">${state.oppTeam}</div>` : "");
 
-  const leftCol = `
-    <div class="team-col" onclick="${state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${state.isHome ? '' : 'cursor:default;'}">
+ const leftCol = `
+    <div class="team-col">
       <div class="${state.isHome ? 'spirit-badge' : 'opp-badge'}">${state.isHome ? getLogoHTML() : ''}</div>
       ${state.isHome ? homeLines : oppLines}
     </div>`;
 
   const rightCol = `
-    <div class="team-col" onclick="${!state.isHome ? 'openTeamModal()' : 'void(0)'}" style="${!state.isHome ? '' : 'cursor:default;'}">
+    <div class="team-col">
       <div class="${!state.isHome ? 'spirit-badge' : 'opp-badge'}">${!state.isHome ? getLogoHTML() : ''}</div>
       ${!state.isHome ? homeLines : oppLines}
     </div>`;
@@ -2900,21 +2887,8 @@ function toggleCelebration() {
   saveState();
   renderSetupTab();
 }
-
  
 function openInfoModal() { updateSpeedButtonUI(); document.getElementById("infoModal").classList.add("open"); }
-function openTeamModal() {
-  const inputEl = document.getElementById("teamNameInput");
-  if (inputEl) inputEl.value = state.teamName || "";
-  const previewEl = document.getElementById("modalLogoPreview");
-  if (previewEl) previewEl.innerHTML = getLogoHTML();
-  document.getElementById("teamModal").classList.add("open");
-}
-function saveTeamSettings() {
-  const nameInp = document.getElementById("teamNameInput").value.trim();
-  if (nameInp) state.teamName = nameInp;
-  saveState(); closeModals(); renderAll();
-}
 
 function openAddLineupModal() { document.getElementById("addLineupModal").classList.add("open"); }
 function confirmAddLineup() {
