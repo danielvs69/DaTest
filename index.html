@@ -1227,7 +1227,7 @@ function handleToggleIncludeInSeason(matchId) {
   let found = false;
 
   const updated = history.map(m => {
-    if (m.id !== matchId) return m;
+    if (m.id !== matchId || m.matchType !== "friendly") return m;
     found = true;
     const currentlyIncluded = m.includeInSeason !== false;
     return { ...m, includeInSeason: !currentlyIncluded };
@@ -1496,12 +1496,20 @@ function renderSeasonView() {
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
         const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
 
+        const isFriendly = m.matchType === "friendly";
         const isIncluded = m.includeInSeason !== false;
-        const isFriendlyExcl = m.matchType === "friendly" && !isIncluded;
-        const badgeHtml = isFriendlyExcl
-          ? `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#422006;color:#facc15;border:1px solid #a16207;">${t("friendlyExclSeasonBadge")}</span>`
-          : "";
+
+        let badgeHtml = "";
+        if (isFriendly && !isIncluded) {
+          badgeHtml = `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#422006;color:#facc15;border:1px solid #a16207;">${t("friendlyExclSeasonBadge")}</span>`;
+        } else if (isFriendly) {
+          badgeHtml = `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#052e16;color:#4ade80;border:1px solid #15803d;">${t("friendlyInclSeasonBadge")}</span>`;
+        }
+
         const toggleLabel = isIncluded ? t("excludeFromSeasonBtn") : t("includeInSeasonBtn");
+        const seasonToggleBtn = isFriendly
+          ? `<button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleToggleIncludeInSeason('${m.id}')">${toggleLabel}</button>`
+          : "";
 
         return `
           <div class="goal-row ${resClass}" style="align-items:flex-start;gap:10px;">
@@ -1511,13 +1519,13 @@ function renderSeasonView() {
               ${badgeHtml}
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;">
-              <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleToggleIncludeInSeason('${m.id}')">${toggleLabel}</button>
+              ${seasonToggleBtn}
               <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
             </div>
           </div>`;
       }).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMatchesYet")}</div>`;
-
+ 
   const matchWord = totalMatches === 1 ? t("matchSingular") : t("matchPlural");
 
   container.innerHTML = `
@@ -2566,39 +2574,6 @@ function deletePlayer(name) {
   renderAll();
 }
 
-function renderSpeeltijdTab() {
-  const present = state.players.filter(p => !state.absent.includes(p));
-  const sorted = present.sort((a, b) => (state.minutes[b] || 0) - (state.minutes[a] || 0));
-  const matchMin = Math.max(1, Math.floor(state.elapsedSec / 60));
-
-  const shareSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
-  const btnHtml = `<button class="modal-btn green" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;" onclick="shareSpeeltijdSummary()">${shareSvg}<span>Share Playing Time</span></button>`;
-
-  const listHtml = sorted.map(name => {
-    const mins = state.minutes[name] || 0;
-    const pct = (mins / matchMin) * 100;
-
-    let colorClass = 'min-red';
-    if (pct >= 75) colorClass = 'min-blue';
-    else if (pct >= 50) colorClass = 'min-green';
-    else if (pct >= 25) colorClass = 'min-yellow';
-
-    const barWidth = Math.min(100, Math.max(4, (mins / matchMin) * 100));
-
-    return `
-      <div class="speeltijd-card">
-        <div class="st-top-row">
-          <div class="st-name">${name}</div>
-          <div class="st-min ${colorClass}">${mins}'</div>
-        </div>
-        <div class="st-bar-bg">
-          <div class="st-bar-fill" style="width: ${barWidth}%;"></div>
-        </div>
-      </div>`;
-  }).join("");
-
-  document.getElementById("tab-speeltijd").innerHTML = btnHtml + listHtml;
-}
 
 function switchTab(tab) {
   if (typeof langMenuOpen !== "undefined") langMenuOpen = false;
