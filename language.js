@@ -47,6 +47,9 @@ removeLastCardBtn: "Remove Last Card",
 cardPlayerAlreadyRed: "Player already has a red card",
 cardSecondYellowNotice: "2nd yellow → Red card",
 cardIconAria: "Cards",
+    saveGreenCardBtn: "Save Green Card",
+cardGreenLabel: "Green card",
+greenCardsLabel: "Green cards",
     
     // Setup tab
    // bannerMessage: "Merry Christmas from Da Pitch!",
@@ -224,6 +227,9 @@ cardModalTitle: "Tarjeta · {team}",
     yellowCardsLabel: "Tarjetas amarillas",
     redCardsLabel: "Tarjetas rojas",
     avgPerMatchShort: "{val} / partido",
+    saveGreenCardBtn: "Guardar tarjeta verde",
+cardGreenLabel: "Tarjeta verde",
+greenCardsLabel: "Tarjetas verdes",
 
     // Setup tab
    // bannerMessage: "¡Feliz Navidad de parte de Da Pitch!",
@@ -391,6 +397,9 @@ cardModalTitle: "Cartão · {team}",
     yellowCardsLabel: "Cartões amarelos",
     redCardsLabel: "Cartões vermelhos",
     avgPerMatchShort: "{val} / jogo",
+    saveGreenCardBtn: "Guardar cartão verde",
+cardGreenLabel: "Cartão verde",
+greenCardsLabel: "Cartões verdes",
     
     // Setup tab
    // bannerMessage: "Feliz Natal da equipa Da Pitch!",
@@ -558,6 +567,9 @@ confirmClearSeason: "AVISO: Limpar toda a época?\n\nIsto apaga permanentemente 
     yellowCardsLabel: "Gelbe Karten",
     redCardsLabel: "Rote Karten",
     avgPerMatchShort: "{val} / Spiel",
+    saveGreenCardBtn: "Grüne Karte speichern",
+cardGreenLabel: "Grüne Karte",
+greenCardsLabel: "Grüne Karten",
 
     // Setup tab
     //bannerMessage: "Frohe Weihnachten von Da Pitch!",
@@ -716,6 +728,9 @@ removeLastCardBtn: "Verwijder laatste kaart",
 cardPlayerAlreadyRed: "Speler heeft al rood",
 cardSecondYellowNotice: "2e geel → Rode kaart",
 cardIconAria: "Kaarten",
+    saveGreenCardBtn: "Groene kaart opslaan",
+cardGreenLabel: "Groene kaart",
+greenCardsLabel: "Groene kaarten",
 
     
     // Setup tab
@@ -898,6 +913,9 @@ fr: {
     yellowCardsLabel: "Cartons jaunes",
     redCardsLabel: "Cartons rouges",
     avgPerMatchShort: "{val} / match",
+  saveGreenCardBtn: "Enregistrer carton vert",
+cardGreenLabel: "Carton vert",
+greenCardsLabel: "Cartons verts",
 
     // Setup tab
   //bannerMessage: "Joyeux Noël de la part de Da Pitch !",
@@ -1065,6 +1083,9 @@ confirmClearSeason: "ATTENTION : Effacer toute la saison ?\n\nCela supprime déf
     yellowCardsLabel: "Kartu kuning",
     redCardsLabel: "Kartu merah",
     avgPerMatchShort: "{val} / laga",
+    saveGreenCardBtn: "Simpan kartu hijau",
+cardGreenLabel: "Kartu hijau",
+greenCardsLabel: "Kartu hijau",
 
     // Setup tab
     //bannerMessage: "Selamat Natal dari Da Pitch!",
@@ -1232,6 +1253,9 @@ confirmClearSeason: "PERINGATAN: Hapus seluruh musim?\n\nIni akan menghapus perm
     yellowCardsLabel: "Cartellini gialli",
     redCardsLabel: "Cartellini rossi",
     avgPerMatchShort: "{val} / partita",
+    saveGreenCardBtn: "Salva cartellino verde",
+cardGreenLabel: "Cartellino verde",
+greenCardsLabel: "Cartellini verdi",
 
     // Setup tab
     //bannerMessage: "Buon Natale da Da Pitch!",
@@ -1399,6 +1423,9 @@ tr: {
     yellowCardsLabel: "Sarı kartlar",
     redCardsLabel: "Kırmızı kartlar",
     avgPerMatchShort: "{val} / maç",
+  saveGreenCardBtn: "Yeşil kartı kaydet",
+cardGreenLabel: "Yeşil kart",
+greenCardsLabel: "Yeşil kartlar",
 
     // Setup tab
   //bannerMessage: "Da Pitch'ten mutlu Noeller!",
@@ -1566,6 +1593,9 @@ pl: {
     yellowCardsLabel: "Żółte kartki",
     redCardsLabel: "Czerwone kartki",
     avgPerMatchShort: "{val} / mecz",
+  saveGreenCardBtn: "Zapisz zieloną kartkę",
+cardGreenLabel: "Zielona kartka",
+greenCardsLabel: "Zielone kartki",
 
     // Setup tab
   //bannerMessage: "Wesołych Świąt od zespołu Da Pitch!",
@@ -1733,6 +1763,9 @@ ar: {
     yellowCardsLabel: "البطاقات الصفراء",
     redCardsLabel: "البطاقات الحمراء",
     avgPerMatchShort: "{val} / مباراة",
+  saveGreenCardBtn: "حفظ بطاقة خضراء",
+cardGreenLabel: "بطاقة خضراء",
+greenCardsLabel: "البطاقات الخضراء",
 
     // Setup tab
   //bannerMessage: "عيد ميلاد مجيد من Da Pitch!",
