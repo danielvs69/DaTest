@@ -1275,7 +1275,14 @@ function handleSaveMatchClick() {
       minutes: Number(state.minutes[name]) || 0
     }))
   };
-
+cards: (state.cards || []).map(c => ({
+      id: c.id,
+      player: c.player || "",
+      type: c.type === "red" ? "red" : "yellow",
+      isSecondYellow: Boolean(c.isSecondYellow),
+      min: Number(c.min) || 0
+    })),
+ 
   const history = loadMatchHistory();
   history.unshift(record);
   saveMatchHistory(history);
@@ -1449,7 +1456,27 @@ function renderThisMatchView() {
   const matchTypeBadgeStyle = isFriendly
     ? "background:#422006;color:#facc15;border:1px solid #a16207;"
     : "background:#052e16;color:#4ade80;border:1px solid #15803d;";
-
+const matchCards = Array.isArray(state.cards) ? state.cards : [];
+  const cardsHtml = matchCards.length
+    ? matchCards.map(c => {
+        const isRed = c.type === "red";
+        const badgeColor = isRed ? "#ef4444" : "#facc15";
+        const rowBorder = isRed ? "#f87171" : "#facc15";
+        const typeText = isRed
+          ? (c.isSecondYellow ? `${t("cardRedLabel")} (${t("cardSecondYellowTag")})` : t("cardRedLabel"))
+          : t("cardYellowLabel");
+        return `
+          <div class="goal-row" style="border-left:3px solid ${rowBorder};">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;">
+              <span style="width:11px;height:15px;border-radius:2px;background:${badgeColor};border:1px solid rgba(0,0,0,0.45);flex-shrink:0;"></span>
+              <span style="color:#a1a1aa;flex-shrink:0;">${Number(c.min) || 0}'</span>
+              <span style="color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.player || ""}</span>
+            </div>
+            <span style="color:${badgeColor};flex-shrink:0;font-size:12px;font-weight:900;">${typeText}</span>
+          </div>`;
+      }).join("")
+    : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noCardsYet")}</div>`;
+ 
   container.innerHTML = `
     <div class="setup-card">
       <div class="setup-step-label">${t("matchOverview")}</div>
@@ -1485,7 +1512,14 @@ function renderThisMatchView() {
         ${goalsHtml}
       </div>
     </div>
-
+    
+<div class="setup-card">
+      <div class="setup-step-label">${t("cardsSectionTitle")}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${cardsHtml}
+      </div>
+    </div>
+    
     <div class="setup-card">
       <div class="setup-step-label">${t("playingTime")}</div>
       ${playTimeHtml || `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noPlayers")}</div>`}
