@@ -1273,16 +1273,16 @@ function handleSaveMatchClick() {
     players: presentPlayers.map(name => ({
       name,
       minutes: Number(state.minutes[name]) || 0
-    }))
-  };
-cards: (state.cards || []).map(c => ({
+    })),
+    cards: (state.cards || []).map(c => ({
       id: c.id,
       player: c.player || "",
       type: c.type === "red" ? "red" : "yellow",
       isSecondYellow: Boolean(c.isSecondYellow),
       min: Number(c.min) || 0
-    })),
- 
+    }))
+  };
+
   const history = loadMatchHistory();
   history.unshift(record);
   saveMatchHistory(history);
