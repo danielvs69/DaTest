@@ -1834,7 +1834,7 @@ confirmClearSeason: "تحذير: مسح الموسم بالكامل؟\n\nسيؤ�
     saveGoalBtn: "حفظ الهدف",
     savePointsBtn: "+{pts} حفظ النقاط",
     removeLastGoalBtn: "إزالة آخر هدف",
-    addOppGoalBtn: "+١ هدف للمنافس",
+    addOppGoalBtn: "+1 هدف للمنافس",
     addLineupBlockTitle: "+ إضافة فترة تشكيلة",
     selectMinuteForLineup: "اختر الدقيقة لهذه التشكيلة:",
     minuteValue: "{min} د",
