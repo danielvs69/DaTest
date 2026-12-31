@@ -3296,7 +3296,15 @@ function updateCardModalUI() {
   if (statusEl) {
     if (!tempCardPlayer) statusEl.textContent = "—";
     else if (alreadyRed) statusEl.textContent = `${tempCardPlayer} · ${t("cardPlayerAlreadyRed")}`;
-    else if (currentStatus === "yellow") statusEl.textContent = `${tempCardPlayer} · ${t("cardSecondYellowNotice")}`;
+   const secondYellowBecomesRed = cfg.secondYellowBecomesRed !== false;
+
+if (statusEl) {
+  if (!tempCardPlayer) statusEl.textContent = "—";
+  else if (alreadyRed) statusEl.textContent = `${tempCardPlayer} · ${t("cardPlayerAlreadyRed")}`;
+  else if (currentStatus === "yellow" && secondYellowBecomesRed) {
+    statusEl.textContent = `${tempCardPlayer} · ${t("cardSecondYellowNotice")}`;
+  } else statusEl.textContent = tempCardPlayer;
+}
     else statusEl.textContent = tempCardPlayer;
   }
 
