@@ -1218,22 +1218,37 @@ function handleDeleteAllMatches() {
   renderStatsTab();
 }
 
+function refreshStatsDom() {
+  if (typeof renderStatsTab === "function") {
+    renderStatsTab();
+  }
+  if (document.getElementById("statsSeasonView") && typeof renderSeasonView === "function") {
+    renderSeasonView();
+  }
+}
+
 function handleToggleIncludeInSeason(matchId) {
   const history = loadMatchHistory();
+  let found = false;
+
   const updated = history.map(m => {
     if (m.id !== matchId) return m;
+    found = true;
     const currentlyIncluded = m.includeInSeason !== false;
     return { ...m, includeInSeason: !currentlyIncluded };
   });
+
+  if (!found) return;
+
   saveMatchHistory(updated);
-  renderStatsTab();
+  refreshStatsDom();
 }
 
 function handleClearSeason() {
   if (!confirm(t("confirmClearSeason"))) return;
   saveMatchHistory([]);
-  renderStatsTab();
-} 
+  refreshStatsDom();
+}
  
 function switchStatsSubTab(subTab) {
   activeStatsSubTab = subTab;
