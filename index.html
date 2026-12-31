@@ -1212,6 +1212,7 @@ let state = {
   elapsedSec: 0,
   lastTick: null,
   goals: [],
+ cards: [],
   customLogo: "app-icon.png",
   sport: "football",
   formationType: "11v11_433",
@@ -2143,11 +2144,20 @@ function renderSubControlBar() {
     `;
   }
 
-  barEl.innerHTML = `
-    <button class="formation-pill-btn" onclick="openQuickFormationModal()">${formLabel}</button>
-    <div class="clock-controls-center">${clockButtonsHtml}</div>
-    <div class="sport-badge-label">${sportLabel}</div>
-  `;
+const cardCfg = getCardConfig();
+  const cardBtnHtml = cardCfg.enabled
+    ? `<button type="button" class="card-bar-btn ${cardPickMode ? 'picking' : ''}" onclick="openCardModal()" aria-label="${t("cardIconAria")}">${getDiagonalCardSvg()}</button>`
+    : "";
+
+  const formatClusterHtml = `
+    <div class="format-cluster ${state.isHome ? '' : 'away'}">
+      <button class="formation-pill-btn" onclick="openQuickFormationModal()">${formLabel}</button>
+      ${cardBtnHtml}
+    </div>`;
+
+  barEl.innerHTML = state.isHome
+    ? `${formatClusterHtml}<div class="clock-controls-center">${clockButtonsHtml}</div><div class="sport-badge-label">${sportLabel}</div>`
+    : `<div class="sport-badge-label away">${sportLabel}</div><div class="clock-controls-center">${clockButtonsHtml}</div>${formatClusterHtml}`;
 }
  
 function renderBlocks() {
@@ -2217,7 +2227,9 @@ function renderPitchAndBench() {
   if (pitchWrapper) {
     pitchWrapper.classList.toggle("goal-picking", Boolean(goalPickMode));
   }
-
+if (pitchWrapper) {
+    pitchWrapper.classList.toggle("card-picking", Boolean(cardPickMode));
+  }
   const fieldPlayers = getDisplayedField();
   const pitchEl = document.getElementById("pitchPlayers");
 
@@ -2228,11 +2240,14 @@ function renderPitchAndBench() {
     const min = state.minutes[name] || 0;
     const badgeLabel = getFieldBadgeText(pos, name);
     const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+   const cardStatus = getPlayerCardStatus(name);
+ const cardFlagHtml = cardStatus ? `<span class="player-card-flag ${cardStatus}"></span>` : "";
     return `
       <div class="player-node" style="left:${pos.x}%;top:${pos.y}%;" onclick="handlePlayerTap('${safeName}')">
         <div class="ball ${isGk ? 'gk' : 'field'} ${isSel ? 'selected' : ''}">
           ${badgeLabel}
           <div class="min-badge">${min}</div>
+          ${cardFlagHtml}
         </div>
         <div class="player-name">${name}</div>
       </div>`;
@@ -2248,11 +2263,14 @@ function renderPitchAndBench() {
     const min = state.minutes[name] || 0;
     const initial = name ? name.charAt(0).toUpperCase() : "";
     const safeName = String(name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+   const cardStatus = getPlayerCardStatus(name);
+ const cardFlagHtml = cardStatus ? `<span class="player-card-flag ${cardStatus}"></span>` : "";
     return `
       <div class="bench-slot" onclick="handlePlayerTap('${safeName}')">
         <div class="ball bench ${isSel ? 'selected' : ''}">
           ${initial}
           <div class="min-badge">${min}</div>
+          ${cardFlagHtml}
         </div>
         <div class="player-name">${name}</div>
       </div>`;
@@ -2266,7 +2284,16 @@ function cancelPlayerSelection() {
 }
  
 function handlePlayerTap(name) {
-  if (goalPickMode) {
+  if (cardPickMode) {
+    tempCardPlayer = name;
+    cardPickMode = false;
+    renderPitchAndBench();
+    renderSubControlBar();
+    updateCardModalUI();
+    document.getElementById("cardModal")?.classList.add("open");
+    return;
+  }
+ if (goalPickMode) {
     if (goalPickMode === "scorer") {
       tempScorer = tempScorer === name ? null : name;
       if (tempAssist === tempScorer) tempAssist = "None";
@@ -2771,6 +2798,7 @@ function resetMatch() {
   state.spiritScore = 0;
   state.oppScore = 0;
   state.goals = [];
+ state.cards = [];
   state.simSpeed = 1;
   state.previewBlock = null;
   state.selectedPlayer = null;
@@ -3080,7 +3108,135 @@ function closeModals(e) {
     document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   }
 }
+let cardPickMode = false;
+let tempCardPlayer = null;
 
+function getCardConfig() {
+  const sportCfg = (typeof SPORTS_CONFIG !== "undefined" && SPORTS_CONFIG[state.sport]) || SPORTS_CONFIG.football;
+  return sportCfg.cards || { enabled: state.sport !== "basketball", types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null };
+}
+
+function getPlayerCardStatus(playerName) {
+  const list = (state.cards || []).filter(c => c.player === playerName);
+  if (!list.length) return null;
+  if (list.some(c => c.type === "red")) return "red";
+  const yellows = list.filter(c => c.type === "yellow").length;
+  const cfg = getCardConfig();
+  if (cfg.secondYellowBecomesRed !== false && yellows >= 2) return "red";
+  if (yellows >= 1) return "yellow";
+  return null;
+}
+
+function getDiagonalCardSvg() {
+  return `
+    <svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true">
+      <defs>
+        <clipPath id="daPitchCardClip">
+          <rect x="1" y="1" width="14" height="18" rx="2.5" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#daPitchCardClip)">
+        <polygon points="0,20 16,0 0,0" fill="#facc15" />
+        <polygon points="0,20 16,20 16,0" fill="#ef4444" />
+      </g>
+      <rect x="1" y="1" width="14" height="18" rx="2.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" />
+    </svg>`;
+}
+
+function openCardModal() {
+  const cfg = getCardConfig();
+  if (!cfg.enabled) return;
+  cardPickMode = false;
+  tempCardPlayer = null;
+  updateCardModalUI();
+  document.getElementById("cardModal")?.classList.add("open");
+}
+
+function closeCardModalReset() {
+  cardPickMode = false;
+  tempCardPlayer = null;
+  document.getElementById("cardModal")?.classList.remove("open");
+  renderPitchAndBench();
+  renderSubControlBar();
+}
+
+function startCardFieldPick() {
+  cardPickMode = true;
+  goalPickMode = null;
+  state.selectedPlayer = null;
+  document.getElementById("cardModal")?.classList.remove("open");
+  renderPitchAndBench();
+  renderSubControlBar();
+}
+
+function updateCardModalUI() {
+  const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, t("defaultTeamName"));
+  const titleEl = document.getElementById("cardModalTitle");
+  const pickBtn = document.getElementById("cardPickPlayerBtn");
+  const statusEl = document.getElementById("cardSelectedPlayerStatus");
+  const yellowBtn = document.getElementById("saveYellowCardBtn");
+  const redBtn = document.getElementById("saveRedCardBtn");
+  const removeBtn = document.getElementById("removeLastCardBtn");
+
+  if (titleEl) titleEl.textContent = t("cardModalTitle", { team: teamLabel });
+  if (pickBtn) pickBtn.textContent = tempCardPlayer ? `${t("cardPickPlayerBtn")}: ${tempCardPlayer}` : t("cardPickPlayerBtn");
+  if (removeBtn) {
+    removeBtn.textContent = t("removeLastCardBtn");
+    removeBtn.disabled = !(Array.isArray(state.cards) && state.cards.length);
+  }
+
+  const currentStatus = tempCardPlayer ? getPlayerCardStatus(tempCardPlayer) : null;
+  const alreadyRed = currentStatus === "red";
+
+  if (statusEl) {
+    if (!tempCardPlayer) statusEl.textContent = "—";
+    else if (alreadyRed) statusEl.textContent = `${tempCardPlayer} · ${t("cardPlayerAlreadyRed")}`;
+    else if (currentStatus === "yellow") statusEl.textContent = `${tempCardPlayer} · ${t("cardSecondYellowNotice")}`;
+    else statusEl.textContent = tempCardPlayer;
+  }
+
+  if (yellowBtn) {
+    yellowBtn.textContent = t("saveYellowCardBtn");
+    yellowBtn.disabled = !tempCardPlayer || alreadyRed;
+    yellowBtn.style.opacity = (!tempCardPlayer || alreadyRed) ? "0.45" : "1";
+  }
+  if (redBtn) {
+    redBtn.textContent = t("saveRedCardBtn");
+    redBtn.disabled = !tempCardPlayer || alreadyRed;
+    redBtn.style.opacity = (!tempCardPlayer || alreadyRed) ? "0.45" : "1";
+  }
+}
+
+function saveCard(type) {
+  if (!tempCardPlayer) return;
+  const cfg = getCardConfig();
+  if (!cfg.enabled) return;
+  if (getPlayerCardStatus(tempCardPlayer) === "red") return;
+
+  if (!Array.isArray(state.cards)) state.cards = [];
+  const existingYellows = state.cards.filter(c => c.player === tempCardPlayer && c.type === "yellow").length;
+  const isSecondYellow = type === "yellow" && cfg.secondYellowBecomesRed !== false && existingYellows >= 1;
+
+  state.cards.push({
+    id: `card_${Date.now()}`,
+    player: tempCardPlayer,
+    type: isSecondYellow ? "red" : type,
+    isSecondYellow,
+    min: Math.floor((Number(state.elapsedSec) || 0) / 60)
+  });
+
+  saveState();
+  closeCardModalReset();
+  renderAll();
+}
+
+function removeLastCard() {
+  if (!Array.isArray(state.cards) || !state.cards.length) return;
+  state.cards.pop();
+  saveState();
+  updateCardModalUI();
+  renderPitchAndBench();
+}
 let goalPickMode = null; // 'scorer' | 'assist' | null
 
 function updateGoalModalUI() {
