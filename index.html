@@ -1153,6 +1153,13 @@ function saveMatchHistory(matches) {
 }
 
 function handleSaveMatchClick() {
+  const isFriendly = state.matchType === "friendly";
+  let includeInSeason = true;
+
+  if (isFriendly) {
+    includeInSeason = confirm(t("confirmSaveFriendlySeason"));
+  }
+
   const presentPlayers = (state.players || []).filter(p => !state.absent.includes(p));
   const spiritGoals = (state.goals || []).filter(g => !g.team || g.team === "spirit");
 
@@ -1160,6 +1167,8 @@ function handleSaveMatchClick() {
     id: `match_${Date.now()}`,
     date: new Date().toISOString(),
     sport: state.sport || "football",
+    matchType: isFriendly ? "friendly" : "league",
+    includeInSeason,
     isHome: Boolean(state.isHome),
     ownClub: (state.clubName || "").trim(),
     ownTeam: (state.teamName || "").trim(),
@@ -1186,14 +1195,15 @@ function handleSaveMatchClick() {
 
   const btn = document.getElementById("saveMatchBtn");
   if (btn) {
-    btn.textContent = "Saved ✓";
+    btn.textContent = t("savedCheck");
     btn.disabled = true;
     setTimeout(() => {
-      btn.textContent = "Save Match";
+      btn.textContent = t("saveMatch");
       btn.disabled = false;
     }, 1500);
   }
 }
+ 
 
 function handleDeleteMatch(matchId) {
   if (!confirm(t("confirmDeleteMatch"))) return;
@@ -1207,7 +1217,23 @@ function handleDeleteAllMatches() {
   saveMatchHistory([]);
   renderStatsTab();
 }
- 
+
+function handleToggleIncludeInSeason(matchId) {
+  const history = loadMatchHistory();
+  const updated = history.map(m => {
+    if (m.id !== matchId) return m;
+    const currentlyIncluded = m.includeInSeason !== false;
+    return { ...m, includeInSeason: !currentlyIncluded };
+  });
+  saveMatchHistory(updated);
+  renderStatsTab();
+}
+
+function handleClearSeason() {
+  if (!confirm(t("confirmClearSeason"))) return;
+  saveMatchHistory([]);
+  renderStatsTab();
+} 
  
 function switchStatsSubTab(subTab) {
   activeStatsSubTab = subTab;
@@ -1361,10 +1387,11 @@ function renderSeasonView() {
   if (!container) return;
 
   const matches = loadMatchHistory();
-  const totalMatches = matches.length;
-  const won = matches.filter(m => (Number(m.ownScore) || 0) > (Number(m.oppScore) || 0)).length;
-  const draw = matches.filter(m => (Number(m.ownScore) || 0) === (Number(m.oppScore) || 0)).length;
-  const lost = matches.filter(m => (Number(m.ownScore) || 0) < (Number(m.oppScore) || 0)).length;
+  const seasonMatches = matches.filter(m => m.includeInSeason !== false);
+  const totalMatches = seasonMatches.length;
+  const won = seasonMatches.filter(m => (Number(m.ownScore) || 0) > (Number(m.oppScore) || 0)).length;
+  const draw = seasonMatches.filter(m => (Number(m.ownScore) || 0) === (Number(m.oppScore) || 0)).length;
+  const lost = seasonMatches.filter(m => (Number(m.ownScore) || 0) < (Number(m.oppScore) || 0)).length;
 
   const winPct = totalMatches ? Math.round((won / totalMatches) * 100) : 0;
 
@@ -1375,8 +1402,8 @@ function renderSeasonView() {
     donutGradient = `conic-gradient(#16a34a 0deg ${winDeg}deg, #facc15 ${winDeg}deg ${drawDeg}deg, #dc2626 ${drawDeg}deg 360deg)`;
   }
 
-  const goalsFor = matches.reduce((sum, m) => sum + (Number(m.ownScore) || 0), 0);
-  const goalsAgainst = matches.reduce((sum, m) => sum + (Number(m.oppScore) || 0), 0);
+  const goalsFor = seasonMatches.reduce((sum, m) => sum + (Number(m.ownScore) || 0), 0);
+  const goalsAgainst = seasonMatches.reduce((sum, m) => sum + (Number(m.oppScore) || 0), 0);
   const totalGoals = goalsFor + goalsAgainst;
   const forSharePct = totalGoals > 0 ? Math.round((goalsFor / totalGoals) * 100) : 50;
   const againstSharePct = totalGoals > 0 ? 100 - forSharePct : 50;
@@ -1397,7 +1424,7 @@ function renderSeasonView() {
   const assistCounts = {};
   const seasonMins = {};
 
-  matches.forEach(m => {
+  seasonMatches.forEach(m => {
     (m.goals || []).forEach(g => {
       const pts = Number(g.points) || 1;
       if (g.scorer) scorerCounts[g.scorer] = (scorerCounts[g.scorer] || 0) + pts;
@@ -1458,17 +1485,29 @@ function renderSeasonView() {
         const rightScore = isHome ? oppS : ownS;
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
         const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
+
+        const isIncluded = m.includeInSeason !== false;
+        const isFriendlyExcl = m.matchType === "friendly" && !isIncluded;
+        const badgeHtml = isFriendlyExcl
+          ? `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#422006;color:#facc15;border:1px solid #a16207;">${t("friendlyExclSeasonBadge")}</span>`
+          : "";
+        const toggleLabel = isIncluded ? t("excludeFromSeasonBtn") : t("includeInSeasonBtn");
+
         return `
-          <div class="goal-row ${resClass}">
-            <div style="min-width:0;">
+          <div class="goal-row ${resClass}" style="align-items:flex-start;gap:10px;">
+            <div style="min-width:0;flex:1;">
               <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${leftName} - ${rightName} · ${leftScore} - ${rightScore}</div>
               <div style="font-size:11px;color:#a1a1aa;">${dateStr}</div>
+              ${badgeHtml}
             </div>
-            <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;">
+              <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleToggleIncludeInSeason('${m.id}')">${toggleLabel}</button>
+              <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+            </div>
           </div>`;
       }).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMatchesYet")}</div>`;
- 
+
   const matchWord = totalMatches === 1 ? t("matchSingular") : t("matchPlural");
 
   container.innerHTML = `
@@ -1577,7 +1616,14 @@ function renderSeasonView() {
     </div>
 
     <div class="setup-card">
-      <div class="setup-step-label">${t("savedMatchesTitle")}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div class="setup-step-label" style="margin-bottom:0;">${t("savedMatchesTitle")}</div>
+        ${matches.length ? `
+          <button type="button" class="del-chip" style="background:#450a0a;border-color:#dc2626;color:#fca5a5;padding:5px 10px;font-size:12px;" onclick="handleClearSeason()">
+            ${t("clearSeasonBtn")}
+          </button>
+        ` : ""}
+      </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         ${savedListHtml}
       </div>
@@ -1585,6 +1631,7 @@ function renderSeasonView() {
   `;
 }
 
+ 
 async function shareFullMatchStats() {
   const teamLabel = getDisplayTeamLabel(state.clubName, state.teamName, t("defaultTeamName"));
   const oppLabel = getDisplayTeamLabel(state.oppClub, state.oppTeam, t("defaultOpponentName"));
