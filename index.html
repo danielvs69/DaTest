@@ -3292,11 +3292,8 @@ function updateCardModalUI() {
     removeBtn.textContent = t("removeLastCardBtn");
     removeBtn.disabled = !(Array.isArray(state.cards) && state.cards.length);
   }
-
-  if (statusEl) {
-    if (!tempCardPlayer) statusEl.textContent = "—";
-    else if (alreadyRed) statusEl.textContent = `${tempCardPlayer} · ${t("cardPlayerAlreadyRed")}`;
-   const secondYellowBecomesRed = cfg.secondYellowBecomesRed !== false;
+ 
+ const secondYellowBecomesRed = cfg.secondYellowBecomesRed !== false;
 
 if (statusEl) {
   if (!tempCardPlayer) statusEl.textContent = "—";
