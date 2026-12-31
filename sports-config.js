@@ -2,6 +2,7 @@ const SPORTS_CONFIG = {
   football: {
     name: "Football",
     bgColor: "#16a34a",
+    cards: { enabled: true, types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null },
     hasCategories: true,
     categories: ["6v6", "8v8", "11v11"],
     defaultFormation: "11v11_433",
@@ -49,6 +50,7 @@ const SPORTS_CONFIG = {
   futsal: {
     name: "Futsal",
     bgColor: "#008B9B",
+    cards: { enabled: true, types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null },
     hasCategories: false,
     defaultFormation: "futsal_31",
     renderSvg: () => `
@@ -94,6 +96,7 @@ const SPORTS_CONFIG = {
   hockey: {
     name: "Hockey",
     bgColor: "#0284c7",
+    cards: { enabled: true, types: ["green", "yellow", "red"], secondYellowBecomesRed: false, penalties: { greenMinutes: 2, yellowMinutes: [5, 10] } },
     hasCategories: true,
     categories: ["6v6", "8v8", "11v11"],
     defaultFormation: "11v11_433",
@@ -135,6 +138,7 @@ const SPORTS_CONFIG = {
   basketball: {
     name: "Basketball",
     bgColor: "#c26d2d",
+    cards: { enabled: false, types: [], secondYellowBecomesRed: false, penalties: null },
     hasCategories: true,
     categories: ["4v4", "5v5"],
     defaultFormation: "5v5_5out",
@@ -265,6 +269,7 @@ const SPORTS_CONFIG = {
   handball: {
     name: "Handball",
     bgColor: "#2563eb",
+    cards: { enabled: true, types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null },
     hasCategories: false,
     defaultFormation: "handball_60",
     renderSvg: () => `
@@ -334,6 +339,7 @@ const SPORTS_CONFIG = {
   netball: {
     name: "Netball",
     bgColor: "#15803d",
+    cards: { enabled: true, types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null },
     hasCategories: false,
     defaultFormation: "netball_7v7",
     renderSvg: () => `
