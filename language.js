@@ -1794,7 +1794,7 @@ ar: {
     clockLine: "الوقت: {time} · {status}",
 
     // Season stats
-    seasonResultsTitle: "١. النتائج ({count} {matchWord})",
+   seasonResultsTitle: "النتائج ({count} {matchWord})",
     matchSingular: "مباراة",
     matchPlural: "مباريات",
     wonLabel: "فوز",
