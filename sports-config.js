@@ -96,7 +96,7 @@ const SPORTS_CONFIG = {
   hockey: {
     name: "Hockey",
     bgColor: "#0284c7",
-    cards: { enabled: true, types: ["green", "yellow", "red"], secondYellowBecomesRed: false, penalties: { greenMinutes: 2, yellowMinutes: [5, 10] } },
+    cards: { enabled: true, types: ["green", "yellow", "red"], secondYellowBecomesRed: false, penalties: null },
     hasCategories: true,
     categories: ["6v6", "8v8", "11v11"],
     defaultFormation: "11v11_433",
