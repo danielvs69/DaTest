@@ -3245,9 +3245,7 @@ if (statusEl) {
     statusEl.textContent = `${tempCardPlayer} · ${t("cardSecondYellowNotice")}`;
   } else statusEl.textContent = tempCardPlayer;
 }
-    else statusEl.textContent = tempCardPlayer;
-  }
-
+ 
   if (yellowBtn) {
     yellowBtn.textContent = t("saveYellowCardBtn");
     yellowBtn.disabled = !tempCardPlayer || alreadyRed;
