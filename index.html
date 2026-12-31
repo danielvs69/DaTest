@@ -1154,11 +1154,6 @@ function saveMatchHistory(matches) {
 
 function handleSaveMatchClick() {
   const isFriendly = state.matchType === "friendly";
-  let includeInSeason = true;
-
-  if (isFriendly) {
-    includeInSeason = confirm(t("confirmSaveFriendlySeason"));
-  }
 
   const presentPlayers = (state.players || []).filter(p => !state.absent.includes(p));
   const spiritGoals = (state.goals || []).filter(g => !g.team || g.team === "spirit");
@@ -1168,7 +1163,7 @@ function handleSaveMatchClick() {
     date: new Date().toISOString(),
     sport: state.sport || "football",
     matchType: isFriendly ? "friendly" : "league",
-    includeInSeason,
+    includeInSeason: true,
     isHome: Boolean(state.isHome),
     ownClub: (state.clubName || "").trim(),
     ownTeam: (state.teamName || "").trim(),
