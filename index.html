@@ -617,6 +617,10 @@
     text-align: center;
     margin-top: 6px;
   }
+ const rawMatchDate = state.matchDate ? new Date(state.matchDate) : new Date();
+  const matchDateStr = Number.isNaN(rawMatchDate.getTime())
+    ? new Date().toLocaleDateString()
+    : rawMatchDate.toLocaleDateString();
   .goal-row {
     display: flex;
     align-items: center;
@@ -1325,7 +1329,8 @@ function renderThisMatchView() {
           <div class="match-big-num" style="color:${rightColor};">${rightScore}</div>
         </div>
       </div>
-      <div class="stats-meta-time">${t("clockLine", { time: formatTimeMMSS(state.elapsedSec || 0), status: statusLabel })}</div>
+     <div class="stats-meta-time">${t("clockLine", { time: formatTimeMMSS(state.elapsedSec || 0), status: statusLabel })}</div>
+      <div class="stats-meta-time" style="margin-top:2px;">${matchDateStr}</div>
       <div class="stats-action-row">
         <button type="button" class="choice-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
           ${shareSvg}<span>${t("shareOverview")}</span>
