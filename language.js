@@ -38,6 +38,16 @@ const TRANSLATIONS = {
     defaultTeamName: "My Team",
     defaultOpponentName: "Opponent",
 
+    //cards
+    cardModalTitle: "Card · {team}",
+cardPickPlayerBtn: "Select Player",
+saveYellowCardBtn: "Save Yellow Card",
+saveRedCardBtn: "Save Red Card",
+removeLastCardBtn: "Remove Last Card",
+cardPlayerAlreadyRed: "Player already has a red card",
+cardSecondYellowNotice: "2nd yellow → Red card",
+cardIconAria: "Cards",
+    
     // Setup tab
    // bannerMessage: "Merry Christmas from Da Pitch!",
     bannerMessage: "Happy New Year 2027 from Da Pitch!",
@@ -631,6 +641,17 @@ confirmClearSeason: "WARNUNG: Gesamte Saison leeren?\n\nDadurch werden ALLE gesp
     defaultTeamName: "Mijn Team",
     defaultOpponentName: "Tegenstander",
 
+//cards
+cardModalTitle: "Kaart · {team}",
+cardPickPlayerBtn: "Kies speler",
+saveYellowCardBtn: "Gele kaart opslaan",
+saveRedCardBtn: "Rode kaart opslaan",
+removeLastCardBtn: "Verwijder laatste kaart",
+cardPlayerAlreadyRed: "Speler heeft al rood",
+cardSecondYellowNotice: "2e geel → Rode kaart",
+cardIconAria: "Kaarten",
+
+    
     // Setup tab
    // bannerMessage: "Vrolijk kerstfeest namens Da Pitch!",
     bannerMessage: "Gelukkig nieuwjaar 2027 namens Da Pitch!",
