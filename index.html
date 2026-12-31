@@ -1492,7 +1492,8 @@ function renderSeasonView() {
 
   const fallbackTeam = t("defaultTeamName");
   const fallbackOpp = t("defaultOpponentName");
-  const savedListHtml = matches.length
+ 
+ const savedListHtml = matches.length
     ? matches.map(m => {
         const ownS = Number(m.ownScore) || 0;
         const oppS = Number(m.oppScore) || 0;
@@ -1506,16 +1507,16 @@ function renderSeasonView() {
         const dateStr = m.date ? new Date(m.date).toLocaleDateString() : "";
         const resClass = ownS > oppS ? "for" : (ownS < oppS ? "against" : "draw");
 
-       const isFriendly = m.matchType === "friendly";
+        const isFriendly = m.matchType === "friendly";
         const isIncluded = m.includeInSeason !== false;
 
         let badgeHtml = "";
         if (isFriendly && !isIncluded) {
-          badgeHtml = `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#422006;color:#facc15;border:1px solid #a16207;">${t("friendlyExclSeasonBadge")}</span>`;
+          badgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#422006;color:#facc15;border:1px solid #a16207;">${t("friendlyExclSeasonBadge")}</span>`;
         } else if (isFriendly) {
-          badgeHtml = `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#052e16;color:#4ade80;border:1px solid #15803d;">${t("friendlyInclSeasonBadge")}</span>`;
+          badgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#052e16;color:#4ade80;border:1px solid #15803d;">${t("friendlyInclSeasonBadge")}</span>`;
         } else {
-          badgeHtml = `<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#27272a;color:#d4d4d8;border:1px solid #3f3f46;">${t("matchTypeLeague")}</span>`;
+          badgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#052e16;color:#4ade80;border:1px solid #15803d;">${t("matchTypeLeague")}</span>`;
         }
 
         const toggleLabel = isIncluded ? t("excludeFromSeasonBtn") : t("includeInSeasonBtn");
@@ -1524,21 +1525,20 @@ function renderSeasonView() {
           : "";
 
         return `
-          <div class="goal-row ${resClass}" style="align-items:flex-start;gap:10px;">
-            <div style="min-width:0;flex:1;">
-              <div style="color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${leftName} - ${rightName}</div>
-              <div style="font-size:13px;font-weight:900;color:#ffffff;margin-top:2px;font-variant-numeric:tabular-nums;">${leftScore} - ${rightScore}</div>
+          <div class="goal-row ${resClass}" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="position:relative;text-align:center;padding-right:28px;">
+              <button type="button" class="del-chip" style="position:absolute;top:0;right:0;padding:3px 7px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+              <div style="color:#ffffff;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${leftName} - ${rightName}</div>
+              <div style="font-size:14px;font-weight:900;color:#ffffff;margin-top:2px;font-variant-numeric:tabular-nums;">${leftScore} - ${rightScore}</div>
               <div style="font-size:11px;color:#a1a1aa;margin-top:2px;">${dateStr}</div>
-              ${badgeHtml}
             </div>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;">
-              ${seasonToggleBtn}
-              <button type="button" class="del-chip" style="padding:4px 8px;font-size:11px;" onclick="handleDeleteMatch('${m.id}')">✕</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>${badgeHtml}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${seasonToggleBtn}</div>
             </div>
           </div>`;
       }).join("")
     : `<div style="color:#71717a;font-weight:800;font-size:13px;">${t("noSavedMatchesYet")}</div>`;
-
  
   const matchWord = totalMatches === 1 ? t("matchSingular") : t("matchPlural");
 
