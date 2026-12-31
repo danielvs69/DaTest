@@ -119,6 +119,12 @@ const TRANSLATIONS = {
     noSavedMinutesYet: "No saved match minutes yet",
     savedMatchesTitle: "7. Saved Matches",
     noSavedMatchesYet: "No saved matches yet",
+    confirmSaveFriendlySeason: "This is a friendly match.\n\nInclude it in season statistics (W/D/L, totals, top 5)?\n• OK: Include in season\n• Cancel: Save in archive only (excluded from season)",
+friendlyExclSeasonBadge: "Friendly · Excl. season",
+includeInSeasonBtn: "Count in season",
+excludeFromSeasonBtn: "Exclude from season",
+clearSeasonBtn: "Clear Season",
+confirmClearSeason: "WARNING: Clear the entire season?\n\nThis permanently deletes ALL saved matches (including friendlies) and resets all season statistics.",
 
     // Modals & prompts
     selectFormationTitle: "Select Formation",
@@ -261,6 +267,12 @@ const TRANSLATIONS = {
     noSavedMinutesYet: "Aún no hay minutos guardados",
     savedMatchesTitle: "7. Partidos guardados",
     noSavedMatchesYet: "Aún no hay partidos guardados",
+    confirmSaveFriendlySeason: "Es un partido amistoso.\n\n¿Incluirlo en las estadísticas de temporada (V/E/D, totales, top 5)?\n• Aceptar: Incluir en temporada\n• Cancelar: Guardar solo en el archivo (excluido de temporada)",
+friendlyExclSeasonBadge: "Amistoso · Fuera de temporada",
+includeInSeasonBtn: "Contar en temporada",
+excludeFromSeasonBtn: "Excluir de temporada",
+clearSeasonBtn: "Vaciar temporada",
+confirmClearSeason: "ADVERTENCIA: ¿Vaciar toda la temporada?\n\nEsto elimina permanentemente TODOS los partidos guardados (incluidos amistosos) y reinicia las estadísticas.",
 
     // Modals & prompts
     selectFormationTitle: "Elegir formación",
@@ -403,6 +415,12 @@ const TRANSLATIONS = {
     noSavedMinutesYet: "Ainda não há minutos guardados",
     savedMatchesTitle: "7. Jogos guardados",
     noSavedMatchesYet: "Ainda não há jogos guardados",
+    confirmSaveFriendlySeason: "Este é um jogo amigável.\n\nIncluir nas estatísticas da época (V/E/D, totais, top 5)?\n• OK: Incluir na época\n• Cancelar: Guardar apenas no arquivo (fora da época)",
+friendlyExclSeasonBadge: "Amigável · Fora da época",
+includeInSeasonBtn: "Contar na época",
+excludeFromSeasonBtn: "Excluir da época",
+clearSeasonBtn: "Limpar época",
+confirmClearSeason: "AVISO: Limpar toda a época?\n\nIsto apaga permanentemente TODOS os jogos guardados (incluindo amigáveis) e reinicia as estatísticas.",
 
     // Modals & prompts
     selectFormationTitle: "Selecionar formação",
@@ -545,6 +563,12 @@ const TRANSLATIONS = {
     noSavedMinutesYet: "Noch keine Spielminuten gespeichert",
     savedMatchesTitle: "7. Gespeicherte Spiele",
     noSavedMatchesYet: "Noch keine Spiele gespeichert",
+    confirmSaveFriendlySeason: "Dies ist ein Testspiel.\n\nIn die Saisonstatistik aufnehmen (S/U/N, Summen, Top 5)?\n• OK: In Saison zählen\n• Abbrechen: Nur im Archiv speichern (nicht in Saison)",
+friendlyExclSeasonBadge: "Testspiel · Nicht in Saison",
+includeInSeasonBtn: "In Saison zählen",
+excludeFromSeasonBtn: "Aus Saison nehmen",
+clearSeasonBtn: "Saison leeren",
+confirmClearSeason: "WARNUNG: Gesamte Saison leeren?\n\nDadurch werden ALLE gespeicherten Spiele (inkl. Testspiele) dauerhaft gelöscht und die Saisonstatistik zurückgesetzt.",
 
     // Modals & prompts
     selectFormationTitle: "Formation wählen",
@@ -692,6 +716,12 @@ const TRANSLATIONS = {
     noSavedMinutesYet: "Nog geen opgeslagen wedstrijdminuten",
     savedMatchesTitle: "7. Opgeslagen wedstrijden",
     noSavedMatchesYet: "Nog geen opgeslagen wedstrijden",
+    confirmSaveFriendlySeason: "Dit is een oefenwedstrijd.\n\nWil je deze meetellen voor de seizoensstatistieken (W/G/V, totalen, top 5)?\n• OK: Meetellen in seizoen\n• Annuleren: Alleen in archief opslaan (buiten seizoen)",
+friendlyExclSeasonBadge: "Oefen · Buiten seizoen",
+includeInSeasonBtn: "Meetellen in seizoen",
+excludeFromSeasonBtn: "Buiten seizoen zetten",
+clearSeasonBtn: "Seizoen wissen",
+confirmClearSeason: "WAARSCHUWING: Het hele seizoen wissen?\n\nHiermee verwijder je permanent ALLE opgeslagen wedstrijden (inclusief oefenwedstrijden) en reset je alle seizoensstatistieken.",
 
     // Modals & prompts
     selectFormationTitle: "Kies formatie",
@@ -834,6 +864,12 @@ fr: {
     noSavedMinutesYet: "Aucune minute enregistrée",
     savedMatchesTitle: "7. Matchs enregistrés",
     noSavedMatchesYet: "Aucun match enregistré",
+  confirmSaveFriendlySeason: "C'est un match amical.\n\nL'inclure dans les statistiques de la saison (V/N/D, totaux, top 5) ?\n• OK : Inclure dans la saison\n• Annuler : Enregistrer dans l'archive uniquement (hors saison)",
+friendlyExclSeasonBadge: "Amical · Hors saison",
+includeInSeasonBtn: "Compter en saison",
+excludeFromSeasonBtn: "Exclure de la saison",
+clearSeasonBtn: "Effacer la saison",
+confirmClearSeason: "ATTENTION : Effacer toute la saison ?\n\nCela supprime définitivement TOUS les matchs enregistrés (y compris amicaux) et réinitialise les statistiques.",
 
     // Modals & prompts
     selectFormationTitle: "Choisir la formation",
@@ -976,6 +1012,12 @@ fr: {
     noSavedMinutesYet: "Belum ada menit tersimpan",
     savedMatchesTitle: "7. Pertandingan tersimpan",
     noSavedMatchesYet: "Belum ada pertandingan tersimpan",
+    confirmSaveFriendlySeason: "Ini adalah laga persahabatan.\n\nMasukkan ke statistik musim (M/S/K, total, top 5)?\n• OK: Masukkan ke musim\n• Batal: Simpan ke arsip saja (di luar musim)",
+friendlyExclSeasonBadge: "Persahabatan · Luar musim",
+includeInSeasonBtn: "Hitung di musim",
+excludeFromSeasonBtn: "Keluarkan dari musim",
+clearSeasonBtn: "Hapus musim",
+confirmClearSeason: "PERINGATAN: Hapus seluruh musim?\n\nIni akan menghapus permanen SEMUA pertandingan tersimpan (termasuk persahabatan) dan mereset statistik musim.",
 
     // Modals & prompts
     selectFormationTitle: "Pilih formasi",
@@ -1118,6 +1160,12 @@ fr: {
     noSavedMinutesYet: "Nessun minuto salvato finora",
     savedMatchesTitle: "7. Partite salvate",
     noSavedMatchesYet: "Nessuna partita salvata finora",
+    confirmSaveFriendlySeason: "È un'amichevole.\n\nIncluderla nelle statistiche di stagione (V/P/S, totali, top 5)?\n• OK: Includi in stagione\n• Annulla: Salva solo nell'archivio (fuori stagione)",
+friendlyExclSeasonBadge: "Amichevole · Fuori stagione",
+includeInSeasonBtn: "Conta in stagione",
+excludeFromSeasonBtn: "Escludi da stagione",
+clearSeasonBtn: "Svuota stagione",
+confirmClearSeason: "ATTENZIONE: Svuotare l'intera stagione?\n\nEliminerà definitivamente TUTTE le partite salvate (incluse le amichevoli) e azzererà le statistiche.",
 
     // Modals & prompts
     selectFormationTitle: "Seleziona formazione",
@@ -1260,6 +1308,12 @@ tr: {
     noSavedMinutesYet: "Henüz kayıtlı maç dakikası yok",
     savedMatchesTitle: "7. Kaydedilen maçlar",
     noSavedMatchesYet: "Henüz kaydedilen maç yok",
+  confirmSaveFriendlySeason: "Bu bir hazırlık maçıdır.\n\nSezon istatistiklerine dahil edilsin mi (G/B/M, toplamlar, ilk 5)?\n• Tamam: Sezona dahil et\n• İptal: Yalnızca arşivde sakla (sezon dışı)",
+friendlyExclSeasonBadge: "Hazırlık · Sezon dışı",
+includeInSeasonBtn: "Sezonda say",
+excludeFromSeasonBtn: "Sezon dışına al",
+clearSeasonBtn: "Sezonu temizle",
+confirmClearSeason: "UYARI: Tüm sezon temizlensin mi?\n\nBu işlem kayıtlı TÜM maçları (hazırlık maçları dahil) kalıcı olarak siler ve sezon istatistiklerini sıfırlar.",
 
     // Modals & prompts
     selectFormationTitle: "Diziliş seç",
@@ -1402,6 +1456,12 @@ pl: {
     noSavedMinutesYet: "Brak zapisanych minut meczowych",
     savedMatchesTitle: "7. Zapisane mecze",
     noSavedMatchesYet: "Brak zapisanych meczów",
+  confirmSaveFriendlySeason: "To jest mecz towarzyski.\n\nWliczyć go do statystyk sezonu (Z/R/P, sumy, top 5)?\n• OK: Wlicz do sezonu\n• Anuluj: Zapisz tylko w archiwum (poza sezonem)",
+friendlyExclSeasonBadge: "Towarzyski · Poza sezonem",
+includeInSeasonBtn: "Licz w sezonie",
+excludeFromSeasonBtn: "Wyklucz z sezonu",
+clearSeasonBtn: "Wyczyść sezon",
+confirmClearSeason: "OSTRZEŻENIE: Wyczyścić cały sezon?\n\nTo trwale usunie WSZYSTKIE zapisane mecze (w tym towarzyskie) i zresetuje statystyki sezonu.",
 
     // Modals & prompts
     selectFormationTitle: "Wybierz ustawienie",
@@ -1544,6 +1604,12 @@ ar: {
     noSavedMinutesYet: "لا توجد دقائق محفوظة بعد",
     savedMatchesTitle: "٧. المباريات المحفوظة",
     noSavedMatchesYet: "لا توجد مباريات محفوظة بعد",
+  confirmSaveFriendlySeason: "هذه مباراة ودية.\n\nهل تريد تضمينها في إحصائيات الموسم (فوز/تعادل/خسارة، الإجماليات، أفضل 5)؟\n• موافق: تضمين في الموسم\n• إلغاء: حفظ في الأرشيف فقط (خارج الموسم)",
+friendlyExclSeasonBadge: "ودية · خارج الموسم",
+includeInSeasonBtn: "احتساب في الموسم",
+excludeFromSeasonBtn: "استبعاد من الموسم",
+clearSeasonBtn: "مسح الموسم",
+confirmClearSeason: "تحذير: مسح الموسم بالكامل؟\n\nسيؤدي هذا إلى حذف جميع المباريات المحفوظة نهائياً (بما في ذلك الوديات) وإعادة ضبط إحصائيات الموسم.",
 
     // Modals & prompts
     selectFormationTitle: "اختر التشكيل",
