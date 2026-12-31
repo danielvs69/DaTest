@@ -339,7 +339,7 @@ const SPORTS_CONFIG = {
   netball: {
     name: "Netball",
     bgColor: "#15803d",
-    cards: { enabled: true, types: ["yellow", "red"], secondYellowBecomesRed: true, penalties: null },
+   cards: { enabled: false, types: [], secondYellowBecomesRed: false, penalties: null },
     hasCategories: false,
     defaultFormation: "netball_7v7",
     renderSvg: () => `
