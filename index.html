@@ -1322,7 +1322,7 @@ function renderThisMatchView() {
   const maxPlayerMin = Math.max(1, ...presentPlayers.map(p => Number(state.minutes[p]) || 0));
 
   const playTimeHtml = presentPlayers.map(name => {
-   const mins = Number(state.minutes[name]) || 0;
+    const mins = Number(state.minutes[name]) || 0;
     const barPct = Math.min(100, Math.round((mins / maxPlayerMin) * 100));
     const sharePct = Math.min(100, Math.round((mins / matchMin) * 100));
 
@@ -1352,6 +1352,12 @@ function renderThisMatchView() {
     ? new Date().toLocaleDateString()
     : rawMatchDate.toLocaleDateString();
 
+  const isFriendly = state.matchType === "friendly";
+  const matchTypeLabel = isFriendly ? t("matchTypeFriendly") : t("matchTypeLeague");
+  const matchTypeBadgeStyle = isFriendly
+    ? "background:#422006;color:#facc15;border:1px solid #a16207;"
+    : "background:#052e16;color:#4ade80;border:1px solid #15803d;";
+
   container.innerHTML = `
     <div class="setup-card">
       <div class="setup-step-label">${t("matchOverview")}</div>
@@ -1366,8 +1372,11 @@ function renderThisMatchView() {
           <div class="match-big-num" style="color:${rightColor};">${rightScore}</div>
         </div>
       </div>
-     <div class="stats-meta-time">${t("clockLine", { time: formatTimeMMSS(state.elapsedSec || 0), status: statusLabel })}</div>
-      <div class="stats-meta-time" style="margin-top:2px;">${matchDateStr}</div>
+      <div class="stats-meta-time">${t("clockLine", { time: formatTimeMMSS(state.elapsedSec || 0), status: statusLabel })}</div>
+      <div class="stats-meta-time" style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>${matchDateStr}</span>
+        <span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;${matchTypeBadgeStyle}">${matchTypeLabel}</span>
+      </div>
       <div class="stats-action-row">
         <button type="button" class="choice-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="shareFullMatchStats()">
           ${shareSvg}<span>${t("shareOverview")}</span>
@@ -1391,6 +1400,7 @@ function renderThisMatchView() {
     </div>
   `;
 }
+
  
 function renderSeasonView() {
   const container = document.getElementById("statsSeasonView");
