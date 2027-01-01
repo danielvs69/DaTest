@@ -1211,8 +1211,9 @@ let state = {
   formationCategory: "11v11",
   simSpeed: 1,
   celebration: true,
-
- matchDate: new Date().toISOString().slice(0, 10),
+ 
+startedAt: null,
+  matchDate: null,
   matchType: "league" // "league" | "friendly"
 };
 
@@ -1238,13 +1239,14 @@ function saveMatchHistory(matches) {
 
 function handleSaveMatchClick() {
   const isFriendly = state.matchType === "friendly";
+  const matchDateIso = state.startedAt || state.matchDate || new Date().toISOString();
 
   const presentPlayers = (state.players || []).filter(p => !state.absent.includes(p));
   const spiritGoals = (state.goals || []).filter(g => !g.team || g.team === "spirit");
 
   const record = {
     id: `match_${Date.now()}`,
-    date: new Date().toISOString(),
+    date: matchDateIso,
     sport: state.sport || "football",
     matchType: isFriendly ? "friendly" : "league",
     includeInSeason: true,
@@ -1438,8 +1440,12 @@ function renderThisMatchView() {
 
   const shareSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
   const statusLabel = typeof getStatusLabel === "function" ? getStatusLabel(state.status) : state.status;
-  const rawMatchDate = state.matchDate ? new Date(state.matchDate) : new Date();
-  const matchDateStr = Number.isNaN(rawMatchDate.getTime())
+  
+ const rawMatchDate = (state.startedAt || state.matchDate)
+    ? new Date(state.startedAt || state.matchDate)
+    : new Date();
+  
+ const matchDateStr = Number.isNaN(rawMatchDate.getTime())
     ? new Date().toLocaleDateString()
     : rawMatchDate.toLocaleDateString();
 
@@ -2852,8 +2858,19 @@ setInterval(() => {
   }
 }, 1000);
 
-function startTimer() { state.status = "Live"; state.lastTick = Date.now(); saveState(); renderAll(); }
-function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveState(); renderAll(); }
+function startTimer() {
+  if (!state.startedAt) {
+    const nowIso = new Date().toISOString();
+    state.startedAt = nowIso;
+    state.matchDate = nowIso;
+  }
+  state.status = "Live";
+  state.lastTick = Date.now();
+  saveState();
+  renderAll();
+}
+ 
+ function pauseTimer() { state.status = "Paused"; state.lastTick = null; saveState(); renderAll(); }
 function endMatch() {
   state.status = "Full Time";
   state.lastTick = null;
@@ -2910,6 +2927,8 @@ function resetMatch() {
   state.simSpeed = 1;
   state.previewBlock = null;
   state.selectedPlayer = null;
+ state.startedAt = null;
+  state.matchDate = null;
   state.players.forEach(p => { state.minutes[p] = 0; });
   const firstKey = Object.keys(LINEUPS).map(Number).sort((a,b) => a - b)[0] || 0;
   state.activeBlock = firstKey;
